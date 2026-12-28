@@ -2,9 +2,32 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it } from 'vitest'
 import { Rich } from './Search'
-import { excerpt, searchLibrary } from './libraryIndex'
-import { statutoryTaxes } from './libraryModules'
+import { excerpt, searchLibrary, tableEntries } from './libraryIndex'
+import { libraryModules, moduleId, statutoryTaxes } from './libraryModules'
 import { library } from './studioModel'
+
+it('indexes all 83 chapters and their 53 complete tables in handbook order', () => {
+  const tables = tableEntries(library)
+  expect(library).toHaveLength(83)
+  expect(tables).toHaveLength(53)
+  expect(libraryModules.map(({ id }) => [
+    library.filter(e => moduleId(e) === id).length,
+    tables.filter(e => moduleId(e) === id).length,
+  ])).toEqual([[39, 25], [19, 9], [15, 11], [10, 8]])
+  expect(tables.map(e => e.id)).toEqual(library.filter(e => e.rateTable).map(e => e.id))
+  for (const entry of tables) {
+    const { caption, columns, rows } = entry.rateTable
+    expect(rows.every(row => row.length === columns.length)).toBe(true)
+    expect(searchLibrary(tables, caption.replaceAll('**', ''))).toContain(entry)
+  }
+})
+
+it('matches a formatted table cell and a chapter tag together, excluding articles without a table', () => {
+  const matches = tableEntries(searchLibrary(library, '行业实务 ９８１０'))
+  expect(matches.map(e => e.id)).toEqual(['cn-ind-export-cbec'])
+  expect(matches[0].rateTable.rows.flat()).toContain('**9810**')
+  expect(tableEntries(searchLibrary(library, '无偿提供服务（如集团内无偿借款'))).toEqual([])
+})
 
 it.each(statutoryTaxes)('ranks the China tax chapter first for %s', tax => {
   const [first] = searchLibrary(library, tax)

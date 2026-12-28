@@ -1,4 +1,4 @@
-import { sources, type Entry } from './studioModel'
+import { sources, type Entry, type EntryRateTable } from './studioModel'
 
 // Keep offsets identical to the displayed text for highlighting full-width
 // punctuation, rates and references such as 财税〔2016〕101号.
@@ -47,6 +47,12 @@ function fields(e: Entry) {
     typeof raw === 'string' ? [{ raw, text: normalize(raw.replaceAll('**', '')), rank }] : []))
   indexed.set(e, result)
   return result
+}
+
+export type TableEntry = Entry & { rateTable: EntryRateTable }
+
+export function tableEntries(entries: readonly Entry[]) {
+  return entries.filter((entry): entry is TableEntry => !!entry.rateTable)
 }
 
 export function searchLibrary(entries: Entry[], query: string) {

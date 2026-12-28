@@ -373,6 +373,46 @@
       "category": "announcement"
     },
     {
+      "id": "cn-sta-2018-28",
+      "jurisdiction": "CN",
+      "authority": "国家税务总局",
+      "title": "《企业所得税税前扣除凭证管理办法》（跨年发票5月31日前补开、60天4项佐证与500元以下收款凭证规则）",
+      "docNumber": "国家税务总局公告2018年第28号",
+      "url": "https://fgk.chinatax.gov.cn/",
+      "verifiedAt": "2026-12-29",
+      "category": "regulation"
+    },
+    {
+      "id": "cn-mof-tech-2011-100",
+      "jurisdiction": "CN",
+      "authority": "财政部、税务总局",
+      "title": "关于软件产品增值税政策的通知（一般纳税人销售自行开发软件超3%即征即退）及集成电路/先进制造业加计抵减公告",
+      "docNumber": "财税〔2011〕100号 / 公告2023年第43号",
+      "url": "https://fgk.chinatax.gov.cn/",
+      "verifiedAt": "2026-12-29",
+      "category": "announcement"
+    },
+    {
+      "id": "cn-cbec-9810-2025",
+      "jurisdiction": "CN",
+      "authority": "国家税务总局",
+      "title": "关于支持跨境电商出口海外仓发展出口退（免）税有关事项的公告（9810离境即退税、销售再核算，代码HWC-YT）",
+      "docNumber": "国家税务总局公告2025年第3号",
+      "url": "https://fgk.chinatax.gov.cn/",
+      "verifiedAt": "2026-12-29",
+      "category": "announcement"
+    },
+    {
+      "id": "cn-company-law-2024",
+      "jurisdiction": "CN",
+      "authority": "全国人民代表大会常务委员会",
+      "title": "《中华人民共和国公司法》（2024年7月1日施行：5年实缴出资、减资/股权转让与公司清算税务衔接）",
+      "docNumber": "主席令第十五号",
+      "url": "https://www.npc.gov.cn/",
+      "verifiedAt": "2026-12-29",
+      "category": "legislation"
+    },
+    {
       "id": "oecd-beps-tp",
       "jurisdiction": "US-EU",
       "authority": "OECD — Centre for Tax Policy and Administration",

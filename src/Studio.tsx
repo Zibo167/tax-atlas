@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowUpRight, ChevronRight, Download, RotateCcw, Search, Undo2 } from 'lucide-react'
 import { comparisons, daysLeft, sources, useData } from './data'
+import { tableEntries } from './libraryIndex'
 import { baseline, downloadFile, isFraction, parameters, type Region, type Scalar } from './studioModel'
 import { KnowledgeEditor } from './StudioKnowledge'
 import './studio.css'
@@ -216,15 +217,22 @@ const tabs = { rules: '规则参数', expiry: '到期雷达', knowledge: '词条
 
 export default function Studio() {
   const [params] = useSearchParams()
-  const { storageError } = useData()
+  const { entries, storageError } = useData()
   const requested = params.get('tab') ?? ''
   const tab = Object.hasOwn(tabs, requested) ? requested : 'rules'
   const region = params.get('region') === 'us' ? 'us' : 'cn'
   return <div className="ps">
-    <nav aria-label="维护中心" className="ps-tabs">
-      {Object.entries(tabs).map(([id, name]) => <Link key={id} to={'?tab=' + id}
-        aria-current={tab === id ? 'page' : undefined}>{name}</Link>)}
-    </nav>
+    <div className="ps-navigation">
+      <nav aria-label="维护中心" className="ps-tabs">
+        {Object.entries(tabs).map(([id, name]) => <Link key={id} to={'?tab=' + id}
+          aria-current={tab === id ? 'page' : undefined}>{name}</Link>)}
+      </nav>
+      <p className="ps-muted">
+        <Link to="/library">{entries.length} 篇词条</Link>
+        {' · '}<Link to="/library?mode=tables">{tableEntries(entries).length} 张速查表</Link>
+        {' · '}<Link to="?tab=sources">{sources.length} 条官方来源</Link>
+      </p>
+    </div>
     {storageError && <p role="alert">{storageError}</p>}
     {tab === 'rules' && <RulesPanel key={region} region={region} />}
     {tab === 'expiry' && <Expiry />}

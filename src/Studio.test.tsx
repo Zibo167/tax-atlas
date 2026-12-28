@@ -30,6 +30,17 @@ function render(query: string, data: unknown = draft) {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('Policy Studio · routes and storage', () => {
+  it('links to current coverage including tables added in local chapters', () => {
+    const html = render('tab=rules')
+    expect(html).toContain('83 篇词条')
+    expect(html).toMatch(/href="\/library\?mode=tables"[^>]*>53 张速查表/)
+    expect(html).toContain('42 条官方来源')
+    const added = { ...library[0], id: 'local-chapter' }
+    const edited = render('tab=expiry', { ...draft, entries: [added] })
+    expect(edited).toContain('84 篇词条')
+    expect(edited).toContain('54 张速查表')
+  })
+
   it('restores both regions and custom library entries for all consumers', () => {
     const html = render('tab=rules')
     expect(html).toContain('false/19123/本地词条示例')

@@ -2,13 +2,14 @@ import { ArrowRight, CheckCircle2, ChevronRight, Radar, Landmark, BookOpen, Calc
 import { Link } from 'react-router-dom'
 import { defaultCnPlanner, plannerNames } from './catalog'
 import { daysLeft, sources, useData } from './data'
+import { tableEntries } from './libraryIndex'
 import { chinaTaxCoverage, libraryModules, moduleId } from './libraryModules'
 import { SearchBox } from './Search'
 
 export default function Home(){
   const {cn,entries}=useData()
   const cards=[
-    {label:'财税专业知识库',text:[`${entries.length} 篇百科`,`${sources.length} 个官方来源`],to:'/library',cta:'进入知识库',art:'codex',Icon:BookOpen},
+    {label:'财税专业知识库',text:[`${entries.length} 篇词条 · ${tableEntries(entries).length} 张速查表`,`${sources.length} 条官方来源`],to:'/library',cta:'进入知识库',art:'codex',Icon:BookOpen},
     {label:'税收筹划计算器',text:['中国个人 · 美国投资','浏览器本地测算'],to:'/planners?tool='+defaultCnPlanner,cta:'开始'+plannerNames[defaultCnPlanner],art:'balance',Icon:Calculator},
   ]
   const topics={

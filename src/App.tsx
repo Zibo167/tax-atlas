@@ -27,7 +27,7 @@ function App(){
   const {storageError}=useData()
   useEffect(()=>{
     const keydown=(e:KeyboardEvent)=>{
-      if(e.isComposing)return
+      if(e.isComposing || document.querySelector('dialog[open]'))return
       if(e.key==='Escape')setMenu(false)
       const editing=e.target instanceof HTMLElement && (e.target.matches('input,textarea,select')||e.target.isContentEditable)
       if(((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')||(!editing && e.key==='/'&&!e.ctrlKey&&!e.altKey&&!e.metaKey)){

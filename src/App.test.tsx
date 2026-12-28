@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, expect, it, vi } from 'vitest'
-import { cleanup, configure, render, screen, within, waitFor } from '@testing-library/react'
+import { cleanup, configure, fireEvent, render, screen, within, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import App from './App'
@@ -16,6 +16,10 @@ beforeAll(()=>{
   const environment = Reflect.get(globalThis, 'jsdom')
   Object.defineProperty(globalThis,'localStorage',{configurable:true,value:environment.window.localStorage})
   HTMLElement.prototype.getBoundingClientRect=()=>new DOMRect(0,0,480,300)
+  Object.defineProperties(HTMLElement.prototype,{
+    clientWidth:{configurable:true,value:480},
+    clientHeight:{configurable:true,value:300},
+  })
   vi.stubGlobal('scrollTo',vi.fn())
   vi.stubGlobal('ResizeObserver',class {observe(){} unobserve(){} disconnect(){}})
   HTMLElement.prototype.scrollIntoView=vi.fn()
@@ -60,13 +64,15 @@ it('opens global search and routes from a highlighted result to its calculator',
 
 it('opens the complete handbook with a navigable table of contents for the active article',async()=>{
   const user=visit('/library')
-  expect(library).toHaveLength(73)
-  expect(sources).toHaveLength(38)
+  expect(library).toHaveLength(83)
+  expect(sources).toHaveLength(42)
+  const stats=document.querySelector('.library-stats')!.textContent
+  for(const count of ['83 篇词条','53 张速查表','42 条官方来源']) expect(stats).toContain(count)
   expect(statutoryTaxes).toHaveLength(18)
   expect(chinaTaxCoverage(library)).toBe('18/18')
   expect(chinaTaxCoverage(library.filter(e=>!e.taxType.startsWith('增值税')))).toBe('17/18')
   const tree=screen.getByRole('navigation',{name:'章节目录'})
-  expect([...tree.querySelectorAll('.volume>summary small')].map(n=>n.textContent)).toEqual(['33 篇','15 篇','15 篇','10 篇'])
+  expect([...tree.querySelectorAll('.volume>summary small')].map(n=>n.textContent)).toEqual(['39 篇','19 篇','15 篇','10 篇'])
   await user.click(within(tree).getByRole('button',{name:'全部展开'}))
   expect(tree.querySelectorAll('details:not([open])')).toHaveLength(0)
   expect([...tree.querySelectorAll('.topics button')].map(b=>b.getAttribute('title'))).toEqual(library.map(e=>e.title))
@@ -127,18 +133,126 @@ it('filters by status and tag and resets filters without losing the query',async
 it('filters the card stream and opens a full reader with both journal sides and tax adjustments',async()=>{
   const user=visit('/library')
   await user.click(screen.getByRole('button',{name:'检索流'}))
-  expect(document.querySelectorAll('.entry-card')).toHaveLength(73)
+  expect(document.querySelectorAll('.entry-card')).toHaveLength(83)
+  expect(document.querySelectorAll('.card-stream .bookmark-button')).toHaveLength(83)
   await user.selectOptions(screen.getByLabelText('司法辖区'),'ACC')
-  expect(document.querySelectorAll('.entry-card')).toHaveLength(15)
+  expect(document.querySelectorAll('.entry-card')).toHaveLength(19)
   await user.selectOptions(screen.getByLabelText('内容性质'),'会计分录')
   expect(document.querySelectorAll('.entry-card')).toHaveLength(library.filter(e=>e.domain==='accounting'&&(e.journalEntries?.length||e.category==='会计分录')).length)
-  await user.click(screen.getByRole('button',{name:/企业会计准则第14号/}))
+  await user.click(screen.getByRole('button',{name:/^ACC .*企业会计准则第14号/}))
   const article=within(screen.getByRole('article'))
   expect(article.getAllByText('贷').length).toBeGreaterThan(0)
   expect(article.getAllByText('借').length).toBeGreaterThan(0)
   expect(article.getByText('差异与调整')).toBeTruthy()
   expect(article.queryByRole('link',{name:'构成要素'})).toBeNull()
   expect(screen.queryByRole('dialog')).toBeNull()
+})
+
+it('filters all 53 tables, highlights a bold cell and links to the original article and back',async()=>{
+  const user=visit('/library?mode=tables')
+  const hub=screen.getByRole('region',{name:'速查表总汇'})
+  const tables=library.filter(e=>e.rateTable)
+  expect(hub.querySelectorAll('table.atlas-table')).toHaveLength(53)
+  expect([...hub.querySelectorAll('tbody')].map(el=>el.rows.length)).toEqual(tables.map(e=>e.rateTable!.rows.length))
+  expect([...hub.querySelectorAll('a')].map(a=>a.search)).toEqual(tables.map(e=>'?entry='+e.id))
+  expect(hub.textContent).not.toContain('**')
+  await user.selectOptions(screen.getByLabelText('司法辖区'),'T1')
+  expect(hub.querySelectorAll('table')).toHaveLength(25)
+  await user.selectOptions(screen.getByLabelText('内容性质'),'细枝末节')
+  await user.selectOptions(screen.getByLabelText('实务标签'),'行业实务')
+  expect(hub.querySelectorAll('table')).toHaveLength(5)
+  await user.selectOptions(screen.getByLabelText('效力状态'),'现行有效')
+  expect(hub.querySelectorAll('table')).toHaveLength(4)
+  await user.type(screen.getByLabelText('搜索知识库'),'9810')
+  const entry=library.find(e=>e.id==='cn-ind-export-cbec')!
+  const table=within(hub).getByRole('table',{name:entry.rateTable!.caption})
+  expect(table.querySelector('strong mark')?.textContent).toBe('9810')
+  expect(hub.querySelector('.table-source')?.textContent).toBe(entry.title)
+  const link=within(hub).getByRole<HTMLAnchorElement>('link',{name:'查看完整法条'})
+  expect(link.search).toContain('entry='+entry.id)
+  expect(link.search).not.toContain('mode=')
+  await user.click(link)
+  expect(screen.getByRole('button',{name:'百科目录',pressed:true})).toBeTruthy()
+  expect(screen.getByRole('article').querySelector('h2')?.textContent).toBe(entry.title)
+  expect(document.querySelector('.entry table strong mark')?.textContent).toBe('9810')
+  await user.click(screen.getByRole('button',{name:/返回速查表总汇/}))
+  expect(screen.getByRole('status').textContent).toContain('1 张匹配速查表')
+  expect(screen.getByLabelText<HTMLSelectElement>('实务标签').value).toBe('行业实务')
+  await user.click(screen.getByRole('button',{name:'重置筛选'}))
+  expect(screen.getByLabelText<HTMLInputElement>('搜索知识库').value).toBe('9810')
+  await user.type(screen.getByLabelText('搜索知识库'),'x')
+  await user.click(screen.getByRole('button',{name:'查看全部速查表'}))
+  expect(document.querySelectorAll('.tables-hub table')).toHaveLength(53)
+})
+
+it('persists bookmarks from both title bars and filters all three modes, including removals',async()=>{
+  const user=visit('/library')
+  const [first,second]=library
+  const key='taxatlas:bookmarks:v1'
+  const bookmark=(title:string)=>screen.getByRole('button',{name:'收藏词条：'+title})
+  const filter=(count:number)=>screen.getByRole('button',{name:'仅看收藏 ('+count+')'})
+  expect(bookmark(first.title).getAttribute('aria-pressed')).toBe('false')
+  await user.click(bookmark(first.title))
+  expect(bookmark(first.title).getAttribute('aria-pressed')).toBe('true')
+  await user.click(screen.getByRole('button',{name:'检索流'}))
+  await user.click(bookmark(second.title))
+  expect(document.querySelectorAll('.entry-card')).toHaveLength(83)
+  expect(JSON.parse(localStorage.getItem(key)!)).toEqual([first.id,second.id])
+  cleanup()
+  const reader=visit('/library')
+  await reader.click(filter(2))
+  expect(filter(2).getAttribute('aria-pressed')).toBe('true')
+  expect(document.querySelectorAll('.topics button')).toHaveLength(2)
+  await reader.click(screen.getByRole('button',{name:'检索流'}))
+  expect(document.querySelectorAll('.entry-card')).toHaveLength(2)
+  expect(bookmark(first.title).getAttribute('aria-pressed')).toBe('true')
+  await reader.click(screen.getByRole('button',{name:'速查表总汇'}))
+  expect(screen.getByRole('table',{name:first.rateTable!.caption})).toBeTruthy()
+  await reader.click(screen.getByRole('link',{name:'查看完整法条'}))
+  await reader.click(bookmark(first.title))
+  expect(document.querySelector('.entry h2')?.textContent).toBe(second.title)
+  expect(document.querySelectorAll('.topics button')).toHaveLength(1)
+  await reader.click(bookmark(second.title))
+  expect(localStorage.getItem(key)).toBe('[]')
+  expect(screen.getByRole('status').textContent).toContain('尚未收藏')
+  await reader.click(filter(0))
+  expect(document.querySelectorAll('.topics button')).toHaveLength(83)
+})
+
+it('reviews the whole library independently of page filters and reads the selected source',async()=>{
+  const user=visit('/library?mode=tables&group=ACC&q=不存在的关键词')
+  await user.click(screen.getByRole('button',{name:'坑点速刷'}))
+  const dialog=screen.getByRole('dialog',{name:'坑点速刷'})
+  const click=(name:string)=>user.click(within(dialog).getByRole('button',{name}))
+  const progress=()=>dialog.querySelector('.review-count')?.textContent
+  expect(progress()).toBe('1 / 175')
+  expect(dialog.textContent).toContain('2026新法起征点与小规模优惠衔接')
+  await click('上一条')
+  expect(progress()).toBe('175 / 175')
+  await click('下一条')
+  await user.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}')
+  expect(progress()).toBe('4 / 175')
+  expect(dialog.querySelector('.review-redline')?.textContent).toBe('合规红线')
+  expect(dialog.querySelector('p')?.textContent).toBe(library[0].complianceRedlines![0])
+  await user.keyboard('{ArrowLeft}')
+  expect(progress()).toBe('3 / 175')
+  for(const [name,total] of [['中国税法',79],['中国会计',43],['美国',33],['欧洲跨境',20],['全部',175]] as const){
+    await click(name)
+    expect(progress()).toBe('1 / '+total)
+  }
+  await click('随机一条')
+  expect(progress()).not.toBe('1 / 175')
+  await user.keyboard('{Control>}k{/Control}')
+  expect(screen.getAllByRole('dialog')).toHaveLength(1)
+  fireEvent(dialog,new Event('cancel',{cancelable:true}))
+  expect(screen.queryByRole('dialog')).toBeNull()
+  await user.click(screen.getByRole('button',{name:'坑点速刷'}))
+  await user.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}')
+  expect(document.querySelector('.review-card p strong')?.textContent).toContain('无偿提供服务')
+  await user.click(screen.getByRole('button',{name:'前往原词条深入阅读'}))
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(screen.getByRole('article').querySelector('h2')?.textContent).toBe(library[1].title)
+  expect(screen.getByLabelText<HTMLInputElement>('搜索知识库').value).toBe('')
 })
 
 it('highlights a calculation inside strong text, returns to results and switches back to the handbook',async()=>{
@@ -214,6 +328,8 @@ it('keeps all four comparison tables accessible and links the UCITS flow',async(
 
 it('features the smart diagnostic on the home page and as the first of six Chinese tools',async()=>{
   const user=visit()
+  const portalStats=screen.getByRole('link',{name:/财税专业知识库/}).textContent
+  for(const count of ['83 篇词条','53 张速查表','42 条官方来源']) expect(portalStats).toContain(count)
   expect(screen.getByText(/6 项个税及小微优惠/)).toBeTruthy()
   const shortcut=screen.getByRole('link',{name:'智能综合评估'})
   const portal=screen.getByRole('link',{name:/税收筹划计算器.*智能综合评估/})

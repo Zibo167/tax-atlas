@@ -7,6 +7,9 @@ import {
 import { plannerNames } from './catalog'
 import { sources, useData, type Entry } from './data'
 import { libraryModules, moduleId } from './libraryModules'
+import { BookmarkButton } from './Bookmarks'
+import type { Bookmarks } from './useBookmarks'
+import RateTable from './RateTable'
 import { Rich } from './Search'
 
 const toolParams: Record<string, string> = {
@@ -17,13 +20,14 @@ const toolParams: Record<string, string> = {
 
 type ArticleProps = {
   entry: Entry
+  bookmarks: Bookmarks
   query: string
   previous?: Entry
   next?: Entry
   open: (entry: Entry) => void
 }
 
-export default function LibraryArticle({ entry, query, previous, next, open }: ArticleProps) {
+export default function LibraryArticle({ entry, bookmarks, query, previous, next, open }: ArticleProps) {
   const { entries, entryDraftIds, cn } = useData()
   const { legalFramework, rateTable, workedCases, journalEntries, taxBookDiffs, complianceRedlines, linkedCalculator } = entry
   const module = libraryModules.find(m => m.id === moduleId(entry))!
@@ -44,15 +48,7 @@ export default function LibraryArticle({ entry, query, previous, next, open }: A
   })
   if (rateTable) sections.push({
     id: 'rates', label: '税率速查表',
-    content: <div className="table-shell" tabIndex={0} role="region" aria-label="速查表">
-      <table className="atlas-table tabular-nums">
-        <caption>{text(rateTable.caption)}</caption>
-        <thead><tr>{rateTable.columns.map((column, i) => <th key={i} scope="col">{text(column)}</th>)}</tr></thead>
-        <tbody>{rateTable.rows.map(([first, ...cells], i) => <tr key={i}>
-          <th scope="row">{text(first)}</th>{cells.map((cell, j) => <td key={j}>{text(cell)}</td>)}
-        </tr>)}</tbody>
-      </table>
-    </div>,
+    content: <RateTable table={rateTable} query={query} />,
   })
   if (entry.keyRules.length) sections.push({
     id: 'rules', label: '核心规则',
@@ -124,11 +120,14 @@ export default function LibraryArticle({ entry, query, previous, next, open }: A
 
   return <article className="entry surface" aria-labelledby="entry-title">
     <header>
-      <div className="breadcrumbs">
-        <span>{text(module.title)}</span>
-        {entry.chapter && <><ChevronRight />{text(entry.chapter)}</>}
-        <ChevronRight />{text(entry.subChapter || entry.taxType)}
-        {entryDraftIds.has(entry.id) && <span className="tag caution">本地草稿</span>}
+      <div className="article-top">
+        <div className="breadcrumbs">
+          <span>{text(module.title)}</span>
+          {entry.chapter && <><ChevronRight />{text(entry.chapter)}</>}
+          <ChevronRight />{text(entry.subChapter || entry.taxType)}
+          {entryDraftIds.has(entry.id) && <span className="tag caution">本地草稿</span>}
+        </div>
+        <BookmarkButton entry={entry} bookmarks={bookmarks} />
       </div>
       <h2 id="entry-title">{text(entry.title)}</h2>
       {!!entry.englishTerms.length && <p className="entry-terms">{text(entry.englishTerms.join('  ·  '))}</p>}

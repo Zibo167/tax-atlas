@@ -1,0 +1,47 @@
+.palette:has(.flash-review){margin:auto;width:min(664px,94vw);max-height:92dvh;overscroll-behavior:contain}
+.flash-review{padding:24px 30px 26px;overflow-wrap:anywhere}
+.flash-review header,.review-filters,.review-meta,.review-meta h3,.review-source,.flash-review footer{display:flex;align-items:center}
+.flash-review header,.review-meta{justify-content:space-between;gap:14px}
+.flash-review h2{font:700 24px/1.4 var(--serif);letter-spacing:.04em;color:var(--brand)}
+.flash-review header button{margin-right:-8px}
+.review-filters{flex-wrap:wrap;gap:7px;margin:16px 0 22px}
+.review-filters button{border-radius:20px;padding:6px 14px;font-size:13px;background:var(--soft);color:var(--text)}
+.review-filters button:hover{color:var(--green)}
+.review-filters button[aria-pressed=true]{background:var(--brand);color:var(--card)}
+.review-card{display:flex;flex-direction:column;gap:17px;border-block:1px solid var(--line);padding:24px 0;min-height:282px}
+.review-meta h3{gap:7px;padding:6px 12px;color:var(--amber);background:var(--pale);border-radius:6px;line-height:1.6}
+.review-meta .review-redline{color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--card))}
+.review-count{flex:none;color:var(--muted);font:14px/1.6 var(--mono)}
+.review-card p{font-size:17px;line-height:1.9;white-space:pre-line}
+.review-card strong{color:var(--ink)}
+.review-source{gap:10px;margin-top:auto;font-size:13px;color:var(--muted)}
+.flash-review footer{margin-top:22px;gap:9px}
+.flash-review footer .btn{padding-inline:12px}
+.flash-review footer .primary{margin-left:auto}
+.flash-review footer button:disabled{opacity:.5}
+@media(max-width:620px){
+  .flash-review{padding:15px 16px 18px}
+  .flash-review h2{font-size:21px}
+  .review-filters{gap:5px;margin:12px 0 16px}
+  .review-filters button{padding:7px 8px;font-size:12px}
+  .review-card{gap:14px;min-height:min(350px,48dvh);padding:18px 0}
+  .review-meta{gap:9px}
+  .review-meta h3{font-size:14px;padding:5px 8px;gap:5px}
+  .review-count{font-size:12px}
+  .review-card p{font-size:16px;line-height:1.8}
+  .review-source{font-size:12px;align-items:flex-start}
+  .flash-review footer{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:16px}
+  .flash-review footer .btn{min-height:42px;padding-inline:2px;font-size:13px;gap:4px}
+  .flash-review footer .primary{grid-column:1/-1;margin:0}
+}
+@media(max-width:360px){
+  .review-filters button{padding-inline:5px}
+}
+/* Long cards scroll independently so the controls stay within thumb reach. */
+@media(min-height:480px){
+  .flash-review{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;max-height:calc(92dvh - 2px)}
+  .review-card{overflow-y:auto;scrollbar-width:thin;min-height:min(282px,92dvh - 250px)}
+}
+@media(max-width:620px) and (min-height:480px){
+  .review-card{min-height:min(350px,92dvh - 270px)}
+}

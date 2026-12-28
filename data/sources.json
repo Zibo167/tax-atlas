@@ -1,0 +1,236 @@
+{
+  "schemaVersion": "1.0.0",
+  "lastVerified": "2026-12-28",
+  "sources": [
+    {
+      "id": "cn-npc-vat-law-2026",
+      "jurisdiction": "CN",
+      "authority": "全国人民代表大会常务委员会 / 国务院",
+      "title": "《中华人民共和国增值税法》及《中华人民共和国增值税法实施条例》（2026年1月1日起施行）",
+      "docNumber": "主席令第四十一号 / 国务院令",
+      "url": "https://fgk.chinatax.gov.cn/",
+      "verifiedAt": "2026-12-28",
+      "category": "legislation"
+    },
+    {
+      "id": "cn-sta-fgk",
+      "jurisdiction": "CN",
+      "authority": "国家税务总局",
+      "title": "国家税务总局税收政策法规库（权威全文检索）",
+      "docNumber": "国家税务总局官方库",
+      "url": "https://fgk.chinatax.gov.cn/",
+      "verifiedAt": "2026-12-28",
+      "category": "portal"
+    },
+    {
+      "id": "cn-mof-kjs",
+      "jurisdiction": "CN",
+      "authority": "中华人民共和国财政部会计司",
+      "title": "企业会计准则、准则解释及小企业会计准则官方发布平台",
+      "docNumber": "财政部会计司",
+      "url": "https://kjs.mof.gov.cn/",
+      "verifiedAt": "2026-12-28",
+      "category": "accounting"
+    },
+    {
+      "id": "cn-2023-12",
+      "jurisdiction": "CN",
+      "authority": "财政部、税务总局",
+      "title": "关于进一步支持小微企业和个体工商户发展有关税费政策的公告（个体户200万减半、小微300万5%、六税两费减半至2027年底）",
+      "docNumber": "财政部 税务总局公告2023年第12号",
+      "url": "https://www.chinatax.gov.cn/chinatax/n363/c5210574/content.html",
+      "verifiedAt": "2026-12-28",
+      "category": "announcement"
+    },
+    {
+      "id": "cn-2023-19",
+      "jurisdiction": "CN",
+      "authority": "财政部、税务总局",
+      "title": "关于增值税小规模纳税人减免增值税政策的公告（月10万/季30万免征、3%减按1%至2027年底）",
+      "docNumber": "财政部 税务总局公告2023年第19号",
+      "url": "https://www.chinatax.gov.cn/chinatax/n359/c5210575/content.html",
+      "verifiedAt": "2026-12-28",
+      "category": "announcement"
+    },
+    {
+      "id": "cn-2023-30",
+      "jurisdiction": "CN",
+      "authority": "财政部、税务总局",
+      "title": "关于延续实施全年一次性奖金个人所得税政策的公告（单独计税延续至2027年12月31日）",
+      "docNumber": "财政部 税务总局公告2023年第30号",
+      "url": "https://www.chinatax.gov.cn/chinatax/n363/c5211635/content.html",
+      "verifiedAt": "2026-12-28",
+      "category": "announcement"
+    },
+    {
+      "id": "cn-2023-25",
+      "jurisdiction": "CN",
+      "authority": "财政部、税务总局",
+      "title": "关于延续实施上市公司股权激励有关个人所得税政策的公告（单独适用综合税率表至2027年底）",
+      "docNumber": "财政部 税务总局公告2023年第25号",
+      "url": "https://fgk.chinatax.gov.cn/",
+      "verifiedAt": "2026-12-28",
+      "category": "announcement"
+    },
+    {
+      "id": "cn-gf-2023-13",
+      "jurisdiction": "CN",
+      "authority": "国务院",
+      "title": "关于提高个人所得税有关专项附加扣除标准的通知（婴幼儿/子女教育2000元/月、赡养老人3000元/月）",
+      "docNumber": "国发〔2023〕13号",
+      "url": "https://www.gov.cn/zhengce/content/202308/content_6901225.htm",
+      "verifiedAt": "2026-12-28",
+      "category": "regulation"
+    },
+    {
+      "id": "cn-2022-34",
+      "jurisdiction": "CN",
+      "authority": "财政部、税务总局",
+      "title": "关于个人养老金有关个人所得税政策的公告（12,000元/年税前扣除、投资暂免、领取按3%单独计税）",
+      "docNumber": "财政部 税务总局公告2022年第34号",
+      "url": "https://fgk.chinatax.gov.cn/",
+      "verifiedAt": "2026-12-28",
+      "category": "announcement"
+    },
+    {
+      "id": "cn-2020-3",
+      "jurisdiction": "CN",
+      "authority": "财政部、税务总局",
+      "title": "关于境外所得有关个人所得税政策的公告（居民个人全球征税与分国不分项境外抵免限额）",
+      "docNumber": "财政部 税务总局公告2020年第3号",
+      "url": "https://fgk.chinatax.gov.cn/",
+      "verifiedAt": "2026-12-28",
+      "category": "announcement"
+    },
+    {
+      "id": "cn-2015-101",
+      "jurisdiction": "CN",
+      "authority": "财政部、税务总局、证监会",
+      "title": "关于上市公司股息红利差别化个人所得税政策有关问题的通知（≤1月20%、1月-1年10%、>1年暂免）",
+      "docNumber": "财税〔2015〕101号",
+      "url": "https://fgk.chinatax.gov.cn/",
+      "verifiedAt": "2026-12-28",
+      "category": "announcement"
+    },
+    {
+      "id": "cn-2023-7",
+      "jurisdiction": "CN",
+      "authority": "财政部、税务总局",
+      "title": "关于进一步完善研发费用税前加计扣除政策的公告（100%普遍加计扣除，集成电路/工业母机120%）",
+      "docNumber": "财政部 税务总局公告2023年第7号",
+      "url": "https://fgk.chinatax.gov.cn/",
+      "verifiedAt": "2026-12-28",
+      "category": "announcement"
+    },
+    {
+      "id": "cn-sta-dta",
+      "jurisdiction": "CN-EU",
+      "authority": "国家税务总局国际税务司",
+      "title": "中国对外签署避免双重征税协定（DTA）及多边公约（MLI）正式文本库",
+      "docNumber": "国家税务总局税收协定库",
+      "url": "https://www.chinatax.gov.cn/chinatax/n810341/n810770/index.html",
+      "verifiedAt": "2026-12-28",
+      "category": "treaty"
+    },
+    {
+      "id": "us-irs-2026",
+      "jurisdiction": "US-FED",
+      "authority": "Internal Revenue Service (IRS)",
+      "title": "IRS 2026 Tax Year Inflation Adjustments (Federal Income Tax Brackets, Standard Deduction, LTCG, 401(k)/IRA/HSA)",
+      "docNumber": "IRC §1, §1(h), §1411, §1091, §1211 / IRS 2026 Guidance",
+      "url": "https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026",
+      "verifiedAt": "2026-12-28",
+      "category": "legislation"
+    },
+    {
+      "id": "us-irs-pub550",
+      "jurisdiction": "US-FED",
+      "authority": "Internal Revenue Service (IRS)",
+      "title": "IRS Publication 550 (Investment Income and Expenses) & Publication 519 (U.S. Tax Guide for Aliens)",
+      "docNumber": "IRS Pub 550 / Pub 519 / Form W-8BEN",
+      "url": "https://www.irs.gov/publications/p550",
+      "verifiedAt": "2026-12-28",
+      "category": "guidance"
+    },
+    {
+      "id": "us-ca-ftb",
+      "jurisdiction": "US-STATE",
+      "authority": "California Franchise Tax Board (FTB)",
+      "title": "California 2026 Personal Income Tax Brackets, Standard Deduction, Behavioral Health Tax & LLC Franchise Fee",
+      "docNumber": "CA Rev. & Tax. Code §17041 / §17941",
+      "url": "https://www.ftb.ca.gov/file/personal/tax-calculator-tables-rates.html",
+      "verifiedAt": "2026-12-28",
+      "category": "state"
+    },
+    {
+      "id": "us-fl-dor",
+      "jurisdiction": "US-STATE",
+      "authority": "Florida Department of Revenue",
+      "title": "Florida Tax Structure: No Individual Income Tax & 5.5% Corporate Income Tax ($50,000 Exemption)",
+      "docNumber": "FL Const. Art. VII §5 / FL Stat. Ch. 220",
+      "url": "https://floridarevenue.com/taxes/taxesfees/Pages/corporate.aspx",
+      "verifiedAt": "2026-12-28",
+      "category": "state"
+    },
+    {
+      "id": "us-ny-dtf",
+      "jurisdiction": "US-STATE",
+      "authority": "New York State Department of Taxation and Finance",
+      "title": "New York State & New York City 2026 Personal Income Tax Rate Schedules and Standard Deductions",
+      "docNumber": "NY Tax Law §601 / NYC Admin. Code §11-1701",
+      "url": "https://www.tax.ny.gov/pit/file/tax_tables.htm",
+      "verifiedAt": "2026-12-28",
+      "category": "state"
+    },
+    {
+      "id": "us-wa-dor",
+      "jurisdiction": "US-STATE",
+      "authority": "Washington State Department of Revenue",
+      "title": "Washington Capital Gains Tax 2026 Threshold ($290,000) and Tiered Rates (7% / 9.9% over $1M)",
+      "docNumber": "RCW 82.87",
+      "url": "https://dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax",
+      "verifiedAt": "2026-12-28",
+      "category": "state"
+    },
+    {
+      "id": "us-treasury-treaties",
+      "jurisdiction": "US-EU",
+      "authority": "U.S. Department of the Treasury / IRS",
+      "title": "United States Income Tax Treaties (US-China, US-Ireland Art. 10 & Art. 23 LOB, US-UK, US-France, US-Germany)",
+      "docNumber": "U.S. Treasury Tax Treaties Portal",
+      "url": "https://www.irs.gov/businesses/international-businesses/united-states-income-tax-treaties-a-to-z",
+      "verifiedAt": "2026-12-28",
+      "category": "treaty"
+    },
+    {
+      "id": "eu-vat-oss",
+      "jurisdiction": "CN-EU",
+      "authority": "European Commission — Taxation and Customs Union",
+      "title": "EU VAT One Stop Shop (OSS / IOSS), Parent-Subsidiary Directive, Interest & Royalties Directive, ATAD",
+      "docNumber": "EU VAT Directive 2006/112/EC / ATAD",
+      "url": "https://vat-one-stop-shop.ec.europa.eu/",
+      "verifiedAt": "2026-12-28",
+      "category": "treaty"
+    },
+    {
+      "id": "uk-hmrc",
+      "jurisdiction": "CN-EU",
+      "authority": "HM Revenue & Customs (UK)",
+      "title": "UK Income Tax Rates & Personal Allowance 2026/27, Corporation Tax & VAT Threshold",
+      "docNumber": "HMRC 2026/27 Tax Year (6 Apr 2026 – 5 Apr 2027)",
+      "url": "https://www.gov.uk/income-tax-rates",
+      "verifiedAt": "2026-12-28",
+      "category": "legislation"
+    },
+    {
+      "id": "fr-dgfip",
+      "jurisdiction": "CN-EU",
+      "authority": "Direction générale des Finances publiques (France)",
+      "title": "Impôt sur le revenu (Quotient Familial), PFU 30%, Impôt sur les sociétés (IS) & TVA",
+      "docNumber": "Code général des impôts (CGI) — 2026",
+      "url": "https://www.impots.gouv.fr/",
+      "verifiedAt": "2026-12-28",
+      "category": "legislation"
+    }
+  ]
+}

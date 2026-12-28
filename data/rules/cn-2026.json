@@ -1,0 +1,185 @@
+{
+  "id": "cn-2026",
+  "version": "2026.1",
+  "jurisdiction": "CN",
+  "taxYear": 2026,
+  "currency": "CNY",
+  "lastUpdated": "2026-12-28",
+  "sourceIds": ["cn-npc-vat-law-2026", "cn-2023-12", "cn-2023-19", "cn-2023-30", "cn-2023-25", "cn-gf-2023-13", "cn-2022-34", "cn-2015-101"],
+  "comprehensiveIncome": {
+    "basicDeductionAnnual": 60000,
+    "brackets": [
+      { "min": 0, "max": 36000, "rate": 0.03, "quickDeduction": 0 },
+      { "min": 36000, "max": 144000, "rate": 0.10, "quickDeduction": 2520 },
+      { "min": 144000, "max": 300000, "rate": 0.20, "quickDeduction": 16920 },
+      { "min": 300000, "max": 420000, "rate": 0.25, "quickDeduction": 31920 },
+      { "min": 420000, "max": 660000, "rate": 0.30, "quickDeduction": 52920 },
+      { "min": 660000, "max": 960000, "rate": 0.35, "quickDeduction": 85920 },
+      { "min": 960000, "max": null, "rate": 0.45, "quickDeduction": 181920 }
+    ]
+  },
+  "annualBonusSeparate": {
+    "enabled": true,
+    "effectiveFrom": "2023-01-01",
+    "effectiveTo": "2027-12-31",
+    "docNumber": "财政部 税务总局公告2023年第30号",
+    "monthlyBrackets": [
+      { "min": 0, "max": 3000, "rate": 0.03, "quickDeduction": 0 },
+      { "min": 3000, "max": 12000, "rate": 0.10, "quickDeduction": 210 },
+      { "min": 12000, "max": 25000, "rate": 0.20, "quickDeduction": 1410 },
+      { "min": 25000, "max": 35000, "rate": 0.25, "quickDeduction": 2660 },
+      { "min": 35000, "max": 55000, "rate": 0.30, "quickDeduction": 4410 },
+      { "min": 55000, "max": 80000, "rate": 0.35, "quickDeduction": 7160 },
+      { "min": 80000, "max": null, "rate": 0.45, "quickDeduction": 15160 }
+    ],
+    "cliffThresholds": [36000, 144000, 300000, 420000, 660000, 960000]
+  },
+  "specialAdditionalDeductions": {
+    "docNumber": "国发〔2023〕13号",
+    "infantCareMonthly": 2000,
+    "childEducationMonthly": 2000,
+    "elderlyOnlyChildMonthly": 3000,
+    "elderlySharedMaxMonthly": 1500,
+    "housingLoanMonthly": 1000,
+    "housingRentMonthlyTiers": {
+      "tier1": 1500,
+      "tier2": 1100,
+      "tier3": 800
+    },
+    "continuingEducationDegreeMonthly": 400,
+    "continuingEducationCertAnnual": 3600,
+    "seriousIllnessDeductible": 15000,
+    "seriousIllnessCap": 80000
+  },
+  "personalPension": {
+    "annualCap": 12000,
+    "withdrawalTaxRate": 0.03,
+    "docNumber": "财政部 税务总局公告2022年第34号"
+  },
+  "laborRemunerationPrepayment": {
+    "flatDeductionThreshold": 4000,
+    "flatDeductionAmount": 800,
+    "percentDeductionRate": 0.20,
+    "brackets": [
+      { "min": 0, "max": 20000, "rate": 0.20, "quickDeduction": 0 },
+      { "min": 20000, "max": 50000, "rate": 0.30, "quickDeduction": 2000 },
+      { "min": 50000, "max": null, "rate": 0.40, "quickDeduction": 7000 }
+    ],
+    "manuscriptDiscountFactor": 0.70,
+    "manuscriptPrepayRate": 0.20,
+    "royaltyPrepayRate": 0.20
+  },
+  "individualBusiness": {
+    "halfReductionCap": 2000000,
+    "halfReductionFactor": 0.50,
+    "effectiveFrom": "2023-01-01",
+    "effectiveTo": "2027-12-31",
+    "docNumber": "财政部 税务总局公告2023年第12号",
+    "ownerBasicDeductionAnnual": 60000,
+    "brackets": [
+      { "min": 0, "max": 30000, "rate": 0.05, "quickDeduction": 0 },
+      { "min": 30000, "max": 90000, "rate": 0.10, "quickDeduction": 1500 },
+      { "min": 90000, "max": 300000, "rate": 0.20, "quickDeduction": 10500 },
+      { "min": 300000, "max": 500000, "rate": 0.30, "quickDeduction": 40500 },
+      { "min": 500000, "max": null, "rate": 0.35, "quickDeduction": 65500 }
+    ]
+  },
+  "smallScaleVat": {
+    "quarterlyExemptionSales": 300000,
+    "annualExemptionSalesApprox": 1200000,
+    "reducedRate": 0.01,
+    "standardCollectionRate": 0.03,
+    "surtaxCombinedRate": 0.12,
+    "sixTaxesTwoFeesHalfRelief": true,
+    "sixTaxesTwoFeesReliefFactor": 0.50,
+    "annualSmallScaleLimit": 5000000,
+    "vatLawUrl": "https://fgk.chinatax.gov.cn/zcfgk/c100009/c5237365/content.html",
+    "transitionUrl": "https://fgk.chinatax.gov.cn/zcfgk/c102416/c5247434/content.html",
+    "effectiveFrom": "2023-01-01",
+    "effectiveTo": "2027-12-31",
+    "docNumber": "财政部 税务总局公告2023年第19号 / 2023年第12号"
+  },
+  "smallLowProfitEnterprise": {
+    "taxableIncomeCap": 3000000,
+    "effectiveCitRate": 0.05,
+    "standardCitRate": 0.25,
+    "dividendIitRate": 0.20,
+    "effectiveFrom": "2023-01-01",
+    "effectiveTo": "2027-12-31",
+    "docNumber": "财政部 税务总局公告2023年第12号"
+  },
+  "propertyAndInvestment": {
+    "equityIncentiveSeparateEnabled": true,
+    "equityIncentiveEffectiveTo": "2027-12-31",
+    "equityIncentiveDocNumber": "财政部 税务总局公告2023年第25号",
+    "aShareDividendRates": {
+      "shortHoldingMonths": 1,
+      "mediumHoldingMonths": 12,
+      "underOneMonth": 0.20,
+      "oneMonthToOneYear": 0.10,
+      "overOneYear": 0.00,
+      "docNumber": "财税〔2015〕101号"
+    },
+    "housingRental": {
+      "monthlyVatThreshold": 100000,
+      "reducedVatRate": 0.015,
+      "residentialIitRate": 0.10,
+      "residentialPropertyTaxRate": 0.04,
+      "monthlyRepairCap": 800,
+      "standardExpenseThreshold": 4000,
+      "standardFlatDeduction": 800,
+      "standardPercentDeduction": 0.20,
+      "typicalComprehensiveRate": 0.025
+    },
+    "secondHandHousing": {
+      "vatExemptHoldingYears": 2,
+      "vatLevyRate": 0.05,
+      "vatLevyRate2026": 0.03,
+      "vat2026DocNumber": "财政部 税务总局公告2025年第17号",
+      "vat2026Url": "https://fgk.chinatax.gov.cn/zcfgk/c102416/c5246356/content.html",
+      "iitNetGainRate": 0.20,
+      "typicalAssessedRate": 0.01,
+      "upperAssessedRate": 0.02,
+      "onlyResidenceExemptYears": 5,
+      "fiveYearOnlyResidenceExempt": true
+    },
+    "foreignIncomeIitRate": 0.20
+  },
+  "expiringPolicies": [
+    {
+      "id": "exp-cn-bonus",
+      "title": "全年一次性奖金单独计税政策",
+      "docNumber": "财政部 税务总局公告2023年第30号",
+      "effectiveTo": "2027-12-31",
+      "impact": "影响工薪阶层年终奖最优拆分计算器"
+    },
+    {
+      "id": "exp-cn-indbiz",
+      "title": "个体工商户年应纳税所得额200万元以下减半征收个税",
+      "docNumber": "财政部 税务总局公告2023年第12号",
+      "effectiveTo": "2027-12-31",
+      "impact": "影响个人转个体工商户筹划计算器"
+    },
+    {
+      "id": "exp-cn-smallvat",
+      "title": "增值税小规模纳税人月10万/季30万免征及3%减按1%征收率",
+      "docNumber": "财政部 税务总局公告2023年第19号",
+      "effectiveTo": "2027-12-31",
+      "impact": "影响个体户与小微企业流转税测算"
+    },
+    {
+      "id": "exp-cn-slpe",
+      "title": "小型微利企业300万元以内实际5%企业所得税优惠与六税两费减半",
+      "docNumber": "财政部 税务总局公告2023年第12号",
+      "effectiveTo": "2027-12-31",
+      "impact": "影响一人有限公司对比及300万临界点预警"
+    },
+    {
+      "id": "exp-cn-equity",
+      "title": "上市公司股权激励单独适用综合所得税率表",
+      "docNumber": "财政部 税务总局公告2023年第25号",
+      "effectiveTo": "2027-12-31",
+      "impact": "影响上市公司期权/限制性股票税负测算"
+    }
+  ]
+}

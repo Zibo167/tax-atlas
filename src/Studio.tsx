@@ -1,0 +1,221 @@
+import { useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { ArrowUpRight, ChevronRight, Download, RotateCcw, Search, Undo2 } from 'lucide-react'
+import { comparisons, daysLeft, sources, useData } from './data'
+import { baseline, downloadFile, isFraction, parameters, type Region, type Scalar } from './studioModel'
+import { KnowledgeEditor } from './StudioKnowledge'
+import './studio.css'
+
+const groups: Record<string, string> = {
+  annualBonusSeparate: '全年一次性奖金',
+  comprehensiveIncome: '综合所得',
+  specialAdditionalDeductions: '专项附加扣除',
+  personalPension: '个人养老金',
+  laborRemunerationPrepayment: '劳务、稿酬与特许权',
+  individualBusiness: '个体工商户',
+  smallScaleVat: '小规模增值税',
+  smallLowProfitEnterprise: '小型微利企业',
+  propertyAndInvestment: '财产与投资',
+  'federal.standardDeduction': '联邦标准扣除',
+  'federal.ordinaryBrackets': '联邦普通所得',
+  'federal.ltcgBrackets': '长期资本利得 LTCG',
+  'federal.niit': '净投资收益税 NIIT',
+  'federal.lossHarvesting': '亏损收割',
+  'federal.contributionLimits': '账户缴款上限',
+  ...Object.fromEntries(Object.entries(baseline.us.states).map(([k, v]) => ['states.' + k, v.nameZh])),
+  nraInvestment: '非居民投资 NRA',
+  expiringPolicies: '政策到期日',
+}
+
+const names: Record<string, string> = {
+  enabled: '年终奖单独计税', basicDeductionAnnual: '年度基本减除费用',
+  brackets: '税级', monthlyBrackets: '折算月度', rate: '税率', max: '上限',
+  annualCap: '年度缴存上限', withdrawalTaxRate: '领取税率',
+  infantCareMonthly: '婴幼儿照护每月', childEducationMonthly: '子女教育每月',
+  elderlyOnlyChildMonthly: '赡养老人每月（独生子女）', elderlySharedMaxMonthly: '赡养老人每月分摊上限',
+  housingLoanMonthly: '房贷利息每月', housingRentMonthlyTiers: '住房租金每月',
+  continuingEducationDegreeMonthly: '学历教育每月', continuingEducationCertAnnual: '职业资格年度扣除',
+  seriousIllnessDeductible: '大病医疗起扣额', seriousIllnessCap: '大病医疗扣除上限',
+  flatDeductionThreshold: '定额扣除适用上限', flatDeductionAmount: '定额减除费用',
+  percentDeductionRate: '费用扣除比例', manuscriptDiscountFactor: '稿酬减计系数',
+  manuscriptPrepayRate: '稿酬预扣率', royaltyPrepayRate: '特许权使用费预扣率',
+  halfReductionCap: '减半征收应税所得上限', halfReductionFactor: '减征比例',
+  ownerBasicDeductionAnnual: '业主年度费用扣除', quarterlyExemptionSales: '季度免征销售额',
+  reducedRate: '优惠征收率', standardCollectionRate: '标准征收率',
+  surtaxCombinedRate: '附加税费综合税率', sixTaxesTwoFeesHalfRelief: '六税两费减半',
+  sixTaxesTwoFeesReliefFactor: '六税两费减征比例', annualSmallScaleLimit: '小规模年销售额上限',
+  taxableIncomeCap: '年应纳税所得额上限', effectiveCitRate: '优惠企业所得税率',
+  standardCitRate: '标准企业所得税率', dividendIitRate: '分红个税税率',
+  equityIncentiveSeparateEnabled: '股权激励单独计税', aShareDividendRates: 'A 股股息',
+  shortHoldingMonths: '短期持股月数', mediumHoldingMonths: '中期持股月数',
+  underOneMonth: '短期税率', oneMonthToOneYear: '中期税率', overOneYear: '长期税率',
+  housingRental: '住房出租', monthlyVatThreshold: '月租金免征额', reducedVatRate: '增值税优惠征收率',
+  residentialIitRate: '个税税率', residentialPropertyTaxRate: '房产税率', monthlyRepairCap: '月修缮费上限',
+  standardExpenseThreshold: '费用扣除分界', standardFlatDeduction: '定额扣除',
+  standardPercentDeduction: '比例扣除', typicalComprehensiveRate: '核定综合税率参考',
+  secondHandHousing: '二手房', vatExemptHoldingYears: '免增值税持有年数', vatLevyRate: '原增值税征收率',
+  vatLevyRate2026: '本期增值税征收率', iitNetGainRate: '差额个税税率',
+  typicalAssessedRate: '核定税率参考', upperAssessedRate: '核定税率上沿',
+  onlyResidenceExemptYears: '免个税持有年数', fiveYearOnlyResidenceExempt: '唯一住房免个税',
+  foreignIncomeIitRate: '境外收入个税税率', single: '单身', mfj: '夫妻合报', hoh: '户主',
+  thresholds: '起征点', ordinaryIncomeOffsetCap: '抵减普通所得上限',
+  ordinaryIncomeOffsetCapMfs: '夫妻分报抵减上限', washSaleWindowDays: '洗售窗口单侧天数',
+  standardDeduction: '标准扣除', hsaStateTaxConformity: 'HSA 跟随联邦免税',
+  surchargeThreshold: '附加税起征点', surchargeRate: '附加税率',
+  highIncomeRecaptureAgi: '高收入回补 AGI 门槛', localBrackets: '地方税',
+  ltcgStandardDeduction: 'LTCG 标准扣除', ltcgSurtaxThreshold: 'LTCG 附加税起征点',
+  ltcgBaseRate: 'LTCG 基本税率', ltcgSurtaxRate: 'LTCG 附加税率',
+  statutoryDividendWht: '法定股息预提税率', cnUsTreatyDividendWht: '中美协定股息预提税率',
+  irelandUcitsInternalWht: '爱尔兰 UCITS 内部预提率', irelandInvestorExitWht: '爱尔兰投资者退出预提率',
+  nraCapitalGainsUsTax: '非居民资本利得税率', nraEstateTaxExemption: '美国遗产税免税额',
+  nraEstateTaxBrackets: '遗产税',
+}
+
+function label(path: string, region: Region) {
+  if (path.startsWith('expiringPolicies.')) return baseline[region].expiringPolicies[Number(path.split('.')[1])].title
+  const group = Object.keys(groups).find(g => path.startsWith(g + '.'))!
+  return path.slice(group.length + 1).split('.').map(k =>
+    /^\d+$/.test(k) ? '第 ' + (Number(k) + 1) + ' 档' : names[k] ?? k,
+  ).join(' · ')
+}
+
+function Parameter({ region, path, value, original }: {
+  region: Region; path: string; value: Scalar; original: Scalar
+}) {
+  const { editRule } = useData()
+  const [invalid, setInvalid] = useState<{ text: string; error: string } | null>(null)
+  function update(input: string | boolean) {
+    try {
+      if (input === '') throw new Error('请填入参数')
+      editRule(region, path, typeof value === 'number' ? Number(input) : input)
+      setInvalid(null)
+    } catch (err) {
+      setInvalid({ text: String(input), error: (err as Error).message })
+    }
+  }
+  const title = label(path, region)
+  return <div className={'ps-param' + (original !== value ? ' ps-changed' : '')}>
+    <label htmlFor={'ps-' + path}>{title}<code>{path}</code></label>
+    <div className="ps-field">
+      {typeof value === 'boolean'
+        ? <button type="button" role="switch" id={'ps-' + path} aria-label={title} aria-checked={value}
+          onClick={() => update(!value)}>{value ? '开启' : '关闭'}<span /></button>
+        : <input id={'ps-' + path} type={typeof value === 'number' ? 'number' : 'date'}
+          value={invalid?.text ?? value} min={typeof value === 'number' ? 0 : undefined} step="any"
+          aria-invalid={!!invalid} onChange={e => update(e.target.value)} />}
+      {original !== value && <button className="ps-undo" title={'恢复 ' + original}
+        aria-label={'恢复 ' + title} onClick={() => update(typeof original === 'boolean' ? original : String(original))}><Undo2 size={15} /></button>}
+      {invalid ? <small role="alert">{invalid.error}，未应用</small> :
+        isFraction(path) && <small>{Number((Number(value) * 100).toFixed(6))}%</small>}
+    </div>
+  </div>
+}
+
+function RulesPanel({ region }: { region: Region }) {
+  const { cn, us, cnDraft, usDraft, resetRules } = useData()
+  const rules = region === 'cn' ? cn : us
+  const draft = region === 'cn' ? cnDraft : usDraft
+  const defaults = parameters(baseline[region])
+  const values = parameters(rules)
+  const [search, setSearch] = useState('')
+  const [active, setActive] = useState(region === 'cn' ? 'annualBonusSeparate' : 'federal.standardDeduction')
+  const [resetKey, setResetKey] = useState(0)
+  const available = Object.keys(groups).filter(g => Object.keys(values).some(path => path.startsWith(g + '.')))
+  const query = search.trim().toLowerCase()
+  const matching = Object.keys(values).filter(path => {
+    if (!query) return path.startsWith(active + '.')
+    const group = available.find(g => path.startsWith(g + '.'))!
+    return [path, groups[group], label(path, region)].join(' ').toLowerCase().includes(query)
+  })
+  return <section className="ps-box">
+    <div className="ps-toolbar">
+      <div className="ps-segment">
+        {(['cn', 'us'] as const).map(r => <Link key={r} to={'?tab=rules&region=' + r}
+          aria-current={r === region ? 'page' : undefined}>{baseline[r].id.toUpperCase()}</Link>)}
+      </div>
+      <span className={draft ? 'ps-alert' : 'ps-good'}>{draft ? '本地草稿已生效' : '官方基线'} · v{rules.version}</span>
+      <div className="ps-actions">
+        <button className="btn" disabled={!draft} onClick={() => { resetRules(region); setResetKey(k => k + 1) }}>
+          <RotateCcw size={15} />恢复官方基线</button>
+        <button className="btn primary" onClick={() => downloadFile(rules.id + '.json', JSON.stringify(rules, null, 2))}>
+          <Download size={15} />导出 JSON</button>
+      </div>
+    </div>
+    <div className="ps-rulebody">
+      <aside>
+        <label className="ps-search"><Search size={16} /><input type="search" value={search} placeholder="查找参数"
+          aria-label="查找参数" onChange={e => setSearch(e.target.value)} /></label>
+        <div className="ps-groups">{available.map(key =>
+          <button key={key} aria-pressed={!query && active === key} onClick={() => { setActive(key); setSearch('') }}>
+            {groups[key]}<ChevronRight size={15} /></button>)}</div>
+      </aside>
+      <div className="ps-fields" key={resetKey}>
+        <h2>{query ? '匹配参数 · ' + matching.length : groups[active]}</h2>
+        <p className="ps-muted">修改即时应用于本机计算器，税率用小数填写。调整档位时自动同步相邻起点和速算扣除数。</p>
+        {matching.map(path => <Parameter key={path} path={path} region={region} value={values[path]} original={defaults[path]} />)}
+        {!matching.length && <p>未找到参数，请尝试中文名称或 JSON 字段名。</p>}
+      </div>
+    </div>
+  </section>
+}
+
+function Expiry() {
+  const { cn, us } = useData()
+  const policies = [cn, us].flatMap(rules => rules.expiringPolicies.map(p => ({
+    ...p, region: rules.jurisdiction, days: daysLeft(p.effectiveTo),
+  }))).sort((a, b) => a.days - b.days)
+  return <section className="ps-box ps-list">
+    <div className="ps-toolbar"><h2>政策到期雷达</h2><p className="ps-muted">距到期日不足 90 天或需要年度复核时提醒</p></div>
+    {policies.map(p => <article key={p.id}>
+      <div className={p.days < 0 ? 'ps-danger' : p.days < 90 || p.region === us.jurisdiction ? 'ps-alert' : 'ps-good'}>
+        <strong>{p.days < 0 ? '已过期' : p.days === 0 ? '今日到期' : '剩 ' + p.days + ' 天'}</strong>
+        <code>{p.effectiveTo}</code>
+      </div>
+      <div><h3>{p.title}</h3><p>{p.impact}</p><code>{p.docNumber}</code></div>
+      <span>{p.region} · {p.region === us.jurisdiction ? '年度复核' : '阶段优惠'}</span>
+    </article>)}
+  </section>
+}
+
+function Sources() {
+  const [term, setTerm] = useState('')
+  const found = sources.filter(s => Object.values(s).join(' ').toLowerCase().includes(term.toLowerCase().trim()))
+  return <section className="ps-box ps-list">
+    <div className="ps-toolbar"><h2>官方来源 · {found.length}</h2>
+      <label className="ps-search"><Search size={16} /><input type="search" placeholder="机构、文号或标题"
+        aria-label="筛选官方来源" value={term} onChange={e => setTerm(e.target.value)} /></label>
+    </div>
+    {found.map(s => <article key={s.id}>
+      <div><strong>{s.jurisdiction}</strong><code>{s.id}</code></div>
+      <div><h3><a href={s.url} target="_blank" rel="noopener noreferrer">{s.title}<ArrowUpRight size={16} /></a></h3>
+        <p>{s.authority}</p><code>{s.docNumber}</code></div>
+      <span>核验于 {s.verifiedAt}</span>
+    </article>)}
+    {!found.length && <p className="ps-pad">未找到匹配的来源</p>}
+  </section>
+}
+
+const tabs = { rules: '规则参数', expiry: '到期雷达', knowledge: '词条编辑', sources: '官方来源', changelog: '更新日志' }
+
+export default function Studio() {
+  const [params] = useSearchParams()
+  const { storageError } = useData()
+  const requested = params.get('tab') ?? ''
+  const tab = Object.hasOwn(tabs, requested) ? requested : 'rules'
+  const region = params.get('region') === 'us' ? 'us' : 'cn'
+  return <div className="ps">
+    <nav aria-label="维护中心" className="ps-tabs">
+      {Object.entries(tabs).map(([id, name]) => <Link key={id} to={'?tab=' + id}
+        aria-current={tab === id ? 'page' : undefined}>{name}</Link>)}
+    </nav>
+    {storageError && <p role="alert">{storageError}</p>}
+    {tab === 'rules' && <RulesPanel key={region} region={region} />}
+    {tab === 'expiry' && <Expiry />}
+    {tab === 'knowledge' && <KnowledgeEditor />}
+    {tab === 'sources' && <Sources />}
+    {tab === 'changelog' && comparisons.changelog.map(change => <article key={change.version} className="ps-box ps-log ps-pad">
+      <h2>{change.version}</h2><code>{change.jurisdictions.join(' / ')}</code>
+      <ul>{change.highlights.map(item => <li key={item}>{item}</li>)}</ul>
+    </article>)}
+  </div>
+}

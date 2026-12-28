@@ -1,0 +1,62 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { MemoryRouter } from 'react-router-dom'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import Studio from './Studio'
+import { DataProvider, sources, useData } from './data'
+import { baseline, library } from './studioModel'
+
+const draft = {
+  cn: { 'annualBonusSeparate.enabled': false },
+  us: { 'federal.standardDeduction.single': 19123 },
+  entries: [{ ...library[0], title: '本地词条示例' }],
+}
+
+function Readback() {
+  const { cn, us, entries, storageError } = useData()
+  return <output>{storageError ?? [
+    cn.annualBonusSeparate.enabled, us.federal.standardDeduction.single, entries[0].title,
+  ].join('/')}</output>
+}
+
+function render(query: string, data: unknown = draft) {
+  vi.stubGlobal('localStorage', { getItem: () => JSON.stringify(data) })
+  return renderToStaticMarkup(<MemoryRouter initialEntries={['/studio?' + query]}>
+    <DataProvider><Readback /><Studio /></DataProvider>
+  </MemoryRouter>)
+}
+
+afterEach(() => vi.unstubAllGlobals())
+
+describe('Policy Studio · routes and storage', () => {
+  it('restores both regions and custom library entries for all consumers', () => {
+    const html = render('tab=rules')
+    expect(html).toContain('false/19123/本地词条示例')
+    expect(html).toContain('aria-checked="false"')
+    expect(render('tab=rules&region=us')).toContain('value="19123"')
+    expect(render('tab=knowledge')).toContain('value="本地词条示例"')
+  })
+
+  it('renders dates and sources from the datasets, with the documented Issue destination', () => {
+    const expiry = render('tab=expiry')
+    for (const rules of Object.values(baseline)) {
+      for (const policy of rules.expiringPolicies) expect(expiry).toContain(policy.effectiveTo)
+    }
+    const links = render('tab=sources')
+    for (const source of sources) expect(links).toContain(source.url.replaceAll('&', '&amp;'))
+    expect(render('tab=knowledge&new=1')).toContain('https://github.com/Zibo167/tax-atlas/issues/new?')
+  })
+
+  it('rejects corrupted, duplicated and malformed nested drafts before rendering', () => {
+    for (const payload of [
+      { ...draft, cn: { 'annualBonusSeparate.enabled': 'false' } },
+      { ...draft, us: { 'states.WA.ltcgBaseRate': { rate: 0 } } },
+      { ...draft, cn: { 'annualBonusSeparate.monthlyBrackets.0.max': -1 } },
+      { ...draft, entries: [...draft.entries, ...draft.entries] },
+      { ...draft, entries: [{ ...draft.entries[0], journalEntries: [{ scenario: '测试', lines: [{}] }] }] },
+    ]) {
+      const html = render('tab=rules', payload)
+      expect(html).toContain('无法读取本地草稿')
+      expect(html).toContain('aria-checked="true"')
+    }
+  })
+})

@@ -1,0 +1,235 @@
+{
+  "dataset": "us-tax",
+  "tier": "T2-T3",
+  "title": "美国联邦税法（IRC）与重点州税（CA/FL/NY+NYC/WA/TX）知识库",
+  "entries": [
+    {
+      "id": "us-fed-invest-core",
+      "tier": "T2",
+      "jurisdiction": "US-FED",
+      "domain": "tax",
+      "category": "税法核心",
+      "taxType": "US Federal Investment Tax",
+      "title": "美国联邦投资税核心：LTCG 堆叠规则、合格股息与 NIIT 3.8%",
+      "englishTerms": ["LTCG", "STCG", "Stacking Rule", "Qualified Dividends", "NIIT 3.8%", "IRC §1(h)", "IRC §1411"],
+      "docNumber": "IRC §1(h) / §1411 / IRS 2026 Inflation Adjustments",
+      "status": "现行有效",
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": "2026-12-31",
+      "tags": ["高频考点", "投资筹划", "实务盲区"],
+      "sourceIds": ["us-irs-2026", "us-irs-pub550"],
+      "summary": "美国联邦对持股超过 1 年的长期资本利得（LTCG）及合格股息给予 0%/15%/20% 优惠税率，但必须严格叠加在普通应税所得之上逐档计税（Stacking Rule），高收入者还须警惕 3.8% NIIT。",
+      "keyRules": [
+        "2026 联邦标准扣除：Single $16,100、MFJ $32,200、HoH $24,150；联邦普通所得 7 档税率 10%–37%。",
+        "2026 LTCG 税档（含合格股息）：Single 0% ≤ $49,450、15% ≤ $545,500、20% > $545,500；MFJ 0% ≤ $98,900、15% ≤ $613,700、20% > $613,700。",
+        "NIIT 3.8%（净投资收益税）：MAGI 超 $200,000（Single/HoH）或 $250,000（MFJ）时，对“净投资收益”与“MAGI 超额部分”两者孰低征收 3.8% 附加税（注意该门槛永久未随通胀指数化！）。"
+      ],
+      "nuancesAndPitfalls": [
+        "【最容易算错的 LTCG Stacking Rule】不是用 LTCG 本身去查 0%/15%/20% 表，而是先用 Ordinary Taxable Income 占满底部税档，再把 LTCG 叠在上面切分！例如单身人士普通应税所得 $40,000、LTCG $20,000，则前 $9,450 适用 0%，剩余 $10,550 适用 15%。",
+        "【Tax-Gain Harvesting（零税率垫高成本）】Wash Sale 规则仅限制“卖出亏损再买回”，不限制“卖出盈利再买回”！在低收入年份（如留学、Gap Year、提前退休），可故意卖出盈利股票填满 0% LTCG 税档并立即买回，合法零税垫高 Cost Basis。",
+        "【Qualified Dividend 持股天数要求】想享 LTCG 优惠税率的合格股息，必须在除息日前后 121 天窗口内持有该股票超过 60 天（优先股为 90 天）；REITs 分红与债券利息通常属于普通股息/利息，不享优惠税率。",
+        "【高复杂度边界提示：ISO/AMT 与 PFIC】激励股票期权（ISO）行权价差可能触发替代性最低税（AMT）；美国税务居民（RA/绿卡/公民）若买入非美注册共同基金或 ETF（如中国公募基金、爱尔兰 UCITS ETF），会触发极其严苛的 **PFIC（被动外国投资公司）** 惩罚性计税（Form 8621），务必规避！"
+      ],
+      "linkedCalculator": "us-invest-tax",
+      "relatedIds": ["us-fed-loss-harvesting", "us-fed-retirement-accounts", "us-state-ca"]
+    },
+    {
+      "id": "us-fed-loss-harvesting",
+      "tier": "T2",
+      "jurisdiction": "US-FED",
+      "domain": "tax",
+      "category": "细枝末节",
+      "taxType": "Tax-Loss Harvesting & Wash Sale",
+      "title": "美股亏损收割（Tax-Loss Harvesting）、3,000 美元抵扣与 30 天洗售规则",
+      "englishTerms": ["Tax-Loss Harvesting", "Wash Sale Rule", "IRC §1091", "IRC §1211", "Schedule D"],
+      "docNumber": "IRC §1091 / §1211 / IRS Publication 550",
+      "status": "现行有效",
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null,
+      "tags": ["投资筹划", "实务盲区", "稽查红线"],
+      "sourceIds": ["us-irs-pub550", "us-irs-2026"],
+      "summary": "利用浮亏头寸实现税务亏损以抵消高税率短期利得或最高 3,000 美元普通所得，但必须严守 61 天跨账户洗售窗口。",
+      "keyRules": [
+        "Schedule D 互抵顺序：先短期亏抵短期盈、长期亏抵长期盈；若一类净亏另一类净盈，允许跨类互抵；最终仍有净资本亏损的，每年最多抵扣 $3,000 普通所得（已婚单独申报 $1,500），余下无限期结转（Carryforward）。",
+        "洗售规则（Wash Sale, IRC §1091）：亏损卖出证券的**前 30 天至后 30 天（共 61 天窗口）**内，买入“实质相同（Substantially Identical）”证券，则该笔亏损当年不得扣除，而是加回新买入头寸的成本基础中。"
+      ],
+      "nuancesAndPitfalls": [
+        "【IRA 跨账户洗售永久销毁亏损大坑！】洗售规则跨越本人所有应税账户、配偶账户以及 IRA/Roth IRA！如果先在应税账户亏损卖出股票，30 天内在 IRA 账户买回同一股票，不仅触发洗售，而且**被否决的亏损无法加回 IRA 成本基础，导致税务亏损永久蒸发**（Rev. Rul. 2008-5）！",
+        "【合法替代品实务】卖出跟踪 S&P 500 的 ETF（如 VOO）实现亏损后，当天立即买入跟踪不同宽基指数的 ETF（如 VTI 全美市场或 SCHB），通常不被认定为“Substantially Identical”，既保持市场敞口又合规完成亏损收割。",
+        "【DRIP 股息自动再投资陷阱】如果开启了股息自动再投资（DRIP），卖出前 30 天内刚好收到的一笔小额股息自动买入了零碎股，也会触发部分洗售！"
+      ],
+      "linkedCalculator": "us-loss-harvest",
+      "relatedIds": ["us-fed-invest-core"]
+    },
+    {
+      "id": "us-fed-retirement-accounts",
+      "tier": "T2",
+      "jurisdiction": "US-FED",
+      "domain": "tax",
+      "category": "税法核心",
+      "taxType": "US Tax-Advantaged Accounts",
+      "title": "美国税收优惠投资账户矩阵：401(k)、IRA、Roth、HSA（2026限额）",
+      "englishTerms": ["401(k)", "Traditional IRA", "Roth IRA", "Backdoor Roth", "HSA", "Pro-Rata Rule"],
+      "docNumber": "IRC §401(k) / §408A / §223 / IRS 2026 Limits",
+      "status": "现行有效",
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": "2026-12-31",
+      "tags": ["高频考点", "投资筹划", "实务盲区"],
+      "sourceIds": ["us-irs-2026"],
+      "summary": "合理配置应税账户、税前递延账户与免税增长账户（Asset Location），在 20–30 年复利周期中可合法节省数十万美元税负。",
+      "keyRules": [
+        "2026 年 401(k) 雇员上限：$24,500（50–59岁及64+追赶 $8,000；60–63岁超级追赶 $11,250；雇主+雇员总限额 $72,000）。",
+        "2026 年 IRA 上限：$7,500（50+ 追赶 $1,100）。",
+        "2026 年 HSA 上限：单人 $4,400、家庭 $8,750（55+ 追赶 $1,000），在联邦层面享受“存入抵税 + 投资免税 + 合规医疗支出取出免税”三重免税。"
+      ],
+      "nuancesAndPitfalls": [
+        "【Backdoor Roth 的 Pro-Rata 陷阱】高收入者超出 Roth IRA 直接供款 MAGI 门槛后，常先向 Traditional IRA 做税后供款再转为 Roth。但如果你名下任何 Traditional / SEP / SIMPLE IRA 里留有未完税余额，IRS 会按全部 IRA 余额比例（Pro-Rata Rule）对转换金额征税！解法是先将原有税前 IRA 转入雇主 401(k) 清零。",
+        "【SECURE 2.0 高薪追赶强制 Roth】上一年度 FICA 工资超过 $150,000 的员工，50 岁以上 401(k) Catch-up 追赶供款自 2026 年起须采用 Roth（税后）方式。",
+        "【加州 & 新泽西州不认 HSA】加州（CA）不认可联邦 HSA 优惠：在加州申报州税时，HSA 供款不可抵扣州税，且 HSA 账户内每年的股息、利息和已实现资本利得都必须按加州应税账户报税！"
+      ],
+      "linkedCalculator": "us-accounts-sim",
+      "relatedIds": ["us-state-ca", "us-fed-invest-core"]
+    },
+    {
+      "id": "us-nra-investment",
+      "tier": "T2",
+      "jurisdiction": "US-FED",
+      "domain": "tax",
+      "category": "细枝末节",
+      "taxType": "NRA & US-China DTA",
+      "title": "非美国税务居民（NRA）投资美股：W-8BEN 10% 股息、资本利得免税与 6 万美元遗产税红线",
+      "englishTerms": ["NRA", "Nonresident Alien", "Form W-8BEN", "US-China Tax Treaty", "US Estate Tax 60k", "SPT"],
+      "docNumber": "IRC §871 / §2101 / 中美税收协定第9条与第20(c)条 / IRS Pub 519",
+      "status": "现行有效",
+      "effectiveFrom": "1987-01-01",
+      "effectiveTo": null,
+      "tags": ["跨境税法", "投资筹划", "稽查红线"],
+      "sourceIds": ["us-irs-pub550", "us-treasury-treaties"],
+      "summary": "中国大陆居民及 F-1 留学生（前 5 个日历年属 Exempt Individual）作为美国 NRA 投资美股时，享受美国资本利得 0% 免税和中美协定 10% 股息预提税，但面临极其隐蔽的“6 万美元美国遗产税”雷区。",
+      "keyRules": [
+        "资本利得（US 侧）：NRA 在美停留未满 183 天且收益与美贸易无实际联系（Non-ECI），买卖美股资本利得美国联邦税率 0%（注意：F-1 学生在美停留 ≥ 183 天的当年，虽仍是 NRA，但按 IRC §871(a)(2) 其美国来源资本利得须按 30% 征税！）。",
+        "股息预提税：未提交 W-8BEN 按法定 30% 扣缴；中国大陆居民提交有效 W-8BEN 后适用中美税收协定第 9 条降至 **10%**（中国香港居民无美港税收协定，仍为 30%！）。",
+        "留学生专属条约福利：中美协定 Article 20(c) 允许中国籍 F-1/J-1 学生在美兼职/实习收入每年享 **$5,000 联邦免税额**（但加州等部分州不认可联邦税收协定！）。"
+      ],
+      "nuancesAndPitfalls": [
+        "【6 万美元美国遗产税超级大坑！】美国公民/税务居民有超千万美元的遗产税免税额，但 **NRA 持有美国本土资产（US-situs assets，包含直接持有的美股个股与美国注册 ETF 如 VOO/QQQ）的遗产税免税额仅有 $60,000**！超出部分税率 18%–40%！",
+        "【合法化解方案：爱尔兰注册 UCITS ETF】NRA 改买爱尔兰注册的追踪标普500 ETF（如 CSPX / VUAA），因基金注册地在爱尔兰而非美国，不属于 US-situs 资产，**美国遗产税敞口归零**；同时借助美爱税收协定，基金内部股息预提税从 30% 降至 15%，爱尔兰向非居民分红 0% 税。",
+        "【F-1 满 183 天炒股 30% 陷阱】很多 F-1 留学生误以为 NRA 炒美股永远免税——其实只要该自然年度在美实际停留达到 183 天（哪怕是 Exempt Individual 身份），IRC §871(a)(2) 会触发 30% 资本利得税，且不能用资本亏损抵扣普通所得！"
+      ],
+      "linkedCalculator": "us-nra-ucits",
+      "relatedIds": ["eu-us-ireland-ucits", "cn-iit-foreign-ftc"]
+    },
+    {
+      "id": "us-state-ca",
+      "tier": "T3",
+      "jurisdiction": "US-STATE",
+      "domain": "tax",
+      "category": "细枝末节",
+      "taxType": "California State Tax (CA)",
+      "title": "加利福尼亚州（CA）2026 州税深度细则：最高 13.3%、无 LTCG 优惠与 800 美元 LLC 税",
+      "englishTerms": ["California FTB", "CA Capital Gains", "Mental Health Tax", "CA LLC $800 Fee", "HSA Non-conformity"],
+      "docNumber": "CA Rev. & Tax. Code §17041 / §17941 / FTB 2026 Schedules",
+      "status": "现行有效",
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": "2026-12-31",
+      "tags": ["重点州税", "投资筹划", "实务盲区"],
+      "sourceIds": ["us-ca-ftb"],
+      "summary": "全美最高个人所得税州之一，对投资人最致命的三点在于：资本利得全按普通所得征税、超 100 万美元附加 1% 税、且多项联邦税收优惠（HSA、税收协定）加州均不认可。",
+      "keyRules": [
+        "2026 加州个人所得税：9 档累进 1%–12.3%（单身顶档起点 $768,213，联合申报 $1,536,426）；标准扣除 Single $5,900 / MFJ $11,800。",
+        "超 100 万美元附加税：无论单身还是联合申报，加州应税所得超过 $1,000,000 的部分一律加征 1% Behavioral Health Services Tax（原 Mental Health Tax），最高边际税率达 **13.3%**。",
+        "LLC 最低特许经营税：任何在加州注册或开展业务的 LLC，即便亏损或零收入，每年必须缴纳最低 **$800** Annual Franchise Tax（高营收 LLC 还须另缴最高 $11,790 的 LLC Gross Receipts Fee）。"
+      ],
+      "nuancesAndPitfalls": [
+        "【长短期资本利得无任何折扣】在加州长期持有股票 10 年卖出，联邦享 15%/20% 优惠，但加州一律按普通所得最高 13.3% 征税；综合高收入边际税率可达 20% + 3.8% NIIT + 13.3% CA = **37.1%**！",
+        "【加州与联邦脱钩三大坑】① 不认可 HSA 抵税和账户免税增长；② 不认可中美税收协定 Article 20(c) 的 $5,000 留学生免税额；③ 加州无“合格小企业股票（QSBS §1202）”免税优惠！",
+        "【加州税务居民“粘性极强”】离境移居佛州/德州若想避免加州追缴大额股票套现税，必须彻底切断加州“最密切联系”（房产、驾照、选民登记、医生、银行账单、主要家庭成员居住地），切忌假搬家。"
+      ],
+      "linkedCalculator": "us-invest-tax",
+      "relatedIds": ["us-state-fl-tx", "us-state-ny-nyc", "us-state-wa"]
+    },
+    {
+      "id": "us-state-fl-tx",
+      "tier": "T3",
+      "jurisdiction": "US-STATE",
+      "domain": "tax",
+      "category": "税法核心",
+      "taxType": "Florida & Texas State Tax (FL / TX)",
+      "title": "佛罗里达州（FL）与德克萨斯州（TX）：零个人州税结构与企业税细节",
+      "englishTerms": ["Florida Tax", "Texas Tax", "Zero Income Tax State", "FL Corporate Tax 5.5%"],
+      "docNumber": "FL Const. Art. VII §5 / FL Stat. Ch. 220 / TX Tax Code",
+      "status": "现行有效",
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null,
+      "tags": ["重点州税", "投资筹划"],
+      "sourceIds": ["us-fl-dor"],
+      "summary": "佛州与德州均不征收个人所得税，资本利得与股息州税为 0%，是高投资收益人群与退休群体最热门的合法税务居民迁移目的地。",
+      "keyRules": [
+        "佛罗里达州（FL）：宪法禁止征收州个人所得税（0%）；C-Corp 企业所得税为平率 **5.5%**，且每年**前 $50,000 佛州净所得免税**；S-Corp 与合伙型 LLC 通常免缴佛州企业所得税。",
+        "德克萨斯州（TX）：宪法禁止个人所得税（0%）；企业征收特许经营税（Margin Tax），但存在较高免税营收门槛（超 247 万美元才起征，小微企业普遍免税）。"
+      ],
+      "nuancesAndPitfalls": [
+        "【零所得税州的隐性税负平衡】佛州和德州通过较高的房产税（Property Tax，德州尤为显著，常达 1.8%–2.5%）和州+地方销售税弥补财政收入，但对以证券投资为主的轻资产人群仍具压倒性优势。",
+        "【佛州 Homestead 保护与地址证明】从纽约或加州迁往佛州以享受 0% 资本利得州税时，务必要在佛州建立真实 Domicile（满 183 天以上居住、申请 Florida Declaration of Domicile、更换驾照与 Homestead Exemption），因为纽约 DTF 与加州 FTB 对高净值搬迁审计极其严格。"
+      ],
+      "linkedCalculator": "us-invest-tax",
+      "relatedIds": ["us-state-ca", "us-state-ny-nyc"]
+    },
+    {
+      "id": "us-state-ny-nyc",
+      "tier": "T3",
+      "jurisdiction": "US-STATE",
+      "domain": "tax",
+      "category": "细枝末节",
+      "taxType": "New York & NYC Tax (NY / NYC)",
+      "title": "纽约州与纽约市（NY / NYC）2026 双层累进税率、Benefit Recapture 与搬迁审计",
+      "englishTerms": ["New York State Tax", "NYC Local Income Tax", "NY Benefit Recapture", "Convenience of the Employer"],
+      "docNumber": "NY Tax Law §601 / NYC Admin. Code §11-1701 / NY 2026 Rate Reduction",
+      "status": "现行有效",
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": "2026-12-31",
+      "tags": ["重点州税", "实务盲区", "稽查红线"],
+      "sourceIds": ["us-ny-dtf"],
+      "summary": "纽约市居民承担全美最高综合地方税负之一（纽约州最高 10.9% + 纽约市最高 3.876% = 14.776%），且资本利得无任何优惠税率。",
+      "keyRules": [
+        "2026 纽约州税率小幅下调：前五档税率下调 0.1%，区间为 3.9%–10.9%（2026 标准扣除 Single $8,000 / MFJ $16,050）。",
+        "纽约市（NYC）地方个人所得税：4 档累进 3.078%–3.876%（单身超 $50,000、已婚联合超 $90,000 即进入顶档 3.876%）。",
+        "与加州一致：纽约州和纽约市均将长期资本利得和合格股息按普通所得全额征税。"
+      ],
+      "nuancesAndPitfalls": [
+        "【NY Benefit Recapture 隐藏算法】当纽约州 AGI 超过 **$107,650** 时，纽约州会通过补税表逐步回收低税率档位红利——一旦进入超高收入区间，等效于全部应税所得直接按最高边际税率计税！",
+        "【“雇主便利规则”远程办公大坑】如果你受雇于纽约办公室但居家在佛州远程办公（并非因雇主业务硬性要求），纽约州仍可能按 Convenience of the Employer Rule 对你的 W-2 工资征纽约州税（但不含投资资本利得）。",
+        "【183天法定居民规则】即便主宅不在纽约，只要在纽约保留永久居所（Permanent Place of Abode）且当年在纽约州境内踏足超过 183 天（哪怕半小时算一天！），即被认定为纽约法定居民，全球投资收益都要缴纽约州+市税！"
+      ],
+      "linkedCalculator": "us-invest-tax",
+      "relatedIds": ["us-state-ca", "us-state-fl-tx"]
+    },
+    {
+      "id": "us-state-wa",
+      "tier": "T3",
+      "jurisdiction": "US-STATE",
+      "domain": "tax",
+      "category": "细枝末节",
+      "taxType": "Washington State Capital Gains Tax (WA)",
+      "title": "华盛顿州（WA）2026 资本利得专项税：29 万美元起征点与 7% / 9.9% 两档",
+      "englishTerms": ["Washington Capital Gains Tax", "RCW 82.87", "WA 9.9% Surtax"],
+      "docNumber": "RCW 82.87 / Washington DOR 2026 Threshold",
+      "status": "现行有效",
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": "2026-12-31",
+      "tags": ["重点州税", "投资筹划", "实务盲区"],
+      "sourceIds": ["us-wa-dor"],
+      "summary": "华盛顿州虽无普通个人所得税（工资/短期利得/股息 0% 州税），但对高额长期资本利得单独课征 7%–9.9% 消费税性质的资本利得税。",
+      "keyRules": [
+        "2026 标准扣除额（起征点）：**$290,000**（注意：单身与已婚联合申报共享同一 $290,000 额度，并非已婚翻倍！）。",
+        "两档税率：超出 $290,000 后的应税长期资本利得，在 $1,000,000 以内部分按 **7%** 征税；超过 **$1,000,000** 部分加征 2.9% 附加税，合计 **9.9%**！",
+        "豁免资产：房地产、退休账户（401k/IRA）、某些小微家族企业股权出售豁免华盛顿州资本利得税。"
+      ],
+      "nuancesAndPitfalls": [
+        "【奇妙的短期 vs 长期反转】华盛顿州仅对“联邦口径的长期资本利得（LTCG）”征税，对**短期资本利得（STCG）和股息不征税**！虽然多数情形下联邦 LTCG 省的税仍远大于 WA 7%，但在超高盈利年份做跨年分批卖出（把每年实现 LTCG 压在 $290,000 以下）可直接实现华盛顿州税 100% 合法归零！"
+      ],
+      "linkedCalculator": "us-invest-tax",
+      "relatedIds": ["us-state-ca", "us-state-fl-tx"]
+    }
+  ]
+}

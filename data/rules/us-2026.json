@@ -1,0 +1,280 @@
+{
+  "id": "us-2026",
+  "version": "2026.1",
+  "jurisdiction": "US",
+  "taxYear": 2026,
+  "currency": "USD",
+  "lastUpdated": "2026-12-28",
+  "sourceIds": ["us-irs-2026", "us-irs-pub550", "us-ca-ftb", "us-fl-dor", "us-ny-dtf", "us-wa-dor", "us-treasury-treaties"],
+  "federal": {
+    "standardDeduction": {
+      "single": 16100,
+      "mfj": 32200,
+      "hoh": 24150
+    },
+    "ordinaryBrackets": {
+      "single": [
+        { "min": 0, "max": 12400, "rate": 0.10 },
+        { "min": 12400, "max": 50400, "rate": 0.12 },
+        { "min": 50400, "max": 105700, "rate": 0.22 },
+        { "min": 105700, "max": 201775, "rate": 0.24 },
+        { "min": 201775, "max": 256225, "rate": 0.32 },
+        { "min": 256225, "max": 640600, "rate": 0.35 },
+        { "min": 640600, "max": null, "rate": 0.37 }
+      ],
+      "mfj": [
+        { "min": 0, "max": 24800, "rate": 0.10 },
+        { "min": 24800, "max": 100800, "rate": 0.12 },
+        { "min": 100800, "max": 211400, "rate": 0.22 },
+        { "min": 211400, "max": 403550, "rate": 0.24 },
+        { "min": 403550, "max": 512450, "rate": 0.32 },
+        { "min": 512450, "max": 768700, "rate": 0.35 },
+        { "min": 768700, "max": null, "rate": 0.37 }
+      ],
+      "hoh": [
+        { "min": 0, "max": 17700, "rate": 0.10 },
+        { "min": 17700, "max": 67700, "rate": 0.12 },
+        { "min": 67700, "max": 105700, "rate": 0.22 },
+        { "min": 105700, "max": 201775, "rate": 0.24 },
+        { "min": 201775, "max": 256225, "rate": 0.32 },
+        { "min": 256225, "max": 578100, "rate": 0.35 },
+        { "min": 578100, "max": null, "rate": 0.37 }
+      ]
+    },
+    "ltcgBrackets": {
+      "single": [
+        { "min": 0, "max": 49450, "rate": 0.00 },
+        { "min": 49450, "max": 545500, "rate": 0.15 },
+        { "min": 545500, "max": null, "rate": 0.20 }
+      ],
+      "mfj": [
+        { "min": 0, "max": 98900, "rate": 0.00 },
+        { "min": 98900, "max": 613700, "rate": 0.15 },
+        { "min": 613700, "max": null, "rate": 0.20 }
+      ],
+      "hoh": [
+        { "min": 0, "max": 66200, "rate": 0.00 },
+        { "min": 66200, "max": 579600, "rate": 0.15 },
+        { "min": 579600, "max": null, "rate": 0.20 }
+      ]
+    },
+    "niit": {
+      "rate": 0.038,
+      "thresholds": {
+        "single": 200000,
+        "mfj": 250000,
+        "hoh": 200000
+      }
+    },
+    "lossHarvesting": {
+      "ordinaryIncomeOffsetCap": 3000,
+      "ordinaryIncomeOffsetCapMfs": 1500,
+      "washSaleWindowDays": 30
+    },
+    "contributionLimits": {
+      "k401Employee": 24500,
+      "k401CatchUp50": 8000,
+      "k401SuperCatchUp60To63": 11250,
+      "k401TotalDc": 72000,
+      "ira": 7500,
+      "iraCatchUp50": 1100,
+      "hsaSelf": 4400,
+      "hsaFamily": 8750,
+      "hsaCatchUp55": 1000
+    }
+  },
+  "states": {
+    "FL": {
+      "code": "FL",
+      "nameZh": "佛罗里达州 (FL)",
+      "nameEn": "Florida",
+      "type": "none",
+      "hsaStateTaxConformity": true,
+      "ltcgTreatedAsOrdinary": false,
+      "notes": "佛州宪法禁止征收州个人所得税，长期与短期资本利得及股息的州税均为 0%；C-Corp 企业所得税率 5.5%（前 5 万美元免税）。"
+    },
+    "TX": {
+      "code": "TX",
+      "nameZh": "德克萨斯州 (TX)",
+      "nameEn": "Texas",
+      "type": "none",
+      "hsaStateTaxConformity": true,
+      "ltcgTreatedAsOrdinary": false,
+      "notes": "德州无个人州所得税，投资资本利得与股息州税为 0%。"
+    },
+    "CA": {
+      "code": "CA",
+      "nameZh": "加利福尼亚州 (CA)",
+      "nameEn": "California",
+      "type": "progressive_all",
+      "hsaStateTaxConformity": false,
+      "ltcgTreatedAsOrdinary": true,
+      "standardDeduction": { "single": 5900, "mfj": 11800, "hoh": 11800 },
+      "surchargeThreshold": 1000000,
+      "surchargeRate": 0.01,
+      "brackets": {
+        "single": [
+          { "min": 0, "max": 11456, "rate": 0.01 },
+          { "min": 11456, "max": 27157, "rate": 0.02 },
+          { "min": 27157, "max": 42861, "rate": 0.04 },
+          { "min": 42861, "max": 59498, "rate": 0.06 },
+          { "min": 59498, "max": 75197, "rate": 0.08 },
+          { "min": 75197, "max": 384109, "rate": 0.093 },
+          { "min": 384109, "max": 460927, "rate": 0.103 },
+          { "min": 460927, "max": 768213, "rate": 0.113 },
+          { "min": 768213, "max": null, "rate": 0.123 }
+        ],
+        "mfj": [
+          { "min": 0, "max": 22912, "rate": 0.01 },
+          { "min": 22912, "max": 54314, "rate": 0.02 },
+          { "min": 54314, "max": 85722, "rate": 0.04 },
+          { "min": 85722, "max": 118996, "rate": 0.06 },
+          { "min": 118996, "max": 150394, "rate": 0.08 },
+          { "min": 150394, "max": 768218, "rate": 0.093 },
+          { "min": 768218, "max": 921854, "rate": 0.103 },
+          { "min": 921854, "max": 1536426, "rate": 0.113 },
+          { "min": 1536426, "max": null, "rate": 0.123 }
+        ],
+        "hoh": [
+          { "min": 0, "max": 22912, "rate": 0.01 },
+          { "min": 22912, "max": 54314, "rate": 0.02 },
+          { "min": 54314, "max": 85722, "rate": 0.04 },
+          { "min": 85722, "max": 118996, "rate": 0.06 },
+          { "min": 118996, "max": 150394, "rate": 0.08 },
+          { "min": 150394, "max": 522385, "rate": 0.093 },
+          { "min": 522385, "max": 626864, "rate": 0.103 },
+          { "min": 626864, "max": 1000000, "rate": 0.113 },
+          { "min": 1000000, "max": null, "rate": 0.123 }
+        ]
+      },
+      "notes": "加州不给予长期资本利得或合格股息任何税率优惠，全部按普通所得计征（最高 12.3% + 超 100 万美元 1% Behavioral Health Surcharge = 13.3%）；且加州不认可联邦 HSA 税前扣除与免税增值。"
+    },
+    "NY": {
+      "code": "NY",
+      "nameZh": "纽约州 (NY，非NYC)",
+      "nameEn": "New York State (ex-NYC)",
+      "type": "progressive_all",
+      "hsaStateTaxConformity": true,
+      "ltcgTreatedAsOrdinary": true,
+      "standardDeduction": { "single": 8000, "mfj": 16050, "hoh": 11200 },
+      "highIncomeRecaptureAgi": 107650,
+      "brackets": {
+        "single": [
+          { "min": 0, "max": 8500, "rate": 0.039 },
+          { "min": 8500, "max": 11700, "rate": 0.044 },
+          { "min": 11700, "max": 13900, "rate": 0.0515 },
+          { "min": 13900, "max": 80650, "rate": 0.054 },
+          { "min": 80650, "max": 215400, "rate": 0.059 },
+          { "min": 215400, "max": 1077550, "rate": 0.0685 },
+          { "min": 1077550, "max": 5000000, "rate": 0.0965 },
+          { "min": 5000000, "max": 25000000, "rate": 0.103 },
+          { "min": 25000000, "max": null, "rate": 0.109 }
+        ],
+        "mfj": [
+          { "min": 0, "max": 17150, "rate": 0.039 },
+          { "min": 17150, "max": 23600, "rate": 0.044 },
+          { "min": 23600, "max": 27900, "rate": 0.0515 },
+          { "min": 27900, "max": 161550, "rate": 0.054 },
+          { "min": 161550, "max": 323200, "rate": 0.059 },
+          { "min": 323200, "max": 2155350, "rate": 0.0685 },
+          { "min": 2155350, "max": 5000000, "rate": 0.0965 },
+          { "min": 5000000, "max": 25000000, "rate": 0.103 },
+          { "min": 25000000, "max": null, "rate": 0.109 }
+        ],
+        "hoh": [
+          { "min": 0, "max": 12800, "rate": 0.039 },
+          { "min": 12800, "max": 17650, "rate": 0.044 },
+          { "min": 17650, "max": 20900, "rate": 0.0515 },
+          { "min": 20900, "max": 107650, "rate": 0.054 },
+          { "min": 107650, "max": 269300, "rate": 0.059 },
+          { "min": 269300, "max": 1616450, "rate": 0.0685 },
+          { "min": 1616450, "max": 5000000, "rate": 0.0965 },
+          { "min": 5000000, "max": 25000000, "rate": 0.103 },
+          { "min": 25000000, "max": null, "rate": 0.109 }
+        ]
+      },
+      "notes": "纽约州 2026 年前五档税率下调 0.1%（3.9% 起），但不区分长短期资本利得；NY AGI 超过 107,650 美元时触发高收入档位回补（Benefit Recapture）。"
+    },
+    "NYC": {
+      "code": "NYC",
+      "nameZh": "纽约市 (NY州 + NYC市)",
+      "nameEn": "New York City (NYS + NYC)",
+      "type": "ny_plus_nyc",
+      "hsaStateTaxConformity": true,
+      "ltcgTreatedAsOrdinary": true,
+      "localBrackets": {
+        "single": [
+          { "min": 0, "max": 12000, "rate": 0.03078 },
+          { "min": 12000, "max": 25000, "rate": 0.03762 },
+          { "min": 25000, "max": 50000, "rate": 0.03819 },
+          { "min": 50000, "max": null, "rate": 0.03876 }
+        ],
+        "mfj": [
+          { "min": 0, "max": 21600, "rate": 0.03078 },
+          { "min": 21600, "max": 45000, "rate": 0.03762 },
+          { "min": 45000, "max": 90000, "rate": 0.03819 },
+          { "min": 90000, "max": null, "rate": 0.03876 }
+        ],
+        "hoh": [
+          { "min": 0, "max": 14400, "rate": 0.03078 },
+          { "min": 14400, "max": 30000, "rate": 0.03762 },
+          { "min": 30000, "max": 60000, "rate": 0.03819 },
+          { "min": 60000, "max": null, "rate": 0.03876 }
+        ]
+      },
+      "notes": "纽约市居民须在纽约州所得税之外叠加 NYC 地方个税（最高 3.876%），州+市最高边际税率合计 14.776%，且资本利得无优惠税率。"
+    },
+    "WA": {
+      "code": "WA",
+      "nameZh": "华盛顿州 (WA)",
+      "nameEn": "Washington",
+      "type": "ltcg_only",
+      "hsaStateTaxConformity": true,
+      "ltcgTreatedAsOrdinary": false,
+      "ltcgStandardDeduction": 290000,
+      "ltcgSurtaxThreshold": 1000000,
+      "ltcgBaseRate": 0.07,
+      "ltcgSurtaxRate": 0.029,
+      "notes": "华盛顿州无普通个人所得税，但对年度长期资本利得超出 2026 年标准扣除（290,000 美元）的部分征收 7% 资本利得税，超 100 万美元部分叠加 2.9% 附加税（合计 9.9%）。"
+    }
+  },
+  "nraInvestment": {
+    "statutoryDividendWht": 0.30,
+    "cnUsTreatyDividendWht": 0.10,
+    "irelandUcitsInternalWht": 0.15,
+    "irelandInvestorExitWht": 0.00,
+    "nraCapitalGainsUsTax": 0.00,
+    "nraEstateTaxExemption": 60000,
+    "nraEstateTaxTopRate": 0.40,
+    "nraEstateTaxBrackets": [
+      { "min": 0, "max": 10000, "rate": 0.18 },
+      { "min": 10000, "max": 20000, "rate": 0.20 },
+      { "min": 20000, "max": 40000, "rate": 0.22 },
+      { "min": 40000, "max": 60000, "rate": 0.24 },
+      { "min": 60000, "max": 80000, "rate": 0.26 },
+      { "min": 80000, "max": 100000, "rate": 0.28 },
+      { "min": 100000, "max": 150000, "rate": 0.30 },
+      { "min": 150000, "max": 250000, "rate": 0.32 },
+      { "min": 250000, "max": 500000, "rate": 0.34 },
+      { "min": 500000, "max": 750000, "rate": 0.37 },
+      { "min": 750000, "max": 1000000, "rate": 0.39 },
+      { "min": 1000000, "max": null, "rate": 0.40 }
+    ]
+  },
+  "expiringPolicies": [
+    {
+      "id": "exp-us-cpi-2027",
+      "title": "IRS 联邦税级、标准扣除、LTCG 门槛与 401(k)/IRA/HSA 年度通胀复核",
+      "docNumber": "IRS Annual Revenue Procedure",
+      "effectiveTo": "2026-12-31",
+      "impact": "每年秋季 IRS 发布次年通胀调整表后需在 Policy Studio 更新 2027 年度参数"
+    },
+    {
+      "id": "exp-us-wa-cpi",
+      "title": "华盛顿州资本利得税标准扣除额（2026 年 29 万美元）年度 CPI 调整",
+      "docNumber": "RCW 82.87",
+      "effectiveTo": "2026-12-31",
+      "impact": "每年按华盛顿州 DOR 公告更新资本利得起征标准扣除"
+    }
+  ]
+}

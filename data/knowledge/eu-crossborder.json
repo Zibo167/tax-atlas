@@ -1,0 +1,176 @@
+{
+  "dataset": "eu-crossborder",
+  "tier": "T4",
+  "title": "欧洲重点税制与中欧、美欧跨境税收协定专题库",
+  "entries": [
+    {
+      "id": "eu-cn-dta-framework",
+      "tier": "T4",
+      "jurisdiction": "CN-EU",
+      "domain": "treaty",
+      "category": "跨境协定",
+      "taxType": "中欧双边税收协定（DTA）",
+      "title": "中欧核心双边税收协定（英/法/德/荷/爱）：5% 股息门槛、常设机构与受益所有人",
+      "englishTerms": ["China-EU DTA", "Withholding Tax", "Beneficial Owner", "Permanent Establishment", "PPT", "MLI"],
+      "docNumber": "中英/中法/中德/中荷/中爱税收协定 / 国家税务总局公告2018年第9号",
+      "status": "现行有效",
+      "effectiveFrom": "2018-04-01",
+      "effectiveTo": null,
+      "tags": ["跨境税法", "高频考点", "实务盲区"],
+      "sourceIds": ["cn-sta-dta", "cn-sta-fgk"],
+      "summary": "中国对非居民企业法定预提所得税率为 10%，通过与英、法、德、荷、爱尔兰等欧洲核心国家的双边税收协定，符合条件的直接控股公司可将股息预提税减半至 5%，但须过“受益所有人”与反滥用（PPT）审查。",
+      "keyRules": [
+        "股息预提税（WHT）：中英、中法、中德、中荷、中爱五大现行协定均规定——若受益所有人为公司且**直接持有至少 25% 资本**（满足连续持股期限要求），股息预提税上限为 **5%**；其他情况上限为 **10%**。",
+        "利息与特许权使用费：五大协定常规上限普遍为 **10%**（部分政府/金融机构贷款利息免税；部分协定对工业/商业/科学设备使用费给予 60%–70% 税基折算优惠，实际税率约 6%–7%）。",
+        "常设机构（PE）与外派 183 天：工程型 PE 通常为 6 个月或 12 个月（依具体协定）；劳务型 PE 常见为任何 12 个月内累计 183 天；跨境外派员工免税须同时满足“停留 ≤ 183 天 + 境外雇主发薪 + 不由境内 PE 负担”。"
+      ],
+      "nuancesAndPitfalls": [
+        "【国家税务总局公告2018年第9号·受益所有人 5 大不利因素】若欧洲控股壳公司（如荷兰/卢森堡/爱尔兰 SPV）满足“收到股息 12 个月内将 50% 以上支付给第三国居民”“无实质性经营活动”“所在国免税/极低税负”等特征，将被否定受益所有人资格，无法享受 5% 优惠！",
+        "【“安全港”与“同国/同待遇”扩展规则】即便中间控股公司是纯控股平台，若其直接或间接 100% 持股股东为同一协定国居民，或虽为第三国居民但该第三国与中国协定待遇不逊于当前协定，仍可通过 9 号公告穿透认定享有 5% 优惠。",
+        "【中德/中法退税合规趋势】欧洲多国（尤以德国 BZSt 为代表）对跨境股息趋严，常采取“先按高法定税率预扣、事后提交税收居民证明与实质证明申请退税”模式，资金占用周期长，跨境架构设计须提前测算现金流。"
+      ],
+      "linkedCalculator": null,
+      "relatedIds": ["eu-us-dta-lob", "eu-vat-oss-ioss"]
+    },
+    {
+      "id": "eu-us-dta-lob",
+      "tier": "T4",
+      "jurisdiction": "US-EU",
+      "domain": "treaty",
+      "category": "跨境协定",
+      "taxType": "美欧双边税收协定与 LOB",
+      "title": "美欧税收协定（美英/美法/美德/美爱）：0%–15% 预提税与利益限制条款（LOB）",
+      "englishTerms": ["US-EU Tax Treaties", "LOB", "Limitation on Benefits", "Treaty Shopping", "Derivative Benefits"],
+      "docNumber": "US-UK / US-FR / US-DE / US-IE Income Tax Treaties (LOB Articles)",
+      "status": "现行有效",
+      "effectiveFrom": "2003-01-01",
+      "effectiveTo": null,
+      "tags": ["跨境税法", "高频考点", "实务盲区"],
+      "sourceIds": ["us-treasury-treaties"],
+      "summary": "美国法定跨境预提税高达 30%，而美欧核心双边协定不仅将常规股息降至 15%、大股东降至 5% 甚至 0%，更普遍将商业利息和特许权使用费压至 0%，因此美国通过极其严密的 LOB 条款严防第三国“条约套利”。",
+      "keyRules": [
+        "股息 WHT 阶梯：常规 15%；持股 ≥ 10% 公司股东降至 5%；美英/美德协定中持股 ≥ 80% 且满足严格 LOB 条件的母子公司及合格养老基金可降至 **0%**。",
+        "利息与特许权使用费：美英、美法、美德、美爱协定对绝大多数非关联或合规商业利息、专利/版权特许权使用费均实行 **0% 预提税**。",
+        "LOB（Limitation on Benefits）测试清单：想享受美欧协定优惠，欧洲主体必须通过至少一项客观测试——①上市公司公开交易测试；②所有权与税基侵蚀测试（≥50% 股东为本国居民且向第三国支付扣除额 <50%）；③积极贸易或营业测试（Active Trade or Business）；④派生利益测试（Derivative Benefits，欧盟/EEA/NAFTA 等效受益人）。"
+      ],
+      "nuancesAndPitfalls": [
+        "【中国企业借道爱尔兰/荷兰投美国为什么常碰壁？】中国企业若在荷兰或爱尔兰设一家纯控股壳公司投资美国，虽然表面上是欧盟公司，但因最终实控人是中国居民（不满足美欧协定所有权测试与欧盟派生利益测试），通常无法通过美国严格的 LOB 条款，反而会被美国按 30% 扣缴（还不如直接适用中美协定 10%！）。",
+        "【欧盟内部双指令联动】在欧盟 27 国之间（不含脱欧后的英国），满足持股条件的关联企业股息适用《母子公司指令（PSD）》0% 预提税，利息和特许权使用费适用《利息与特许权使用费指令（IRD）》0% 预提税；英国脱欧后不再自动享欧盟指令，改回归各双边协定。"
+      ],
+      "linkedCalculator": "us-nra-ucits",
+      "relatedIds": ["eu-us-ireland-ucits", "eu-cn-dta-framework"]
+    },
+    {
+      "id": "eu-us-ireland-ucits",
+      "tier": "T4",
+      "jurisdiction": "US-EU",
+      "domain": "treaty",
+      "category": "细枝末节",
+      "taxType": "美爱协定与爱尔兰 UCITS ETF",
+      "title": "爱尔兰注册 UCITS ETF 的美欧跨境税务原理：15% 股息预提与零美国遗产税",
+      "englishTerms": ["Ireland UCITS ETF", "US-Ireland Treaty Art. 10", "Art. 23 LOB", "CSPX", "VUAA"],
+      "docNumber": "US-Ireland Income Tax Treaty Art. 10 & Art. 23",
+      "status": "现行有效",
+      "effectiveFrom": "1998-01-01",
+      "effectiveTo": null,
+      "tags": ["跨境税法", "投资筹划", "高频考点"],
+      "sourceIds": ["us-treasury-treaties", "us-irs-pub550"],
+      "summary": "全球非美投资者投资美股宽基指数（如 S&P 500）最经典的合法跨法域税务优化结构，完美串联美、欧（爱尔兰）、中三地规则。",
+      "keyRules": [
+        "第一层（美国 → 爱尔兰基金）：依据美爱税收协定第 10 条及第 23 条（广泛公开发行的 UCITS 基金满足 LOB 资质），美股公司向爱尔兰 UCITS ETF 派发股息时，美国预提税由 30% 减半至 **15%**。",
+        "第二层（爱尔兰基金内部）：爱尔兰对合规 UCITS 基金的收益和资本利得征收 **0%** 税。",
+        "第三层（爱尔兰基金 → 全球非居民投资人）：爱尔兰对非爱尔兰税务居民投资人的分红与赎回征收 **0%** 预提税；且支持积累型（Accumulating，如 CSPX）自动将税后股息再投资。",
+        "遗产税彻底隔离：因标的资产为爱尔兰注册证券而非 US-situs 资产，不受美国 NRA 6 万美元遗产税免税额限制。"
+      ],
+      "nuancesAndPitfalls": [
+        "【中国大陆居民的微妙权衡】中国居民直接买美股 ETF（VOO）凭 W-8BEN 享中美协定 **10%** 股息预提税（比爱尔兰 UCITS 内部的 15% 略省 5% 的股息摩擦，按 1.3% 股息率算每年约省 0.065%），但一旦总持仓超过 6 万美元即暴露在最高 40% 美国遗产税风险下；而香港/新加坡/无美协定国家居民用爱尔兰 UCITS 则是“股息降税（30%→15%）+ 遗产税归零”双重完胜！",
+        "【切记：美国税务居民绝对不能买 UCITS ETF！】如果你未来变成美国税务居民（绿卡/公民/满足 SPT），持有爱尔兰 UCITS ETF 会立刻触发美国严厉的 PFIC 惩罚性征税规则！"
+      ],
+      "linkedCalculator": "us-nra-ucits",
+      "relatedIds": ["us-nra-investment", "eu-us-dta-lob"]
+    },
+    {
+      "id": "eu-vat-oss-ioss",
+      "tier": "T4",
+      "jurisdiction": "CN-EU",
+      "domain": "tax",
+      "category": "细枝末节",
+      "taxType": "欧盟跨境电商 VAT（OSS / IOSS）",
+      "title": "中欧跨境电商增值税规则：欧盟 OSS / IOSS、150 欧元门槛与平台代扣代缴",
+      "englishTerms": ["EU VAT", "OSS", "IOSS", "Deemed Supplier", "Distance Sales"],
+      "docNumber": "EU VAT Directive 2006/112/EC (2021 E-Commerce Package)",
+      "status": "现行有效",
+      "effectiveFrom": "2021-07-01",
+      "effectiveTo": null,
+      "tags": ["跨境税法", "实务盲区"],
+      "sourceIds": ["eu-vat-oss"],
+      "summary": "中国卖家向欧盟消费者（B2C）销售商品全面取消原 22 欧元小包免税，统一按消费者所在欧盟成员国 VAT 税率（普遍 19%–25%）征税。",
+      "keyRules": [
+        "IOSS（进口一站式申报）：从中国直邮欧盟、单票货值 **≤ 150 欧元** 的 B2C 包裹，可在结账时直接按目的地国 VAT 税率代收税款并免收进口环节二次清关 VAT。",
+        "平台视为供应商（Deemed Supplier）：非欧盟卖家通过亚马逊、速卖通、Temu 等平台销售 ≤ 150 欧元直邮货物，或无论货值大小通过欧盟境内海外仓（如 FBA）发货给欧盟消费者，均由平台直接代扣代缴 VAT。",
+        "OSS（欧盟境内一站式申报）：货物存放在欧盟某国海外仓发往其他欧盟国家时，可通过单一成员国 OSS 申报全欧盟 B2C 远程销售 VAT（无需在 27 国逐一注册 VAT 号，但海外仓所在国仍需本土 VAT 号）。"
+      ],
+      "nuancesAndPitfalls": [
+        "【英国脱欧后的独立规则（£135 门槛）】向英国直邮 B2C 货物以 **£135** 为界：≤ £135 在销售环节由卖家/平台代收 20% UK VAT；> £135 在清关环节由进口商/消费者缴纳进口 VAT 与关税。",
+        "【B2B 反向征收机制（Reverse Charge）】中国或欧盟企业向持有有效欧盟 VAT 号的欧盟企业销售服务或跨境欧盟内 B2B 货物，适用反向征收（卖家开 0% 发票，由买家自行申报进销项），但务必在线核验买家 VIES VAT 号有效性。"
+      ],
+      "linkedCalculator": null,
+      "relatedIds": ["eu-cn-dta-framework"]
+    },
+    {
+      "id": "eu-uk-fr-highlights",
+      "tier": "T4",
+      "jurisdiction": "CN-EU",
+      "domain": "tax",
+      "category": "细枝末节",
+      "taxType": "英国与法国核心税制特色",
+      "title": "英国（4/6财年与 60% 隐性税率陷阱）与法国（家庭商数制与 30% PFU）特色细则",
+      "englishTerms": ["UK 60% Tax Trap", "Personal Allowance £12,570", "Quotient Familial", "PFU 30% Flat Tax"],
+      "docNumber": "HMRC 2026/27 Tax Year / France CGI 2026",
+      "status": "现行有效",
+      "effectiveFrom": "2026-04-06",
+      "effectiveTo": "2027-04-05",
+      "tags": ["比较税法", "实务盲区", "高频考点"],
+      "sourceIds": ["uk-hmrc", "fr-dgfip"],
+      "summary": "英国与法国在个人所得税设计上呈现出全球比较税法中最具代表性的两种制度样本，是税收学专业进行中外欧对比的核心案例。",
+      "keyRules": [
+        "英国 2026/27 财年（2026年4月6日–2027年4月5日）：个人免税额 £12,570；基本税率 20%（至 £50,270）、高税率 40%（至 £125,140）、附加税率 45%（超 £125,140）；公司税 19%（利润 ≤ £50,000）至 25%（利润 ≥ £250,000，中间设边际减免）；VAT 标准 20%（注册门槛 £90,000）。",
+        "英国 60% 边际税率陷阱：年收入超过 £100,000 后，每多赚 £2 削减 £1 个人免税额，导致 **£100,000–£125,140 区间有效边际个税率飙升至 60%**（叠加 2% 国民保险达 62%）！经典合法筹划是向私人养老金（SIPP/Workplace Pension）缴款将调整后净收入压回 £100,000 以下。",
+        "法国 2026 个税特色（家庭商数制 Quotient Familial）：以家庭（Foyer Fiscal）为单位申报，先计算人口份额 Parts（单身 1 份、已婚 2 份、前两个子女各加 0.5 份、第三个及以后子女各加 1 份），用家庭总应税所得 ÷ Parts 套用超额累进表，再乘以 Parts（设每半份减税上限防富豪过度避税）。",
+        "法国动产投资统一税（PFU 30%）：股息、利息与证券资本利得默认适用 30% 单一平税（12.8% 所得税 + 17.2% 社保分摊金 Prélèvements Sociaux），但低税率家庭可选择并入综合所得累进表（股息另享 40% 扣除）。"
+      ],
+      "nuancesAndPitfalls": [
+        "【法国社保分摊金重于所得税】在法国创业选择 Micro-entreprise（简易个体）vs SASU（简易股份公司）时，雇主+雇员合计社会分摊金（Cotisations Sociales）往往占薪酬成本的 40%–75%，因此法国公司制筹划常在“低薪保基础医保养老 + 剩余利润缴 15%/25% 公司税后按 30% PFU 分红”之间做精细平衡。"
+      ],
+      "linkedCalculator": null,
+      "relatedIds": ["eu-cn-dta-framework", "eu-us-dta-lob"]
+    },
+    {
+      "id": "eu-fatca-crs",
+      "tier": "T4",
+      "jurisdiction": "US-EU",
+      "domain": "treaty",
+      "category": "跨境协定",
+      "taxType": "国际税收透明与支柱二",
+      "title": "CRS vs FATCA 金融信息交换机制与 OECD 支柱二（15% 全球最低税）",
+      "englishTerms": ["CRS", "FATCA", "OECD Pillar Two", "GloBE 15%", "BEPS 2.0"],
+      "docNumber": "OECD CRS Standard / US FATCA (IRC Ch. 4) / EU Pillar Two Directive",
+      "status": "现行有效",
+      "effectiveFrom": "2024-01-01",
+      "effectiveTo": null,
+      "tags": ["跨境税法", "高频考点", "稽查红线"],
+      "sourceIds": ["eu-vat-oss", "us-treasury-treaties", "cn-sta-dta"],
+      "summary": "理解 CRS 与 FATCA 的并行格局以及欧盟率先落地的支柱二（15% 全球最低税），是掌握当代国际税收合规底线的必修课。",
+      "keyRules": [
+        "CRS（共同申报准则）：由 OECD 主导，中国、欧盟全部成员国、英国、中国香港、新加坡、开曼、BVI 等 120+ 司法辖区参与，依据“税务居民身份”自动双边交换银行/券商/保单余额与利息股息收入。",
+        "FATCA（美国海外账户税收合规法案）：美国未加入 CRS，而是通过单边强制威慑（不配合的外国金融机构面临美国来源收入 30% 惩罚性预提税）迫使全球金融机构向 IRS 汇报“美国人（公民/绿卡/税务居民）”海外账户。",
+        "OECD 支柱二（Pillar Two, 15% 全球最低税）：针对合并年营收 ≥ 7.5 亿欧元的大型跨国集团，欧盟成员国及英国已正式立法施行 IIR（收入纳入规则）与 QDMTT（合格国内最低补足税），彻底挤压传统零税避税港（如开曼/BVI）的利润转移空间。"
+      ],
+      "nuancesAndPitfalls": [
+        "【“美国不参加 CRS”不等于绝对隐蔽】尽管美国未加入多边 CRS，但美国通过双边 FATCA Model 1 IGA 与部分欧洲国家存在一定互惠信息交换，且中美税收协定包含依申请情报交换（EOIR）条款，税务机关针对涉税案件可直接发函调取信息。"
+      ],
+      "linkedCalculator": null,
+      "relatedIds": ["cn-iit-foreign-ftc", "eu-us-dta-lob"]
+    }
+  ]
+}

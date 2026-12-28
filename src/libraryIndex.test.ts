@@ -28,6 +28,8 @@ it.each([
   ['无真实商业实质地拆分', 'cn-vat-2026-core'],
   ['wash sale', 'us-fed-loss-harvesting'],
   ['法释[2024]4号', 'cn-tax-dispute-criminal'],
+  ['财税[2008]83号', 'cn-iit-company-car-house-planning'],
+  ['车主固有费用', 'cn-iit-company-car-house-planning'],
   ['$13550', 'us-fed-invest-core'],
 ])('highlights %s in the original case and typography of its matching field', (q, id) => {
   const match = searchLibrary(library, q).find(e => e.id === id)!
@@ -37,6 +39,15 @@ it.each([
   expect(html).not.toContain('**')
   if (q === 'wash sale') expect(html).toContain('<mark>Wash Sale</mark>')
   if (q === '14.75 万元') expect(html).toContain('<strong><mark>14.75 万元</mark></strong>')
+})
+
+it('finds the smart diagnostic chapter and its cited sources across languages', () => {
+  const [entry] = searchLibrary(library, 'Company Car 私车公用')
+  expect(entry.id).toBe('cn-iit-company-car-house-planning')
+  expect(entry.linkedCalculator).toBe('cn-smart-diagnostic')
+  expect(entry.sourceIds).toEqual(expect.arrayContaining([
+    'cn-caishui-2008-83', 'cn-caishui-2017-39', 'cn-caishui-2013-103', 'cn-caishui-2025-4',
+  ]))
 })
 
 it('keeps the summary on cards for hits already in the title, chapter or document number', () => {

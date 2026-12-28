@@ -16,6 +16,7 @@ const groups: Record<string, string> = {
   smallScaleVat: '小规模增值税',
   smallLowProfitEnterprise: '小型微利企业',
   propertyAndInvestment: '财产与投资',
+  smartPlanning: '智能综合评估',
   'federal.standardDeduction': '联邦标准扣除',
   'federal.ordinaryBrackets': '联邦普通所得',
   'federal.ltcgBrackets': '长期资本利得 LTCG',
@@ -46,6 +47,19 @@ const names: Record<string, string> = {
   sixTaxesTwoFeesReliefFactor: '六税两费减征比例', annualSmallScaleLimit: '小规模年销售额上限',
   taxableIncomeCap: '年应纳税所得额上限', effectiveCitRate: '优惠企业所得税率',
   standardCitRate: '标准企业所得税率', dividendIitRate: '分红个税税率',
+  lowIncomeMax: '基础减免层收入上限', middleIncomeMax: '中产优化层收入上限',
+  highIncomeMax: '高收入架构层收入上限', housingFundBaseMonthlyMax: '公积金月缴存基数参考上限',
+  housingFundMinRate: '公积金缴存比例下限', personalHouseMinDeedRate: '个人购房契税下限',
+  personalHouseMaxDeedRate: '个人购房契税上限', landValueTaxBrackets: '土地增值税',
+  taxAdvHealthInsuranceAnnualCap: '税优健康险年度扣除上限',
+  enterpriseAnnuityIndividualRateCap: '企业年金个人缴费扣除比例上限',
+  housingFundMaxRate: '公积金缴存比例上限', charityDeductionIncomeRatio: '公益捐赠扣除比例上限',
+  hainanCapRate: '海南自贸港个税税负上限', hainanMinIncome: '海南自贸港收入门槛',
+  companyCarDepreciationYears: '公务车折旧年限', companyCarImmediateCap: '公务车一次性扣除限额',
+  companyCarVatRate: '公务车增值税税率', privateCarLeaseTaxRate: '私车公用租金个税税率',
+  companyHouseDeedRate: '公司购房契税税率', companyHousePropertyTaxDiscount: '房产原值减除比例',
+  companyHousePropertyTaxRate: '公司持有房产税税率', companyHouseDepreciationYears: '公司房产折旧年限',
+  companyHouseSellVatSurtaxRate: '公司售房增值税及附加综合税率',
   equityIncentiveSeparateEnabled: '股权激励单独计税', aShareDividendRates: 'A 股股息',
   shortHoldingMonths: '短期持股月数', mediumHoldingMonths: '中期持股月数',
   underOneMonth: '短期税率', oneMonthToOneYear: '中期税率', overOneYear: '长期税率',
@@ -94,6 +108,7 @@ function Parameter({ region, path, value, original }: {
     }
   }
   const title = label(path, region)
+  const percent = isFraction(path) || path.startsWith('smartPlanning.landValueTaxBrackets.')
   return <div className={'ps-param' + (original !== value ? ' ps-changed' : '')}>
     <label htmlFor={'ps-' + path}>{title}<code>{path}</code></label>
     <div className="ps-field">
@@ -106,7 +121,7 @@ function Parameter({ region, path, value, original }: {
       {original !== value && <button className="ps-undo" title={'恢复 ' + original}
         aria-label={'恢复 ' + title} onClick={() => update(typeof original === 'boolean' ? original : String(original))}><Undo2 size={15} /></button>}
       {invalid ? <small role="alert">{invalid.error}，未应用</small> :
-        isFraction(path) && <small>{Number((Number(value) * 100).toFixed(6))}%</small>}
+        percent && <small>{Number((Number(value) * 100).toFixed(6))}%</small>}
     </div>
   </div>
 }
@@ -152,6 +167,7 @@ function RulesPanel({ region }: { region: Region }) {
       <div className="ps-fields" key={resetKey}>
         <h2>{query ? '匹配参数 · ' + matching.length : groups[active]}</h2>
         <p className="ps-muted">修改即时应用于本机计算器，税率用小数填写。调整档位时自动同步相邻起点和速算扣除数。</p>
+        {!query && active === 'smartPlanning' && <p className="ps-muted">收入分层、公积金基数参考上限和个人购房契税区间为测算假设。海南优惠期限可在「政策到期日」调整。</p>}
         {matching.map(path => <Parameter key={path} path={path} region={region} value={values[path]} original={defaults[path]} />)}
         {!matching.length && <p>未找到参数，请尝试中文名称或 JSON 字段名。</p>}
       </div>

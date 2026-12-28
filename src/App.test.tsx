@@ -58,13 +58,13 @@ it('opens global search and routes from a highlighted result to its calculator',
 
 it('opens the complete handbook with a navigable table of contents for the active article',async()=>{
   const user=visit('/library')
-  expect(library).toHaveLength(72)
-  expect(sources).toHaveLength(34)
+  expect(library).toHaveLength(73)
+  expect(sources).toHaveLength(38)
   expect(statutoryTaxes).toHaveLength(18)
   expect(chinaTaxCoverage(library)).toBe('18/18')
   expect(chinaTaxCoverage(library.filter(e=>!e.taxType.startsWith('增值税')))).toBe('17/18')
   const tree=screen.getByRole('navigation',{name:'章节目录'})
-  expect([...tree.querySelectorAll('.volume>summary small')].map(n=>n.textContent)).toEqual(['32 篇','15 篇','15 篇','10 篇'])
+  expect([...tree.querySelectorAll('.volume>summary small')].map(n=>n.textContent)).toEqual(['33 篇','15 篇','15 篇','10 篇'])
   await user.click(within(tree).getByRole('button',{name:'全部展开'}))
   expect(tree.querySelectorAll('details:not([open])')).toHaveLength(0)
   expect([...tree.querySelectorAll('.topics button')].map(b=>b.getAttribute('title'))).toEqual(library.map(e=>e.title))
@@ -125,7 +125,7 @@ it('filters by status and tag and resets filters without losing the query',async
 it('filters the card stream and opens a full reader with both journal sides and tax adjustments',async()=>{
   const user=visit('/library')
   await user.click(screen.getByRole('button',{name:'检索流'}))
-  expect(document.querySelectorAll('.entry-card')).toHaveLength(72)
+  expect(document.querySelectorAll('.entry-card')).toHaveLength(73)
   await user.selectOptions(screen.getByLabelText('司法辖区'),'ACC')
   expect(document.querySelectorAll('.entry-card')).toHaveLength(15)
   await user.selectOptions(screen.getByLabelText('内容性质'),'会计分录')
@@ -178,10 +178,12 @@ it('publishes a local switch to the calculation and restores baseline after rese
   const user=visit('/studio')
   await user.click(await screen.findByRole('switch',{name:'年终奖单独计税'}))
   await user.click(screen.getByRole('link',{name:'税收筹划'}))
+  await user.click(await screen.findByRole('link',{name:'工资与年终奖'}))
   expect(await screen.findByText(/已关闭奖金单独计税/)).toBeTruthy()
   await user.click(screen.getByRole('link',{name:/本地草稿/}))
   await user.click(await screen.findByRole('button',{name:'恢复官方基线'}))
   await user.click(screen.getByRole('link',{name:'税收筹划'}))
+  await user.click(await screen.findByRole('link',{name:'工资与年终奖'}))
   expect(await screen.findByRole('slider',{name:/当前年终奖/})).toBeTruthy()
 })
 
@@ -208,10 +210,99 @@ it('keeps all four comparison tables accessible and links the UCITS flow',async(
   }
 })
 
+it('features the smart diagnostic on the home page and as the first of six Chinese tools',async()=>{
+  const user=visit()
+  expect(screen.getByText(/6 项个税及小微优惠/)).toBeTruthy()
+  const shortcut=screen.getByRole('link',{name:'智能综合评估'})
+  const portal=screen.getByRole('link',{name:/税收筹划计算器.*智能综合评估/})
+  for(const link of [shortcut,portal]) expect(link.getAttribute('href')).toBe('/planners?tool=cn-smart-diagnostic')
+  await user.click(portal)
+  await screen.findByRole('heading',{name:'智能综合评估'})
+  const tools=()=>within(screen.getByRole('navigation',{name:'选择计算工具'})).getAllByRole('link')
+  expect(Object.keys(plannerNames)).toHaveLength(10)
+  expect(tools()).toHaveLength(6)
+  expect(tools()[0].getAttribute('aria-current')).toBe('page')
+  await user.click(screen.getByRole('link',{name:/美国投资专项/}))
+  await screen.findByRole('heading',{name:'联邦与州投资税'})
+  expect(tools()).toHaveLength(4)
+  await user.click(screen.getByRole('link',{name:/中国个人全覆盖/}))
+  expect(await screen.findByRole('heading',{name:'智能综合评估'})).toBeTruthy()
+})
+
+it('switches the default diagnostic through five presets and links its car and housing guidance both ways',async()=>{
+  const user=visit('/planners')
+  await screen.findByRole('heading',{name:'智能综合评估'})
+  const presets=['职场新人 · 12万租房','双薪中产 · 32万有房贷有娃','主业+独立副业 · 20万+35万','高薪顾问/老板 · 80万配车办公','超高收入 · 180万+测公司买房']
+  const tiers=['基础减免层','中产优化层','高收入架构层','高收入架构层','超高收入顶层规划']
+  expect(document.body.textContent).toContain(tiers[1])
+  for(const [i,name] of presets.entries()){
+    await user.click(screen.getByRole('button',{name}))
+    expect(document.body.textContent).toContain(tiers[i])
+    if(i===0){
+      expect(document.body.textContent).toContain('不建议盲存')
+      expect(document.body.textContent).toContain('严禁把劳动关系伪装成个体户')
+    }
+  }
+  expect(document.body.textContent).toContain('5 年持有与退出压力测试')
+  expect(document.body.textContent).toContain('财税〔2008〕83号')
+  const chapter='cn-iit-company-car-house-planning'
+  const link=screen.getAllByRole('link').find(a=>a.getAttribute('href')==='/library?entry='+chapter)!
+  await user.click(link)
+  const article=within(screen.getByRole('article'))
+  expect(article.getByRole('heading',{name:library.find(e=>e.id===chapter)!.title})).toBeTruthy()
+  await user.click(article.getByRole('link',{name:/智能综合评估/}))
+  expect(await screen.findByRole('heading',{name:'智能综合评估'})).toBeTruthy()
+})
+
+it('recalculates the diagnostic with a local health insurance cap and resets to official results',async()=>{
+  const user=visit('/planners')
+  async function savings(){
+    const label=await screen.findByText('预计合法节税',{selector:'dt'})
+    return label.nextElementSibling!.textContent
+  }
+  const initial=await savings()
+  await user.click(screen.getByRole('link',{name:/规则版本/}))
+  await user.click(await screen.findByRole('button',{name:'智能综合评估'}))
+  const cap=screen.getByRole('spinbutton',{name:/smartPlanning\.taxAdvHealthInsuranceAnnualCap/})
+  await user.clear(cap)
+  await user.type(cap,'1200')
+  await user.click(screen.getByRole('link',{name:'税收筹划'}))
+  expect(await savings()).not.toBe(initial)
+  await user.click(screen.getByRole('link',{name:/本地草稿/}))
+  await user.click(await screen.findByRole('button',{name:'恢复官方基线'}))
+  await user.click(screen.getByRole('link',{name:'税收筹划'}))
+  expect(await savings()).toBe(initial)
+})
+
+it('lets users expand business expenses, separate lease income and change the exit assumptions',async()=>{
+  const user=visit('/planners')
+  const group=()=>screen.getByRole('button',{name:'高收入经营与车房支出'})
+  await screen.findByRole('button',{name:'高收入经营与车房支出'})
+  expect(group().getAttribute('aria-expanded')).toBe('false')
+  await user.click(group())
+  expect(screen.getByRole('spinbutton',{name:/模拟购房总价/})).toBeTruthy()
+  await user.click(group())
+  await user.click(screen.getByRole('button',{name:/超高收入 ·/}))
+  expect(group().getAttribute('aria-expanded')).toBe('true')
+  await user.selectOptions(screen.getByRole('combobox',{name:/用车方式/}),'privateCarForBusiness')
+  const lease=screen.getByRole('spinbutton',{name:/其中合同年租金/})
+  await user.clear(lease)
+  await user.type(lease,'36000')
+  const car=screen.getByRole('row',{name:/个人车租个税/})
+  expect(car.textContent).toContain('¥5,280')
+  const tax=()=>screen.getByRole('row',{name:/转让所得税/}).textContent
+  const original=tax()
+  await user.click(screen.getByRole('checkbox',{name:/家庭唯一生活用房/}))
+  expect(tax()).not.toBe(original)
+  await user.clear(screen.getByRole('spinbutton',{name:/模拟购房总价/}))
+  expect(screen.queryByRole('heading',{name:/持有与退出压力测试/})).toBeNull()
+  expect(localStorage.length).toBe(0)
+})
+
 it.each(Object.entries(plannerNames))('renders %s preset results, chart and compliance notes', async(id, title)=>{
   const user=visit('/planners?tool='+id)
   await screen.findByRole('heading',{name:title})
-  await screen.findByText('合规防坑盾与法条依据')
+  await screen.findByText(id==='cn-smart-diagnostic'?'车/房公司化合规账本':'合规防坑盾与法条依据')
   const buttons=document.querySelectorAll('.presets button')
   expect(buttons.length).toBeGreaterThan(1)
   await user.click(buttons[1])

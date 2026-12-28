@@ -145,7 +145,36 @@
     },
     "foreignIncomeIitRate": 0.20
   },
+  "smartPlanning": {
+    "taxAdvHealthInsuranceAnnualCap": 2400,
+    "taxAdvHealthDocNumber": "财税〔2017〕39号",
+    "enterpriseAnnuityIndividualRateCap": 0.04,
+    "enterpriseAnnuityDocNumber": "财税〔2013〕103号",
+    "housingFundMaxRate": 0.12,
+    "charityDeductionIncomeRatio": 0.30,
+    "hainanCapRate": 0.15,
+    "hainanMinIncome": 300000,
+    "hainanEffectiveTo": "2027-12-31",
+    "hainanDocNumber": "财税〔2025〕4号",
+    "companyCarDepreciationYears": 4,
+    "companyCarImmediateCap": 5000000,
+    "companyCarVatRate": 0.13,
+    "privateCarLeaseTaxRate": 0.20,
+    "companyHouseDeedRate": 0.03,
+    "companyHousePropertyTaxDiscount": 0.30,
+    "companyHousePropertyTaxRate": 0.012,
+    "companyHouseDepreciationYears": 20,
+    "companyHouseSellVatSurtaxRate": 0.056,
+    "companyPurchaseRedlineDoc": "财税〔2008〕83号"
+  },
   "expiringPolicies": [
+    {
+      "id": "exp-cn-hainan-15",
+      "title": "海南自由贸易港高端紧缺人才个人所得税实际税负超15%部分免征",
+      "docNumber": "财税〔2025〕4号",
+      "effectiveTo": "2027-12-31",
+      "impact": "影响智能综合评估器高收入区域优惠测算"
+    },
     {
       "id": "exp-cn-bonus",
       "title": "全年一次性奖金单独计税政策",

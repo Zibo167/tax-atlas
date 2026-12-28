@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { ArrowRight, BookOpen, Calculator, Columns3, Search, X } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useData, type Entry, comparisons } from './data'
-import { matrices, plannerNames, popular } from './catalog'
+import { defaultCnPlanner, matrices, plannerNames, popular } from './catalog'
 import { entryGroup, excerpt, highlightRanges, searchLibrary } from './libraryIndex'
 
 export function Overlay({drawer,close,title,children}:{drawer?:boolean,close:()=>void,title:string,children:ReactNode}) {
@@ -91,8 +91,13 @@ export function SearchBox({close}:{close?:()=>void}){
       {close?<button type="button" onClick={close}><kbd>Esc</kbd></button>:
         <button className="search-go" aria-label="搜索"><ArrowRight size={21}/></button>}
     </form>
-    {(!close || !value) && <div className="trending"><span>热门检索</span>{popular.map(s=>
-      <Link key={s} onClick={close} to={'/library?q='+encodeURIComponent(s)}>{s}</Link>)}</div>}
+    {(!close || !value) && <div className="trending">
+      {!close && <Link className="cta" to={'/planners?tool='+defaultCnPlanner}><Calculator size={15}/>{plannerNames[defaultCnPlanner]}</Link>}
+      <div className="flex flex-wrap items-center gap-[inherit]">
+        <span>热门检索</span>{popular.map(s=>
+          <Link key={s} onClick={close} to={'/library?q='+encodeURIComponent(s)}>{s}</Link>)}
+      </div>
+    </div>}
     {isOpen && <div className="results" ref={results}>
       {visible.map((hit,index)=>{
         const { title,to,Icon,type } = hit

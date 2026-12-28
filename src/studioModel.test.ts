@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  activeRules, baseline, cleanEntryDraft, daysLeft, library, mergeEntries, parameters, parseEntries, sources,
+  activeRules, baseline, cleanEntryDraft, daysLeft, isFraction, library, mergeEntries, parameters, parseEntries, sources,
   toMarkdown, withParameter,
 } from './studioModel'
 
@@ -36,10 +36,51 @@ describe('Policy Studio · rule drafts', () => {
     expect(parameters(baseline.cn)).not.toHaveProperty('smallScaleVat.transitionUrl')
   })
 
+  it('exposes smart planning inputs for local editing, export and reset', () => {
+    const fields = parameters(baseline.cn)
+    for (const [key, value] of Object.entries(baseline.cn.smartPlanning)) {
+      if (typeof value === 'number') expect(fields['smartPlanning.' + key]).toBe(value)
+    }
+    expect(fields['smartPlanning.hainanEffectiveTo']).toBeUndefined()
+    expect(fields['smartPlanning.companyPurchaseRedlineDoc']).toBeUndefined()
+    const field = 'smartPlanning.taxAdvHealthInsuranceAnnualCap'
+    const patch = withParameter('cn', {}, field, 3600)
+    const exported = JSON.parse(JSON.stringify(activeRules('cn', patch)))
+    expect(exported.smartPlanning.taxAdvHealthInsuranceAnnualCap).toBe(3600)
+    expect(baseline.cn.smartPlanning.taxAdvHealthInsuranceAnnualCap).toBe(2400)
+    expect(withParameter('cn', patch, field, 2400)).toEqual({})
+    const revised = activeRules('cn', { 'smartPlanning.landValueTaxBrackets.2.max': 2.5 })
+    expect(revised.smartPlanning.landValueTaxBrackets[3].min).toBe(2.5)
+  })
+
+  it.each(['enterpriseAnnuityIndividualRateCap', 'charityDeductionIncomeRatio', 'companyHousePropertyTaxDiscount'])(
+    'formats and validates %s as a fraction', key => {
+      const path = 'smartPlanning.' + key
+      expect(isFraction(path)).toBe(true)
+      expect(() => activeRules('cn', { [path]: 1.01 })).toThrow(/比例/)
+    },
+  )
+
+  it('checks smart planning time periods and bracket ordering', () => {
+    expect(() => activeRules('cn', { 'smartPlanning.companyCarDepreciationYears': 0 })).toThrow()
+    expect(() => activeRules('cn', { 'smartPlanning.companyHouseDepreciationYears': 2.5 })).toThrow()
+    expect(() => activeRules('cn', { 'smartPlanning.middleIncomeMax': 100_000 })).toThrow()
+    expect(() => activeRules('cn', { 'smartPlanning.housingFundMinRate': 0.14 })).toThrow()
+    expect(() => activeRules('cn', { 'smartPlanning.personalHouseMinDeedRate': 0.03 })).toThrow()
+    expect(() => activeRules('cn', { 'smartPlanning.landValueTaxBrackets.1.rate': 0.2 })).toThrow()
+  })
+
   it('synchronizes expiry dates, counting local calendar days across year boundaries', () => {
-    const changed = activeRules('cn', { 'expiringPolicies.0.effectiveTo': '2028-02-29' })
+    const policies = baseline.cn.expiringPolicies
+    expect(policies).toHaveLength(6)
+    const datePath = (id: string) => 'expiringPolicies.' + policies.findIndex(policy => policy.id === id) + '.effectiveTo'
+    const changed = activeRules('cn', {
+      [datePath('exp-cn-hainan-15')]: '2029-12-31',
+      [datePath('exp-cn-bonus')]: '2028-02-29',
+    })
+    expect(changed.smartPlanning.hainanEffectiveTo).toBe('2029-12-31')
     expect(changed.annualBonusSeparate.effectiveTo).toBe('2028-02-29')
-    expect(() => activeRules('cn', { 'expiringPolicies.0.effectiveTo': '2026-02-29' })).toThrow()
+    expect(() => activeRules('cn', { [datePath('exp-cn-hainan-15')]: '2026-02-29' })).toThrow()
     const now = new Date(2026, 11, 31, 23, 59)
     expect(daysLeft('2026-12-31', now)).toBe(0)
     expect(daysLeft('2027-01-01', now)).toBe(1)
@@ -49,10 +90,10 @@ describe('Policy Studio · rule drafts', () => {
 
 describe('Policy Studio · batch knowledge updates', () => {
   it('round trips all encyclopedia chapters and their source references in JSON and Markdown', () => {
-    expect(library).toHaveLength(72)
+    expect(library).toHaveLength(73)
     expect(new Set(library.map(e => e.id)).size).toBe(library.length)
     expect(library.every(e => e.chapter && e.subChapter && e.sourceIds.length)).toBe(true)
-    expect(new Set(sources.map(source => source.id)).size).toBe(34)
+    expect(new Set(sources.map(source => source.id)).size).toBe(38)
     expect(parseEntries(JSON.stringify({ entries: library }))).toEqual(library)
     expect(parseEntries(toMarkdown(library).replaceAll('\n', '\r\n'))).toEqual(library)
   })

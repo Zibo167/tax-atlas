@@ -15,6 +15,7 @@ function Readback() {
   const { cn, us, entries, storageError } = useData()
   return <output>{storageError ?? [
     cn.annualBonusSeparate.enabled, us.federal.standardDeduction.single, entries[0].title,
+    cn.annualBonusSeparate.effectiveTo, cn.smartPlanning.hainanEffectiveTo, cn.smartPlanning.taxAdvHealthInsuranceAnnualCap,
   ].join('/')}</output>
 }
 
@@ -34,6 +35,18 @@ describe('Policy Studio · routes and storage', () => {
     expect(html).toContain('aria-checked="false"')
     expect(render('tab=rules&region=us')).toContain('value="19123"')
     expect(render('tab=knowledge')).toContain('value="本地词条示例"')
+  })
+
+  it('keeps saved expiry edits attached to their policies across the Hainan insertion', () => {
+    const saved = { ...draft, cn: { 'expiringPolicies.0.effectiveTo': '2029-12-31' } }
+    expect(render('tab=rules', saved)).toContain('2029-12-31/2027-12-31/2400')
+    const current = {
+      ...saved,
+      cnPolicyIds: baseline.cn.expiringPolicies.map(p => p.id),
+      cn: { ...saved.cn, 'smartPlanning.taxAdvHealthInsuranceAnnualCap': 3600 },
+    }
+    expect(render('tab=rules', current)).toContain('2027-12-31/2029-12-31/3600')
+    expect(render('tab=expiry', current)).toContain('2029-12-31')
   })
 
   it('renders dates and sources from the datasets, with the documented Issue destination', () => {

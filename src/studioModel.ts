@@ -2,12 +2,14 @@ import cnTax from '../data/knowledge/cn-tax.json'
 import cnAccounting from '../data/knowledge/cn-accounting.json'
 import usTax from '../data/knowledge/us-tax.json'
 import euCrossborder from '../data/knowledge/eu-crossborder.json'
-import cn from '../data/rules/cn-2026.json'
+import rawCn from '../data/rules/cn-2026.json'
 import us from '../data/rules/us-2026.json'
 import directory from '../data/sources.json'
 import { plannerNames } from './catalog'
+import { smartDefaults } from './smartDefaults'
 
-export type CnRules = typeof cn
+const cn = { ...rawCn, smartPlanning: { ...smartDefaults, ...rawCn.smartPlanning } }
+export type CnRules = typeof rawCn & { smartPlanning: Partial<typeof smartDefaults> }
 export type UsRules = typeof us
 export type Region = 'cn' | 'us'
 
@@ -230,7 +232,7 @@ export function parameters(source: unknown, parent = ''): Patch {
 const originals = { cn: parameters(cn), us: parameters(us) }
 
 export function isFraction(path: string) {
-  return /(rate|wht|factor|underOneMonth|oneMonthToOneYear|overOneYear|nraCapitalGainsUsTax|standardPercentDeduction)(2026)?$/i.test(path)
+  return /(rate|rateCap|ratio|discount|wht|factor|underOneMonth|oneMonthToOneYear|overOneYear|nraCapitalGainsUsTax|standardPercentDeduction)(2026)?$/i.test(path)
 }
 
 function applyChanges(rules: object, defaults: Patch, patch: Patch) {
@@ -282,6 +284,15 @@ export function activeRules<K extends Region>(region: K, patch: Patch): (typeof 
   if ('annualBonusSeparate' in rules) {
     const bonus = rules.annualBonusSeparate
     const holding = rules.propertyAndInvestment.aShareDividendRates
+    const smart = rules.smartPlanning
+    if (smart.lowIncomeMax >= smart.middleIncomeMax || smart.middleIncomeMax >= smart.highIncomeMax) {
+      throw new Error('各收入层上限须依次递增')
+    }
+    if (smart.housingFundMinRate > smart.housingFundMaxRate) throw new Error('公积金缴存比例下限不得高于上限')
+    if (smart.personalHouseMinDeedRate > smart.personalHouseMaxDeedRate) throw new Error('个人购房契税下限不得高于上限')
+    if (smart.landValueTaxBrackets.some((b, i, all) => i > 0 && b.rate < all[i - 1].rate)) {
+      throw new Error('土地增值税税率不得低于前一档税率')
+    }
     if (holding.shortHoldingMonths >= holding.mediumHoldingMonths) throw new Error('中期持股月数须大于短期持股月数')
     bonus.cliffThresholds = bonus.monthlyBrackets.flatMap(b => b.max === null ? [] : [b.max * 12])
     rules.smallScaleVat.annualExemptionSalesApprox = rules.smallScaleVat.quarterlyExemptionSales * 4
@@ -291,7 +302,11 @@ export function activeRules<K extends Region>(region: K, patch: Patch): (typeof 
       if (typeof section === 'object' && 'effectiveTo' in section) {
         if (section.effectiveFrom > policy.effectiveTo) throw new Error('到期日不得早于生效日')
         section.effectiveTo = policy.effectiveTo
-      } else if (policy.id === 'exp-cn-equity') rules.propertyAndInvestment.equityIncentiveEffectiveTo = policy.effectiveTo
+      } else if (policy.id === 'exp-cn-equity') {
+        rules.propertyAndInvestment.equityIncentiveEffectiveTo = policy.effectiveTo
+      } else if (policy.id === 'exp-cn-hainan-15') {
+        rules.smartPlanning.hainanEffectiveTo = policy.effectiveTo
+      }
     }
   } else {
     const nra = rules.nraInvestment

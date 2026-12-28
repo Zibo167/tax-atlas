@@ -1,0 +1,313 @@
+import type { CnRules } from '../data'
+import { smartDefaults } from '../smartDefaults'
+import { calculateHouseLifecycle, type HouseLifecycleInput } from './cnHouseLifecycle'
+import {
+  annualTax, businessTax, corporateTax, coupleAllocation, optimizeSalaryBonus, salaryEdges,
+  sideSettlement, smallScaleVat,
+} from './cnTaxEngine'
+import { buildPlaybook } from './cnSmartPlaybook'
+
+export interface SmartDiagnosticInput extends HouseLifecycleInput {
+  annualSalary: number
+  annualBonus: number
+  sideBusinessIncome: number
+  hasIndependentBusiness: boolean
+  annualSocialSecurityPersonal: number
+  currentHousingFundRate: number
+  housingFundBaseMonthly?: number
+  hainanEligible: boolean
+  housingMode: 'none' | 'rent' | 'mortgage' | 'both'
+  cityTier: 'tier1' | 'tier2' | 'tier3'
+  monthlyHousingSpend: number
+  childrenCount: number
+  infantsCount?: number // subset of childrenCount
+  elderlyMode: 'none' | 'onlyChild' | 'shared'
+  continuingEduMode: 'none' | 'degree' | 'cert'
+  medicalOutOfPocket: number
+  charityDonation: number
+  spouseTaxableBase: number
+  considerPersonalPension: boolean
+  considerTaxAdvHealth: boolean
+  considerEnterpriseAnnuity: boolean
+  businessCostRate: number
+  annualCompanyMaintenance: number
+  annualSoleMaintenance?: number
+  annualBusinessCarExpense: number
+  annualPrivateCarLease?: number // portion of annualBusinessCarExpense paid as rent
+  carStrategy: 'personal' | 'privateCarForBusiness' | 'companyCar'
+  annualBusinessOfficeExpense: number
+}
+
+export type IncomeTier = 'low' | 'middle' | 'high' | 'ultra'
+const cents = (n: number) => Math.round(n * 100) / 100
+const positive = (n: number) => Math.max(0, n)
+
+export function housingFundBase(input: SmartDiagnosticInput, rules: CnRules) {
+  const { housingFundBaseMonthlyMax } = { ...smartDefaults, ...rules.smartPlanning }
+  return cents(Math.min(input.housingFundBaseMonthly ?? input.annualSalary / 12, housingFundBaseMonthlyMax))
+}
+
+// The annual comparison accepts depreciation plus running costs. This
+// optional conversion is kept separate to avoid booking the purchase twice.
+export function companyCarReference(price: number, cn: CnRules) {
+  const s = cn.smartPlanning
+  const vat = cents(price * s.companyCarVatRate / (1 + s.companyCarVatRate))
+  return {
+    annualDepreciation: cents(price / s.companyCarDepreciationYears),
+    withinImmediateCap: price <= s.companyCarImmediateCap,
+    vat,
+  }
+}
+
+function deductions(v: SmartDiagnosticInput, cn: CnRules) {
+  const d = cn.specialAdditionalDeductions
+  const s = { ...smartDefaults, ...cn.smartPlanning }
+  const rent = d.housingRentMonthlyTiers[v.cityTier] * 12
+  const loan = d.housingLoanMonthly * 12
+  const housing = v.housingMode === 'both' ? (rent >= loan ? 'rent' : 'mortgage') : v.housingMode
+  const rentDeduction = housing === 'rent' ? rent : 0
+  const elderly = 12 * (v.elderlyMode === 'onlyChild' ? d.elderlyOnlyChildMonthly
+    : v.elderlyMode === 'shared' ? d.elderlySharedMaxMonthly : 0)
+  const education = v.continuingEduMode === 'degree' ? 12 * d.continuingEducationDegreeMonthly
+    : v.continuingEduMode === 'cert' ? d.continuingEducationCertAnnual : 0
+  const infants = Math.min(v.childrenCount, v.infantsCount ?? 0)
+  const children = v.childrenCount - infants
+  const base = housingFundBase(v, cn) * 12
+  const fund = cents(base * positive(s.housingFundMaxRate - Math.max(s.housingFundMinRate, v.currentHousingFundRate)))
+  const annuity = v.considerEnterpriseAnnuity ? cents(base * s.enterpriseAnnuityIndividualRateCap) : 0
+  const health = v.considerTaxAdvHealth ? s.taxAdvHealthInsuranceAnnualCap : 0
+  const spouseBase = positive(v.spouseTaxableBase - cn.comprehensiveIncome.basicDeductionAnnual)
+  const fixed = rentDeduction + elderly + education
+  const family = coupleAllocation({
+    taxableA: v.annualSalary + v.annualBonus - cn.comprehensiveIncome.basicDeductionAnnual
+      - v.annualSocialSecurityPersonal - fixed - fund - health - annuity,
+    taxableB: spouseBase, children, infants, loan: housing === 'mortgage' ? 'single' : 'none',
+    medical: v.medicalOutOfPocket,
+  }, cn)
+  // Reprice each legal allocation after bonus optimization and any regional relief.
+  const options = v.spouseTaxableBase ? family.options : [family.allA]
+  return { housing, rent, loan, rentDeduction, elderly, education, family, options,
+    fixed, special: fixed + family.total, fund, annuity, health, spouseTax: family.allA.taxB }
+}
+
+type Deductions = ReturnType<typeof deductions>
+type PersonalContext = {
+  wages: number
+  labor?: number
+  ownerProfit?: number // sole proprietor with no other comprehensive income
+  hainan: boolean
+}
+
+function personalTax(v: SmartDiagnosticInput, cn: CnRules, d: Deductions, context: PersonalContext) {
+  const { ownerProfit, wages, labor = 0, hainan } = context
+  const pension = cn.personalPension
+  const capRate = hainan ? cn.smartPlanning.hainanCapRate : 1
+  const owner = ownerProfit !== undefined
+  const income = owner ? ownerProfit - cn.individualBusiness.ownerBasicDeductionAnnual
+    : wages + labor - cn.comprehensiveIncome.basicDeductionAnnual
+  const base = income - v.annualSocialSecurityPersonal - d.fixed - d.annuity - d.health - d.fund
+  function assess(deduction: number, contribution: number) {
+    const beforeGift = base - deduction - contribution
+    if (ownerProfit === undefined) {
+      return optimizeSalaryBonus(wages, beforeGift, cn, { donation: v.charityDonation, capRate, current: v.annualBonus })
+    }
+    const charity = cents(Math.min(v.charityDonation, positive(beforeGift) * cn.smartPlanning.charityDeductionIncomeRatio))
+    const taxable = cents(positive(beforeGift - charity))
+    const gross = cents(businessTax(taxable, cn).tax)
+    const tax = Math.min(gross, cents(taxable * capRate))
+    return { bonus: 0, salary: 0, taxable, charity, salaryTax: 0, separateTax: 0,
+      hainanSaving: cents(gross - tax), tax }
+  }
+  function evaluate(option: Deductions['options'][number]) {
+    const before = assess(option.deductionA, 0)
+    const schedule = owner ? cn.individualBusiness : cn.comprehensiveIncome
+    const rate = schedule.brackets.find(row => row.max === null || before.taxable <= row.max)!.rate
+    const relief = owner && before.taxable <= cn.individualBusiness.halfReductionCap
+      ? cn.individualBusiness.halfReductionFactor : 0
+    const marginalRate = before.hainanSaving ? capRate : before.taxable ? rate * (1 - relief) : 0
+    const consider = v.considerPersonalPension && marginalRate > pension.withdrawalTaxRate
+    const after = consider ? assess(option.deductionA, pension.annualCap) : before
+    const cost = cents(pension.annualCap * pension.withdrawalTaxRate)
+    const adopt = consider && cents(before.tax - after.tax) > cost
+    const split = adopt ? after : before
+    const pensionSaving = cents(before.tax - split.tax)
+    const withdrawalTax = adopt ? cost : 0
+    return {
+      ...split, marginalRate, pension: adopt ? pension.annualCap : 0, withdrawalTax, pensionSaving,
+      netPensionSaving: cents(pensionSaving - withdrawalTax), spouseTax: option.taxB,
+      deductionA: option.deductionA, deductionB: option.deductionB,
+      total: cents(split.tax + option.taxB), extraPayments: cents(d.fund + d.annuity + d.health + (adopt ? pension.annualCap : 0)),
+    }
+  }
+  const allA = evaluate(d.family.allA)
+  let best = allA
+  for (const option of d.options) {
+    if (!option.deductionB) continue
+    const result = evaluate(option)
+    if (result.total < best.total) best = result
+  }
+  return { ...best, coupleSaving: cents(allA.total - best.total) }
+}
+
+function leaseTax(v: SmartDiagnosticInput, cn: CnRules) {
+  const r = cn.propertyAndInvestment.housingRental
+  const lease = v.carStrategy === 'privateCarForBusiness'
+    ? Math.min(v.annualPrivateCarLease ?? v.annualBusinessCarExpense, v.annualBusinessCarExpense) : 0
+  const monthly = lease / 12
+  const base = monthly <= r.standardExpenseThreshold ? positive(monthly - r.standardFlatDeduction)
+    : monthly * (1 - r.standardPercentDeduction)
+  return { lease, leaseTax: cents(12 * cents(base * cn.smartPlanning.privateCarLeaseTaxRate)) }
+}
+
+// Grid vertices are the intersections of salary, bonus, donation and CIT
+// boundaries. A regular step would skip narrow brackets and the full-profit cliff.
+function optimizeCompany(profit: number, v: SmartDiagnosticInput, cn: CnRules, d: Deductions) {
+  const cit = cn.smallLowProfitEnterprise
+  const s = cn.smartPlanning
+  const wages = v.annualSalary + v.annualBonus
+  const maxPay = positive(profit)
+  const grid = new Set([0, maxPay])
+  function add(value: number) {
+    if (value > 0 && value < maxPay) grid.add(cents(value))
+  }
+  add(profit - cit.taxableIncomeCap)
+  if (v.hainanEligible) add(s.hainanMinIncome - wages)
+  const bonuses = [0]
+  if (cn.annualBonusSeparate.enabled) {
+    for (const { max } of cn.annualBonusSeparate.monthlyBrackets) {
+      if (max !== null) bonuses.push(max * 12)
+    }
+  }
+  const offsets = salaryEdges(v.charityDonation, cn)
+  const fixed = cn.comprehensiveIncome.basicDeductionAnnual + v.annualSocialSecurityPersonal
+    + d.fixed + d.fund + d.annuity + d.health - wages
+  for (const bonus of bonuses) {
+    add(bonus - wages)
+    for (const { deductionA } of d.options) {
+      for (const offset of offsets) {
+        const pay = fixed + deductionA + bonus + offset
+        add(pay)
+        if (v.considerPersonalPension) add(pay + cn.personalPension.annualCap)
+      }
+    }
+  }
+  function evaluate(pay: number) {
+    const remaining = cents(positive(profit - pay))
+    const corporate = corporateTax(remaining, cn)
+    const citTax = cents(corporate.tax)
+    const dividend = cents(remaining - citTax)
+    const dividendTax = cents(dividend * cit.dividendIitRate)
+    const personal = personalTax(v, cn, d, { wages: wages + pay,
+      hainan: v.hainanEligible && wages + pay >= s.hainanMinIncome })
+    return { pay, remaining, citRate: corporate.rate, citTax, dividend, dividendTax, personal,
+      combinedRate: 1 - (1 - corporate.rate) * (1 - cit.dividendIitRate),
+      tax: cents(personal.total + citTax + dividendTax) }
+  }
+  const allDividend = evaluate(0)
+  let optimal = allDividend
+  for (const pay of grid) {
+    const candidate = evaluate(pay)
+    if (candidate.tax < optimal.tax || candidate.tax === optimal.tax && pay < optimal.pay) optimal = candidate
+  }
+  return { ...optimal, profit, mixSaving: cents(allDividend.tax - optimal.tax), cliff: profit > cit.taxableIncomeCap }
+}
+
+function assessPlans(v: SmartDiagnosticInput, cn: CnRules) {
+  const s = { ...smartDefaults, ...cn.smartPlanning }
+  const wages = v.annualSalary + v.annualBonus
+  const revenue = v.sideBusinessIncome
+  const gross = wages + revenue
+  const household = gross + v.spouseTaxableBase
+  const labor = revenue * (1 - cn.laborRemunerationPrepayment.percentDeductionRate)
+  const taxable = positive(wages + labor - v.annualSocialSecurityPersonal - cn.comprehensiveIncome.basicDeductionAnnual)
+  const tier: IncomeTier = gross <= s.lowIncomeMax || taxable <= cn.comprehensiveIncome.brackets[0].max!
+    ? 'low' : gross <= s.middleIncomeMax ? 'middle' : gross <= s.highIncomeMax ? 'high' : 'ultra'
+  const d = deductions(v, cn)
+  const baselineTax = cents(annualTax(taxable, cn) + d.spouseTax)
+  const hainan = v.hainanEligible && gross >= s.hainanMinIncome
+  const context = { wages, labor, hainan }
+  const personal = personalTax(v, cn, d, context)
+  const without = (patch: Partial<SmartDiagnosticInput>) => {
+    const variant = { ...v, ...patch }
+    return cents(personalTax(variant, cn, deductions(variant, cn), context).total - personal.total)
+  }
+  const effects = {
+    housing: without({ housingMode: 'none' }),
+    housingAdvantage: v.housingMode === 'both' ? without({ housingMode: d.housing === 'rent' ? 'mortgage' : 'rent' }) : 0,
+    children: without({ childrenCount: 0 }), elderly: without({ elderlyMode: 'none' }),
+    education: without({ continuingEduMode: 'none' }), medical: without({ medicalOutOfPocket: 0 }),
+    charity: without({ charityDonation: 0 }), fund: without({ currentHousingFundRate: s.housingFundMaxRate }),
+    annuity: without({ considerEnterpriseAnnuity: false }), health: without({ considerTaxAdvHealth: false }),
+    bonus: cents(personalTax(v, { ...cn, annualBonusSeparate: { ...cn.annualBonusSeparate, enabled: false } },
+      d, context).total - personal.total),
+  }
+  const settlement = sideSettlement({ salary: wages, deductions: v.annualSocialSecurityPersonal,
+    payments: [{ type: 'labor', amount: revenue, count: 1 }] }, cn)
+  const prohibited = !v.hasIndependentBusiness || !revenue
+  const outOfScope = revenue > cn.smallScaleVat.annualSmallScaleLimit
+  const soleReason = prohibited ? '不适用：严禁把劳动关系伪装成个体户或公司。仅限另有真实独立业务收入。'
+    : outOfScope ? '超出小规模纳税人销售额范围，请按实际增值税身份复核。' : ''
+  const companyReason = soleReason || (tier === 'high' || tier === 'ultra' ? '' : '仅在高收入且具备真实独立经营条件时评估公司。')
+  const salesCost = cents(revenue * v.businessCostRate)
+  const soleFees = v.annualSoleMaintenance ?? 3600
+  const fees = v.annualCompanyMaintenance
+  const vatResult = smallScaleVat(Array(4).fill(revenue / 4), cn)
+  const vat = cents(vatResult.vat)
+  const surtax = cents(vatResult.surtax)
+  const car = v.annualBusinessCarExpense
+  const office = v.annualBusinessOfficeExpense
+  const carCost = v.carStrategy === 'personal' ? 0 : car
+  const { lease, leaseTax: carTax } = leaseTax(v, cn)
+  const tradingProfit = cents(revenue - salesCost - surtax)
+  // Sales exclude VAT, collected from the buyer and remitted. Ordinary costs,
+  // household costs and car/office spending occur once in every cash scenario.
+  const disposable = household - v.annualSocialSecurityPersonal - salesCost - car - office
+    - v.monthlyHousingSpend * 12 - v.medicalOutOfPocket - v.charityDonation
+  function plan(id: 'A' | 'B' | 'C' | 'D', name: string, tax: number, payments = 0, maintenance = 0) {
+    return { id, name, tax: cents(tax), net: cents(disposable - tax - payments - maintenance + (id === 'C' || id === 'D' ? vat : 0)),
+      payments, maintenance, rate: household ? tax / household : 0 }
+  }
+  function solePlan() {
+    // No lease to one's own sole proprietorship. Deduct documented operating
+    // costs only. Use the owner's allowance only if there is no employment.
+    const soleProfit = cents(tradingProfit - soleFees - office - (carCost - lease))
+    const owner = personalTax(v, cn, d, { wages, hainan, ownerProfit: wages ? undefined : soleProfit })
+    const base = wages ? positive(soleProfit) : owner.taxable
+    const business = businessTax(base, cn)
+    const iit = wages ? cents(Math.min(business.tax, hainan ? base * s.hainanCapRate : Infinity)) : owner.tax
+    const tax = (wages ? owner.total : owner.spouseTax) + iit + vat + surtax
+    return { taxable: base, relief: cents(business.relief), iit, personal: owner,
+      plan: plan('C', '个体户组合', tax, owner.extraPayments, soleFees) }
+  }
+  function companyPlan() {
+    const profit = cents(tradingProfit - fees - office - carCost)
+    const mix = optimizeCompany(profit, v, cn, d)
+    const noCar = carCost ? optimizeCompany(profit + carCost, v, cn, d) : mix
+    const neither = office ? optimizeCompany(profit + carCost + office, v, cn, d) : noCar
+    return { ...mix, lease, leaseTax: carTax, carSaving: cents(noCar.tax - mix.tax - carTax),
+      officeSaving: cents(neither.tax - noCar.tax),
+      plan: plan('D', '公司薪红组合', mix.tax + carTax + vat + surtax, mix.personal.extraPayments, fees) }
+  }
+  const baseline = plan('A', '现状基线', baselineTax)
+  const optimized = plan('B', '个人法定抵扣', personal.total, personal.extraPayments)
+  const sole = soleReason ? null : solePlan()
+  const company = companyReason ? null : companyPlan()
+  const plans = [baseline, optimized, sole?.plan ?? null, company?.plan ?? null]
+  const best = plans.reduce<typeof baseline>((winner, p) => p && p.tax < winner.tax ? p : winner, baseline)
+  const house = v.companyBuyHousePrice > 0
+    ? calculateHouseLifecycle(v, company?.citRate ?? cn.smallLowProfitEnterprise.effectiveCitRate, cn) : null
+  const { family, options: _options, ...fixed } = d
+  const allocation = family.allocationFor(personal.deductionA)
+  return {
+    gross, household, taxable, tier, baseline, optimized, personal, sole, company, soleReason, companyReason,
+    plans, best, saving: cents(baseline.tax - best.tax), rateDrop: baseline.rate - best.rate,
+    deductions: { ...fixed, allocation }, effects, house, vat, surtax, settlement,
+  }
+}
+
+export type SmartAssessment = ReturnType<typeof assessPlans>
+
+export function smartDiagnostic(input: SmartDiagnosticInput, rules: CnRules) {
+  const result = assessPlans(input, rules)
+  return { ...result, playbook: buildPlaybook(input, rules, result) }
+}

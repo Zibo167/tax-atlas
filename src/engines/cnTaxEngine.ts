@@ -19,6 +19,48 @@ export function bonusTax(bonus: number, rules: CnRules) {
   return tax(bonus, rules.annualBonusSeparate.monthlyBrackets, 12)
 }
 
+// Invert taxable = base - min(donation, base * cap). The donation limit
+// introduces a kink even if the marginal tax rate has not changed.
+export function salaryEdges(donation: number, rules: CnRules) {
+  const cap = rules.smartPlanning.charityDeductionIncomeRatio
+  const edges = rules.comprehensiveIncome.brackets.map(({ min }) =>
+    min + (cap === 1 ? donation : Math.min(donation, min * cap / (1 - cap))))
+  if (cap && donation) edges.push(donation / cap)
+  return [0, ...edges]
+}
+
+// Gross wages bound the possible bonus. Taxable labor remuneration can
+// affect the salary bracket but can never be converted into a bonus.
+export function optimizeSalaryBonus(wages: number, base: number, rules: CnRules,
+  { donation = 0, capRate = 1, current = 0, enabled = rules.annualBonusSeparate.enabled } = {}) {
+  function evaluate(bonus: number) {
+    const beforeGift = positive(base - bonus)
+    const charity = cents(Math.min(donation, beforeGift * rules.smartPlanning.charityDeductionIncomeRatio))
+    const taxable = cents(beforeGift - charity)
+    const grossTax = cents(annualTax(taxable, rules))
+    const salaryTax = Math.min(grossTax, cents(taxable * capRate))
+    const separateTax = cents(bonusTax(bonus, rules))
+    return { bonus, salary: cents(wages - bonus), taxable, charity, salaryTax, separateTax,
+      hainanSaving: cents(grossTax - salaryTax), tax: cents(salaryTax + separateTax) }
+  }
+  let best = evaluate(0)
+  if (!enabled || !wages) return best
+  // Between adjacent salary and bonus edges the objective is affine, or
+  // the minimum of two affine functions under a regional cap. In either
+  // case the minimum is attained at an endpoint. Include both sides of jumps.
+  const candidates = [wages, current, ...salaryEdges(donation, rules).map(edge => base - edge)]
+  for (const row of rules.annualBonusSeparate.monthlyBrackets) {
+    if (row.max !== null) candidates.push(row.max * 12, row.max * 12 + 0.01)
+  }
+  for (const value of candidates) {
+    const bonus = cents(value)
+    if (bonus <= 0 || bonus > wages) continue
+    const candidate = evaluate(bonus)
+    if (candidate.tax < best.tax || (candidate.tax === best.tax && bonus < best.bonus)) best = candidate
+  }
+  return best
+}
+
 export interface SalaryInput {
   total: number
   bonus: number
@@ -42,27 +84,8 @@ export function salaryBonus(input: SalaryInput, rules: CnRules) {
   }
 
   function optimize(contribution: number) {
-    let best = split(0, contribution)
-    if (!bonusRule.enabled) return best
-    function test(bonus: number) {
-      if (bonus < 0 || bonus > total) return
-      const candidate = split(bonus, contribution)
-      if (candidate.tax < best.tax || (candidate.tax === best.tax && bonus < best.bonus)) best = candidate
-    }
-    // Beyond the final bonus band the function is affine between salary
-    // breakpoints. Include every endpoint explicitly, even for edited brackets.
-    const stop = Math.min(total, Math.max(0, ...cliffs), 500 * 100_000)
-    for (let bonus = 500; bonus <= stop; bonus += 500) test(bonus)
-    const salaryEdges = income.brackets.map(row => beforePension - contribution - row.min)
-    for (const edge of [total, ...cliffs, ...salaryEdges]) {
-      test(Math.floor(edge))
-      test(Math.floor(edge) + 1)
-    }
-    // Retain a fractional current split if it beats the one-yuan grid.
-    test(Math.min(total, positive(input.bonus)))
-    const coarse = Math.floor(best.bonus)
-    for (let offset = -500; offset <= 500; offset++) test(coarse + offset)
-    return best
+    const best = optimizeSalaryBonus(total, beforePension - contribution, rules, { current: input.bonus })
+    return split(best.bonus, contribution)
   }
 
   const combined = split(0, pension)
@@ -132,9 +155,12 @@ export function coupleAllocation(input: CoupleInput, rules: CnRules) {
   const allB = evaluate(0)
   const options = [...assignments.keys()].map(evaluate).sort((a, b) => a.tax - b.tax)
   const optimal = options[0]
-  const shares = assignments.get(optimal.deductionA)!
-  const allocation = items.map((item, i) => ({ ...item, shareA: shares[i] }))
-  return { allA, allB, optimal, allocation, options, total, saving: cents(allA.tax - optimal.tax) }
+  function allocationFor(deductionA: number) {
+    const shares = assignments.get(deductionA)!
+    return items.map((item, i) => ({ ...item, shareA: shares[i] }))
+  }
+  return { allA, allB, optimal, allocation: allocationFor(optimal.deductionA), allocationFor, options, total,
+    saving: cents(allA.tax - optimal.tax) }
 }
 
 export function businessTax(taxable: number, rules: CnRules) {

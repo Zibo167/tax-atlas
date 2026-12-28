@@ -333,6 +333,46 @@
       "category": "legislation"
     },
     {
+      "id": "cn-caishui-2008-83",
+      "jurisdiction": "CN",
+      "authority": "财政部、税务总局",
+      "title": "关于企业为个人购买房屋或其他财产征收个人所得税问题的批复（登记个人名下视同分红20%/经营所得，企税不得扣除）",
+      "docNumber": "财税〔2008〕83号",
+      "url": "https://fgk.chinatax.gov.cn/",
+      "verifiedAt": "2026-12-29",
+      "category": "regulation"
+    },
+    {
+      "id": "cn-caishui-2017-39",
+      "jurisdiction": "CN",
+      "authority": "财政部、税务总局、原保监会",
+      "title": "关于将商业健康保险个人所得税试点政策推广到全国范围实施的通知（税优健康险 2,400 元/年税前扣除及后续扩围）",
+      "docNumber": "财税〔2017〕39号 / 金规〔2023〕2号",
+      "url": "https://fgk.chinatax.gov.cn/",
+      "verifiedAt": "2026-12-29",
+      "category": "announcement"
+    },
+    {
+      "id": "cn-caishui-2013-103",
+      "jurisdiction": "CN",
+      "authority": "财政部、人社部、税务总局",
+      "title": "关于企业年金、职业年金个人所得税有关问题的通知（个人缴费4%以内当期递延免税，EET模式）",
+      "docNumber": "财税〔2013〕103号",
+      "url": "https://fgk.chinatax.gov.cn/",
+      "verifiedAt": "2026-12-29",
+      "category": "regulation"
+    },
+    {
+      "id": "cn-caishui-2025-4",
+      "jurisdiction": "CN",
+      "authority": "财政部、税务总局",
+      "title": "关于延续实施海南自由贸易港高端紧缺人才个人所得税政策的通知（超15%部分免征延续至2027-12-31）",
+      "docNumber": "财税〔2025〕4号 / 琼府〔2025〕43号",
+      "url": "https://fgk.chinatax.gov.cn/",
+      "verifiedAt": "2026-12-29",
+      "category": "announcement"
+    },
+    {
       "id": "oecd-beps-tp",
       "jurisdiction": "US-EU",
       "authority": "OECD — Centre for Tax Policy and Administration",

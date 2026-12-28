@@ -8,15 +8,31 @@ type Drafts = Record<Region, Record<string, Scalar>> & { entries: Entry[] }
 const storageKey = 'taxatlas:studio:v1'
 const empty: Drafts = { cn: {}, us: {}, entries: [] }
 
+// v2.0 persisted only array indices. In v2.1 Hainan precedes the existing policies.
+const previousCnPolicies = ['exp-cn-bonus', 'exp-cn-indbiz', 'exp-cn-smallvat', 'exp-cn-slpe', 'exp-cn-equity']
+const cnPolicyIds = baseline.cn.expiringPolicies.map(policy => policy.id)
+
+function restoreCnPatch(patch: Drafts['cn'], savedIds = previousCnPolicies) {
+  if (!Array.isArray(savedIds)) throw new Error('无效的到期政策目录')
+  return Object.fromEntries(Object.entries(patch).map(([key, value]) => {
+    const match = /^expiringPolicies\.(\d+)\.effectiveTo$/.exec(key)
+    if (!match) return [key, value]
+    const index = cnPolicyIds.indexOf(savedIds[Number(match[1])])
+    if (index < 0) throw new Error('未知的到期政策')
+    return ['expiringPolicies.' + index + '.effectiveTo', value]
+  }))
+}
+
 function readDrafts() {
   try {
     const raw = localStorage.getItem(storageKey)
     if (!raw) return { drafts: empty, storageError: null }
-    const drafts: Drafts = JSON.parse(raw)
+    const drafts: Drafts & { cnPolicyIds?: string[] } = JSON.parse(raw)
     for (const region of ['cn', 'us'] as const) {
       const patch = drafts[region]
       if (!patch || Array.isArray(patch) || typeof patch !== 'object') throw new Error('无效的规则草稿')
-      activeRules(region, patch)
+      if (region === 'cn') drafts.cn = restoreCnPatch(patch, drafts.cnPolicyIds)
+      activeRules(region, drafts[region])
     }
     if (!Array.isArray(drafts.entries)) throw new Error('无效的词条草稿')
     drafts.entries.forEach(validateEntry)
@@ -39,7 +55,7 @@ export function useAtlasState() {
 
   function commit(next: Drafts) {
     let error = null
-    try { localStorage.setItem(storageKey, JSON.stringify(next)) }
+    try { localStorage.setItem(storageKey, JSON.stringify({ ...next, cnPolicyIds })) }
     catch { error = '浏览器存储不可用或已满。本次修改仅在当前页面生效，请在离开前导出。' }
     setState({ drafts: next, storageError: error })
   }

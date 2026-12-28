@@ -1,0 +1,120 @@
+.smart { font-variant-numeric:tabular-nums }
+.smart-presets { display:flex; flex-wrap:wrap; gap:8px }
+.smart-presets button { flex:auto; padding:9px 10px; line-height:1.5 }
+.smart-presets button[aria-pressed=true] {
+  background:color-mix(in srgb,var(--green) 7%,var(--card));
+  border-color:var(--green); color:var(--green); font-weight:650
+}
+.smart-layout { grid-template-areas:"fields summary" "fields results"; grid-template-rows:auto 1fr; row-gap:16px }
+.smart-layout > * { min-width:0 }
+.smart-layout .tool-results { grid-area:results }
+.smart-inputs { grid-area:fields; display:grid; gap:13px; grid-template-columns:minmax(0,1fr) }
+.smart-group { padding-inline:calc(var(--gutter) * .83) }
+.smart-group button, .smart-ledger h3, .smart-heading, .smart-action, .smart-banner h3,
+.smart-article, .smart-basis, .smart-verdict, .smart-notes summary { display:flex; align-items:center; gap:9px }
+.smart-group h3 button { width:100%; color:var(--brand); padding:17px 0; text-align:left; font-size:16px }
+.smart-group h3 svg:first-child, .smart-ledger h3 svg { color:var(--green) }
+.smart-group h3 svg:last-child { margin-left:auto }
+.smart-group button[aria-expanded=true] svg:last-child, .smart-notes[open] summary svg { transform:rotate(180deg) }
+.smart-fields { display:grid; gap:12px; padding:16px 0 19px; border-top:1px solid var(--line); grid-template-columns:minmax(0,1fr) }
+.smart-fields .tool-field { gap:5px }
+.smart-fields .tool-check { gap:9px; line-height:1.6; padding:2px 0 }
+.smart-fields select { max-width:58% }
+.smart-fields .numeric-box { flex-basis:44% }
+.smart-fields p, .smart-auto { color:var(--muted); font-size:12px }
+.smart-auto { justify-self:end; color:var(--green) }
+.smart-estimate { padding:10px 12px; background:var(--soft); border-radius:7px }
+.smart-estimate summary { color:var(--brand); font-size:13px; cursor:pointer }
+.smart-estimate > * + * { margin-top:10px }
+.smart-summary { grid-area:summary; box-shadow:var(--shadow); container-type:inline-size }
+.smart-banner {
+  position:relative; padding:19px var(--gutter); background:color-mix(in srgb,var(--brand) 4%,var(--card));
+  border-radius:13px 13px 0 0; border-bottom:1px solid var(--line)
+}
+.smart-banner h3 { font:750 22px/1.4 var(--serif); color:var(--brand); flex-wrap:wrap; gap:6px 15px }
+.smart-banner h3 span { font:600 14px/1.6 Inter,"Microsoft YaHei",sans-serif; color:var(--green) }
+.smart-banner p { font-size:14px; margin-top:6px }
+.smart-tier { position:absolute; right:var(--gutter); top:29px; display:flex; gap:4px }
+.smart-tier i { width:21px; height:5px; background:color-mix(in srgb,var(--muted) 20%,transparent); border-radius:2px }
+.smart-tier i[data-active=true] { background:var(--green) }
+.smart .metrics { box-shadow:none }
+.smart .metrics dd { font-size:clamp(16px,2.6cqw,22px) }
+.smart .metrics small { font-weight:500; font-size:12px }
+.smart-heading, .smart-action, .smart-notes summary { justify-content:space-between }
+.smart-heading span, .smart-basis { font-size:12px; color:var(--muted) }
+.smart-heading h3, .smart-ledger h3 { font-size:17px; color:var(--brand); margin:0 }
+.smart-plot { display:grid; grid-template-columns:24% 1fr 1fr; gap:5%; margin:18px 0 4px }
+.smart-plot h4 { color:var(--muted); font-size:13px; font-weight:500; line-height:20px; margin-bottom:2px }
+.smart-names > div { display:flex; align-items:center; gap:10px; height:56px; font-size:14px }
+.smart-names b { font:600 14px/1 var(--mono); color:var(--muted); width:24px; text-align:center; padding-block:5px; background:var(--soft); border-radius:5px }
+.smart-names [data-best=true] { font-weight:650; color:var(--green) }
+.smart-names [data-best=true] b { background:var(--green); color:var(--card) }
+.smart-measure { position:relative; min-width:0; color:var(--brand) }
+.smart-measure.net { color:var(--green) }
+.smart-bars { position:absolute; inset:34px 0 auto; pointer-events:none }
+.smart-value { line-height:20px; padding-top:7px; font-weight:600; height:56px; font-size:15px }
+.smart-value span { font-size:13px; color:var(--muted); font-weight:400 }
+.smart-chart p, .smart-book p, .smart-ledger p {
+  font-size:13px; line-height:1.8; color:var(--muted); margin-top:7px
+}
+.smart-chart .smart-ineligible, .smart-ledger .smart-warning {
+  background:var(--pale); color:var(--amber); margin-top:12px; padding:10px 14px; border-radius:7px
+}
+.smart-chart .smart-cash { color:var(--text) }
+.smart-notes { margin-top:16px; border-top:1px solid var(--line); font-size:13px }
+.smart-notes summary { cursor:pointer; color:var(--brand); font-weight:600; padding-top:14px }
+.smart-notes a { color:var(--green); text-decoration:underline }
+.smart-book { margin-top:9px }
+.smart-book ol { margin-top:13px }
+.smart-book li { padding:17px var(--gutter) }
+.smart-book li + li { border-top:1px solid var(--line) }
+.smart-action h4, .smart-house h4 { font-size:15px }
+.smart-action strong { color:var(--green); font-size:14px; flex-shrink:0 }
+.smart-basis { gap:6px 12px; flex-wrap:wrap; margin-top:9px }
+.smart-basis span { color:var(--green) }
+[data-risk=conditional] .smart-basis span { color:var(--amber) }
+[data-risk=redline] .smart-basis span, [data-risk=redline] .smart-action strong, .smart-action [data-loss=true] { color:var(--red) }
+.smart-ledger { padding:var(--gutter) }
+.smart-ledger .smart-warning { color:var(--red); background:color-mix(in srgb,var(--red) 5%,var(--card)) }
+.smart-article { font-size:14px; font-weight:600; color:var(--green); margin-top:18px; width:fit-content }
+.smart-article:hover, .smart-auto:hover { text-decoration:underline; text-underline-offset:3px }
+.smart-table { width:100%; text-align:right; margin:15px 0; font-size:14px; color:var(--ink) }
+.smart-table th { font-weight:500; color:var(--muted) }
+.smart-table th:first-child { text-align:left }
+.smart-table :is(th,td) { padding:9px 7px; border-bottom:1px solid var(--line); overflow-wrap:anywhere }
+.smart-table thead th { background:var(--soft); color:var(--brand) }
+.smart-table tbody tr:last-child > * { font-weight:650; color:var(--brand) }
+.smart-house { margin-top:20px; padding-top:19px; border-top:1px solid var(--line) }
+.smart-verdict { color:var(--green); font-weight:650; margin-bottom:10px }
+.smart-verdict.more { color:var(--amber) }
+@container (max-width:715px) {
+  .smart-tier { display:none }
+  .smart .metrics dd { font-size:clamp(16px,4cqw,20px) }
+  .smart-plot { grid-template-columns:26% 1fr 1fr; gap:3% }
+  .smart-names > div { gap:6px; font-size:13px }
+  .smart-value { font-size:14px }
+}
+@container (max-width:505px) {
+  .smart-chart { padding:15px }
+  .smart-names > div { flex-direction:column; gap:3px; align-items:start; justify-content:center; font-size:12px }
+  .smart-names b { font-size:12px; width:20px; padding:3px }
+  .smart-plot { grid-template-columns:25% 1fr 1fr; gap:2.5% }
+  .smart-value { font-size:clamp(11px,3.3cqw,14px); overflow-wrap:anywhere; line-height:15px }
+  .smart-plot h4, .smart-value span { font-size:12px }
+  .smart-table { font-size:12px }
+  .smart-table :is(th,td) { padding:9px 3px }
+  .smart-table th:first-child { width:29% }
+  .smart-action { flex-wrap:wrap; gap:4px 12px }
+  .smart-banner h3 { font-size:20px }
+  .smart-banner p { font-size:13px }
+}
+@media(max-width:767px) {
+  .smart-layout { grid-template-areas:"summary" "fields" "results"; grid-template-rows:auto; gap:14px }
+  .smart-group { padding-inline:16px }
+  .smart-presets { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px }
+  .smart-presets button { padding:8px 3px; text-wrap:balance }
+  .smart-presets button:last-child { grid-column:1/-1 }
+  .smart-ledger, .smart-chart { padding:15px }
+  .smart-group h3 button { padding:14px 0 }
+  .smart .metrics > div { padding:12px }
+}

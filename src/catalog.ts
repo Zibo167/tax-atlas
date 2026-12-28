@@ -1,4 +1,7 @@
+export const defaultCnPlanner = 'cn-smart-diagnostic'
+
 export const plannerNames: Record<string,string> = {
+  [defaultCnPlanner]: '智能综合评估',
   'cn-salary-bonus': '工资与年终奖',
   'cn-couple': '夫妻扣除分配',
   'cn-entity-switch': '经营身份选择',

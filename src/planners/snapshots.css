@@ -1,0 +1,40 @@
+.snapshot-controls, .snapshot-single, .snapshot-heading, .snapshot-actions {
+  display:flex; align-items:center; flex-wrap:wrap; gap:4px 12px
+}
+.snapshot-controls .btn { white-space:nowrap }
+.snapshot-controls .btn:disabled { color:var(--muted); background:var(--soft); border-color:var(--line) }
+.snapshot-controls small, .snapshot-controls .btn span { font-size:12px; color:var(--muted) }
+.snapshot-panel { min-width:0; border-top:1px solid var(--line); padding-top:10px; font-size:13px }
+.snapshot-single { color:var(--muted) }
+.snapshot-single strong, .snapshot-heading h3 { color:var(--brand) }
+.snapshot-single .snapshot-actions { margin-left:auto }
+.snapshot-heading { justify-content:space-between; margin-bottom:8px }
+.snapshot-heading h3 { font-size:15px }
+.snapshot-panel button { color:var(--muted); padding:4px 2px; font-size:13px }
+.snapshot-actions { justify-content:flex-end; flex-wrap:nowrap }
+.snapshot-actions button:first-child { color:var(--green); font-weight:600 }
+.snapshot-panel button:hover { text-decoration:underline; text-underline-offset:3px }
+.snapshot-panel button:last-child:hover { color:var(--red) }
+.snapshot-scroll { overflow-x:auto }
+.snapshot-scroll table { width:100%; white-space:nowrap; text-align:right; color:var(--ink) }
+.snapshot-scroll :is(th,td) { padding:5px 12px; border-bottom:1px solid var(--line) }
+.snapshot-scroll th:first-child {
+  position:sticky; left:0; text-align:left; font-weight:500; background:var(--card); color:var(--muted)
+}
+.snapshot-scroll thead th, .snapshot-scroll thead th:first-child { background:var(--soft); color:var(--brand) }
+.snapshot-scroll [data-saving=true] td { color:var(--green); font-weight:650 }
+.snapshot-best span::before { content:" · " }
+.snapshot-scroll tfoot :is(th,td) { border:0; padding-bottom:0 }
+@media(max-width:767px) {
+  .snapshot-scroll table { font-size:12px }
+  .snapshot-scroll :is(th,td) { padding:6px }
+  .snapshot-scroll th:first-child { border-right:1px solid var(--line) }
+  .snapshot-panel button { padding-block:7px }
+}
+@media(max-width:515px) {
+  .snapshot-scroll :is(th,td) { padding:6px 3px }
+  .snapshot-best span { display:block }
+  .snapshot-best span::before { content:none }
+  .snapshot-actions { gap:6px }
+  .snapshot-actions button { font-size:12px }
+}

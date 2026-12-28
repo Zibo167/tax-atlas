@@ -34,7 +34,7 @@ export function calculateHouseLifecycle(input: HouseLifecycleInput, citRate: num
     Math.max(smart.personalHouseMinDeedRate, input.personalHouseDeedRate ?? smart.personalHouseMinDeedRate))
   const personalDeed = cents(price * deedRate)
   const sale = secondHandHousing({
-    price: salePrice, cost: price + personalDeed, years, onlyResidence: input.onlyResidence ?? true, use2026Rate: true,
+    price: salePrice, cost: price + personalDeed, years, onlyResidence: input.onlyResidence ?? true,
   }, rules)
   const vat = cents(sale.vat)
   const iit = cents(sale.iit)

@@ -1,10 +1,10 @@
 {
   "id": "cn-2026",
-  "version": "2026.1",
+  "version": "2026.2",
   "jurisdiction": "CN",
   "taxYear": 2026,
   "currency": "CNY",
-  "lastUpdated": "2026-12-28",
+  "lastUpdated": "2026-12-29",
   "sourceIds": ["cn-npc-vat-law-2026", "cn-2023-12", "cn-2023-19", "cn-2023-30", "cn-2023-25", "cn-gf-2023-13", "cn-2022-34", "cn-2015-101"],
   "comprehensiveIncome": {
     "basicDeductionAnnual": 60000,
@@ -133,7 +133,8 @@
     },
     "secondHandHousing": {
       "vatExemptHoldingYears": 2,
-      "vatLevyRate": 0.05,
+      "vatLevyRate": 0.03,
+      "vatLegacyLevyRate": 0.05,
       "vatLevyRate2026": 0.03,
       "vat2026DocNumber": "财政部 税务总局公告2025年第17号",
       "vat2026Url": "https://fgk.chinatax.gov.cn/zcfgk/c102416/c5246356/content.html",

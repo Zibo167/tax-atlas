@@ -7,14 +7,12 @@ import { smartDiagnostic, type SmartAssessment, type SmartDiagnosticInput } from
 import { money, pct } from './format'
 import { smartPresets } from './smartPresets'
 import { SmartInputs } from './SmartInputs'
+import { cashBasis, effect, fmt, risks, tiers, type SmartReport as Report } from './smartReport'
+import { ReportFooter, ReportHeader, ReportTable, ReportTools } from './SmartReportTools'
 import './smart.css'
+import './smartReport.css'
 
-const tiers = { low: '基础减免层', middle: '中产优化层', high: '高收入架构层', ultra: '超高收入顶层规划' }
-const risks = { safe: '🟢 法定扣除', conditional: '🟡 有条件', redline: '🔴 合规红线' }
 const article = '/library?entry=cn-iit-company-car-house-planning'
-const fmt = (n: number) => Number.isInteger(n) ? '¥' + n.toLocaleString('zh-CN') : money(n)
-const effect = (n: number) => (n < 0 ? '多缴 ' : '节省 ') + fmt(Math.abs(n))
-type Report = ReturnType<typeof smartDiagnostic>
 type SummaryProps = { r: Report, rules: CnRules }
 type Rows = [string, number, number][]
 
@@ -60,11 +58,13 @@ function Measure({ r, metric }: { r: SmartAssessment, metric: 'tax' | 'net' }) {
 }
 
 function Comparison({ r, rules }: SummaryProps) {
+  const [open, setOpen] = useState(false)
   const { company, sole, personal, best } = r
   const vat = rules.smallScaleVat
   const cit = rules.smallLowProfitEnterprise
   return <section className="surface tool-chart smart-chart">
     <div className="smart-heading"><h3>四方案对比</h3><span>人民币 · 元 / 年</span></div>
+    <ReportTable r={r}/>
     <div className="smart-plot">
       <div className="smart-names"><h4>方案</h4>
         {[r.baseline.name, r.optimized.name, '个体户组合', '公司薪红组合'].map((name, i) =>
@@ -77,20 +77,25 @@ function Comparison({ r, rules }: SummaryProps) {
     {best.maintenance > r.optimized.tax - best.tax && <p className="smart-ineligible">与 B 相比，节税额不足以覆盖年维护费，不建议仅为节税改变经营身份。</p>}
     {r.tier === 'low' && personal.marginalRate <= rules.personalPension.withdrawalTaxRate &&
       <p className="smart-ineligible">个人养老金没有净税收收益，建议优先核对专项附加扣除。</p>}
-    <details className="smart-notes">
-      <summary>查看税额明细与现金流口径<ChevronDown size={16}/></summary>
-      <p><strong>A · 现状基线</strong>　工资与奖金合并，劳务收入按 {pct(1 - rules.laborRemunerationPrepayment.percentDeductionRate)} 并入。本人应纳税所得额 {fmt(r.taxable)}。</p>
-      <p><strong>B · 个人法定抵扣</strong>　专项附加扣除 {fmt(r.deductions.special)}，其中配偶申报 {fmt(personal.deductionB)}。
-        本人综合所得税 {fmt(personal.salaryTax)}，奖金税 {fmt(personal.separateTax)}，配偶个税 {fmt(personal.spouseTax)}。新增缴存及保费 {fmt(personal.extraPayments)}。</p>
-      {sole && <p><strong>C · 个体户组合</strong>　经营应税所得 {fmt(sole.taxable)}，经营个税 {fmt(sole.iit)}，已减免 {fmt(sole.relief)}。工资及奖金税 {fmt(sole.personal.salaryTax + sole.personal.separateTax)}，配偶个税 {fmt(sole.personal.spouseTax)}。</p>}
-      {company && <p><strong>D · 公司薪红组合</strong>　公司支付薪酬 {fmt(company.pay)}，含主业的工资 {fmt(company.personal.salary)}，年终奖 {fmt(company.personal.bonus)}，家庭工资及奖金税 {fmt(company.personal.total)}。
-        应税利润 {fmt(company.remaining)}，企税 {fmt(company.citTax)}，分红税 {fmt(company.dividendTax)}，车租个税 {fmt(company.leaseTax)}。
-        利润部分综合税率 {pct(company.combinedRate)}（企税 {pct(company.citRate)}，税后分红税 {pct(cit.dividendIitRate)}），较公司全分红少缴 {fmt(company.mixSaving)}。
-        小微优惠另须符合行业、资产和人数条件。薪酬须合理且对应实际任职。</p>}
-      {sole && <p>按季度均匀销售、每季不超过 {fmt(vat.quarterlyExemptionSales)} 免征测算。经营方案含增值税 {fmt(r.vat)}、附加 {fmt(r.surtax)}。价外增值税代收代缴，不重复减少现金。
-        临界值按<a href={vat.vatLawUrl} target="_blank" rel="noreferrer">增值税法第二十三条</a>及适用政策复核。</p>}
-      <p>各列独立刻度。以当年总税负最低为优，未计以后领取养老金的税。现金从税前收入扣除当期税费、三险一金、新增缴存与保费、维护费、常规业务成本、车与办公费用、住房、医疗及捐赠支出。折旧以年化成本计，购房压力测试另列。</p>
-    </details>
+    <div className="smart-notes">
+      <button type="button" aria-controls="smart-tax-details" aria-expanded={open} onClick={() => setOpen(!open)}>
+        查看税额明细与现金流口径<ChevronDown size={16}/>
+      </button>
+      <div id="smart-tax-details">
+        <h4 className="report-print">税额明细与现金流口径</h4>
+        <p><strong>A · 现状基线</strong>　工资与奖金合并，劳务收入按 {pct(1 - rules.laborRemunerationPrepayment.percentDeductionRate)} 并入。本人应纳税所得额 {fmt(r.taxable)}。</p>
+        <p><strong>B · 个人法定抵扣</strong>　专项附加扣除 {fmt(r.deductions.special)}，其中配偶申报 {fmt(personal.deductionB)}。
+          本人综合所得税 {fmt(personal.salaryTax)}，奖金税 {fmt(personal.separateTax)}，配偶个税 {fmt(personal.spouseTax)}。新增缴存及保费 {fmt(personal.extraPayments)}。</p>
+        {sole && <p><strong>C · 个体户组合</strong>　经营应税所得 {fmt(sole.taxable)}，经营个税 {fmt(sole.iit)}，已减免 {fmt(sole.relief)}。工资及奖金税 {fmt(sole.personal.salaryTax + sole.personal.separateTax)}，配偶个税 {fmt(sole.personal.spouseTax)}。</p>}
+        {company && <p><strong>D · 公司薪红组合</strong>　公司支付薪酬 {fmt(company.pay)}，含主业的工资 {fmt(company.personal.salary)}，年终奖 {fmt(company.personal.bonus)}，家庭工资及奖金税 {fmt(company.personal.total)}。
+          应税利润 {fmt(company.remaining)}，企税 {fmt(company.citTax)}，分红税 {fmt(company.dividendTax)}，车租个税 {fmt(company.leaseTax)}。
+          利润部分综合税率 {pct(company.combinedRate)}（企税 {pct(company.citRate)}，税后分红税 {pct(cit.dividendIitRate)}），较公司全分红少缴 {fmt(company.mixSaving)}。
+          小微优惠另须符合行业、资产和人数条件。薪酬须合理且对应实际任职。</p>}
+        {sole && <p>按季度均匀销售、每季不超过 {fmt(vat.quarterlyExemptionSales)} 免征测算。经营方案含增值税 {fmt(r.vat)}、附加 {fmt(r.surtax)}。价外增值税代收代缴，不重复减少现金。
+          临界值按<a href={vat.vatLawUrl} target="_blank" rel="noreferrer">增值税法第二十三条</a>及适用政策复核。</p>}
+        <p><span className="smart-scale">各列独立刻度。</span>{cashBasis}</p>
+      </div>
+    </div>
   </section>
 }
 
@@ -154,19 +159,21 @@ function Ledger({ r, rules, input }: SummaryProps & { input: SmartDiagnosticInpu
   const car = input.carStrategy === 'personal' ? 0 : input.annualBusinessCarExpense
   const office = input.annualBusinessOfficeExpense
   return <section className="surface smart-ledger">
-    <h3><ShieldCheck size={19}/>车/房公司化合规账本</h3>
-    <p className="smart-warning">{s.companyPurchaseRedlineDoc}　严禁公司付款购车、购房后登记在个人或家属名下，以经营支出掩盖个人分配。</p>
-    {company ? <>
-      <LedgerTable heading={['年度项目', '个人自付', '公司列支']} rows={[
-        ['可扣公务用车', 0, car], ['可扣办公支出', 0, office],
-        ['个人车租个税', 0, company.leaseTax],
-        ['合计税负下降', 0, company.carSaving + company.officeSaving],
-      ]}/>
-      <p>公司先列支办公费用{effect(company.officeSaving)}，再列支公务车费用{effect(company.carSaving)}，已重算薪酬与分红。仅限真实经营，保留合同、发票、付款凭证和出车记录。</p>
-      {input.carStrategy === 'privateCarForBusiness' && <p>合同租金 {fmt(company.lease)}，其余为公务用车运维。按月减费用后以 {pct(s.privateCarLeaseTaxRate)} 计个人财产租赁税，已计入 D。个体户不得向自己支付租金。</p>}
-      {input.carStrategy === 'companyCar' && <p>车辆归公司所有。折旧年限参考 {s.companyCarDepreciationYears} 年，符合条件的设备可核验 {fmt(s.companyCarImmediateCap)} 一次性扣除上限。小规模口径未抵扣车辆 {pct(s.companyCarVatRate)} 进项税。</p>}
-    </> : <p>当前不适用公司方案。私车公用须有真实业务、租赁合同与行车凭证，车租须按财产租赁所得缴税。
-      {!house && '在经营与车房支出中填入购房总价，可单独比较个人与公司购房。'}</p>}
+    <div className="smart-annual">
+      <h3><ShieldCheck size={19}/>车/房公司化合规账本</h3>
+      <p className="smart-warning">{s.companyPurchaseRedlineDoc}　严禁公司付款购车、购房后登记在个人或家属名下，以经营支出掩盖个人分配。</p>
+      {company ? <>
+        <LedgerTable heading={['年度项目', '个人自付', '公司列支']} rows={[
+          ['可扣公务用车', 0, car], ['可扣办公支出', 0, office],
+          ['个人车租个税', 0, company.leaseTax],
+          ['合计税负下降', 0, company.carSaving + company.officeSaving],
+        ]}/>
+        <p>公司先列支办公费用{effect(company.officeSaving)}，再列支公务车费用{effect(company.carSaving)}，已重算薪酬与分红。仅限真实经营，保留合同、发票、付款凭证和出车记录。</p>
+        {input.carStrategy === 'privateCarForBusiness' && <p>合同租金 {fmt(company.lease)}，其余为公务用车运维。按月减费用后以 {pct(s.privateCarLeaseTaxRate)} 计个人财产租赁税，已计入 D。个体户不得向自己支付租金。</p>}
+        {input.carStrategy === 'companyCar' && <p>车辆归公司所有。折旧年限参考 {s.companyCarDepreciationYears} 年，符合条件的设备可核验 {fmt(s.companyCarImmediateCap)} 一次性扣除上限。小规模口径未抵扣车辆 {pct(s.companyCarVatRate)} 进项税。</p>}
+      </> : <p>当前不适用公司方案。私车公用须有真实业务、租赁合同与行车凭证，车租须按财产租赁所得缴税。
+        {!house && '在经营与车房支出中填入购房总价，可单独比较个人与公司购房。'}</p>}
+    </div>
     {house && <HouseStress rules={rules} house={house}/>}
     <Link className="smart-article" to={article}>
       <BookOpen size={16}/>查阅车房筹划与合规红线<ArrowUpRight size={15}/>
@@ -174,22 +181,25 @@ function Ledger({ r, rules, input }: SummaryProps & { input: SmartDiagnosticInpu
   </section>
 }
 
-export function SmartDiagnostic({ rules }: { rules: CnRules }) {
+export function SmartDiagnostic({ rules, draft = false }: { rules: CnRules, draft?: boolean }) {
   const [input, setInput] = useState(smartPresets[1].input)
-  const [preset, setPreset] = useState(1)
+  const [formKey, setFormKey] = useState(0)
+  function loadInput(value: SmartDiagnosticInput) {
+    setFormKey(prev => prev + 1)
+    setInput(value)
+  }
   const r = useMemo(() => smartDiagnostic(input, rules), [input, rules])
   const expanded = input.hasIndependentBusiness || r.tier === 'high' || r.tier === 'ultra'
   return <div className="smart">
+    <ReportHeader input={input} rules={rules} draft={draft}/>
     <div className="presets smart-presets" role="group" aria-label="典型场景">
-      {smartPresets.map(({ label, input: values }, i) =>
-        <button key={label} aria-pressed={values === input} onClick={() => {
-          setPreset(i)
-          setInput(values)
-        }}>{label}</button>)}
+      {smartPresets.map(({ label, input: values }) =>
+        <button key={label} aria-pressed={values === input} onClick={() => loadInput(values)}>{label}</button>)}
     </div>
+    <ReportTools input={input} r={r} rules={rules} draft={draft} onRestore={loadInput}/>
     <div className="tool-layout smart-layout">
       <Summary r={r}/>
-      <SmartInputs key={preset} rules={rules} input={input} expanded={expanded}
+      <SmartInputs key={formKey} rules={rules} input={input} expanded={expanded}
         update={patch => setInput(prev => ({ ...prev, ...patch }))}/>
       <div className="tool-results">
         <Comparison r={r} rules={rules}/>
@@ -198,5 +208,6 @@ export function SmartDiagnostic({ rules }: { rules: CnRules }) {
         {!r.company && !r.house && <Ledger r={r} rules={rules} input={input}/>}
       </div>
     </div>
+    <ReportFooter r={r} rules={rules}/>
   </div>
 }

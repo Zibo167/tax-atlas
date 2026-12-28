@@ -19,6 +19,33 @@ function progressive(bands: Bracket[], taxable: number) {
   return layers(bands, taxable).reduce((sum, band) => sum + band.tax, 0)
 }
 
+// IT-201 worksheets 1, 7 and 12 start at the fourth (joint) or fifth
+// (single and HoH) rate. NY AGI controls the fraction, taxable income the tax.
+function nyRecapture(ny: UsRules['states']['NY'], status: FilingStatus, agi: number, taxable: number, base: number) {
+  const { highIncomeRecaptureAgi: start, recapturePhaseInBand: width } = ny
+  if (agi <= start || !taxable) return 0
+  const bands = ny.brackets[status]
+  const last = bands.at(-1)!
+  // Worksheets 6, 11 and 16 apply the final rate immediately, based on AGI.
+  if (agi > last.min) return positive(taxable * last.rate - base)
+
+  function phase(threshold: number) {
+    const ratio = Math.min(1, positive(agi - threshold) / width)
+    return Math.round(ratio * 10_000) / 10_000
+  }
+  const first = status === 'mfj' ? 3 : 4
+  const initialIncome = Math.min(taxable, bands[first].max!)
+  const initialTax = initialIncome === taxable ? base : progressive(bands, initialIncome)
+  let recapture = positive(initialIncome * bands[first].rate - initialTax) * phase(start)
+  // A higher bracket adds only its rate increase on income below its floor.
+  // Derive each increment from the active rules so Studio edits carry through.
+  for (let i = first + 1; i < bands.length && taxable > bands[i].min; i++) {
+    const { min, rate } = bands[i]
+    recapture += min * positive(rate - bands[i - 1].rate) * phase(Math.max(start, min))
+  }
+  return recapture
+}
+
 export interface Investment {
   status: FilingStatus
   // Ordinary income after federal adjustments but before the standard deduction.
@@ -63,7 +90,7 @@ export function stateTax(rules: UsRules, state: State, status: FilingStatus,
   agi: number, longGain: number, hsaAddback = 0) {
   const { CA, NY, NYC, WA } = rules.states
   const addback = rules.states[state].hsaStateTaxConformity ? 0 : hsaAddback
-  let taxable = 0, base = 0, surcharge = 0, local = 0, recaptureNotice = false
+  let taxable = 0, base = 0, surcharge = 0, local = 0, recapture = 0
   switch (state) {
     case 'CA':
       taxable = positive(agi + addback - CA.standardDeduction[status])
@@ -74,7 +101,8 @@ export function stateTax(rules: UsRules, state: State, status: FilingStatus,
     case 'NYC':
       taxable = positive(agi + addback - NY.standardDeduction[status])
       base = progressive(NY.brackets[status], taxable)
-      recaptureNotice = agi + addback > NY.highIncomeRecaptureAgi
+      recapture = nyRecapture(NY, status, agi + addback, taxable, base)
+      surcharge = recapture
       if (state === 'NYC') local = progressive(NYC.localBrackets[status], taxable)
       break
     case 'WA':
@@ -84,7 +112,7 @@ export function stateTax(rules: UsRules, state: State, status: FilingStatus,
       break
     // FL and TX do not impose this tax.
   }
-  return { state, taxable, base, surcharge, local, recaptureNotice, total: base + surcharge + local }
+  return { state, taxable, base, surcharge, local, recapture, total: base + surcharge + local }
 }
 
 export function investmentTax(rules: UsRules, input: Investment) {

@@ -25,6 +25,8 @@ beforeAll(()=>{
 afterEach(()=>{
   cleanup()
   localStorage.clear()
+  window.sessionStorage.clear()
+  vi.restoreAllMocks()
   delete document.documentElement.dataset.theme
 })
 function visit(route='/'){
@@ -229,6 +231,21 @@ it('features the smart diagnostic on the home page and as the first of six Chine
   expect(await screen.findByRole('heading',{name:'智能综合评估'})).toBeTruthy()
 })
 
+it('itemizes NY recapture only when due and keeps NYC tax separate',async()=>{
+  const user=visit('/planners?tool=us-invest-tax&state=NY')
+  const label='纽约州高收入回补（Benefit Recapture）'
+  expect((await screen.findByText(label)).nextElementSibling?.textContent).toBe('$2,614.55')
+  expect(screen.getByText('市税').nextElementSibling?.textContent).toBe('$0.00')
+  await user.selectOptions(screen.getByLabelText(/税务居民所在地/),'NYC')
+  expect(screen.getByText(label).nextElementSibling?.textContent).toBe('$2,614.55')
+  expect(screen.getByText('市税').nextElementSibling?.textContent).toBe('$11,193.09')
+  await user.clear(screen.getByLabelText(/长期净利得/))
+  await user.clear(screen.getByLabelText(/短期净利得/))
+  expect(screen.queryByText(label)).toBeNull()
+  await user.selectOptions(screen.getByLabelText(/联邦申报身份/),'hoh')
+  expect(screen.getByRole('link',{name:/IRS Rev. Proc. 2025-32/})).toBeTruthy()
+})
+
 it('switches the default diagnostic through five presets and links its car and housing guidance both ways',async()=>{
   const user=visit('/planners')
   await screen.findByRole('heading',{name:'智能综合评估'})
@@ -252,6 +269,40 @@ it('switches the default diagnostic through five presets and links its car and h
   expect(article.getByRole('heading',{name:library.find(e=>e.id===chapter)!.title})).toBeTruthy()
   await user.click(article.getByRole('link',{name:/智能综合评估/}))
   expect(await screen.findByRole('heading',{name:'智能综合评估'})).toBeTruthy()
+})
+
+it('prints or copies only the current diagnostic, including a restored session scenario',async()=>{
+  const print=vi.spyOn(window,'print').mockImplementation(()=>{})
+  const user=visit('/planners')
+  const pin=await screen.findByRole('button',{name:'暂存当前快照'})
+  await user.click(pin)
+  await user.click(screen.getByRole('button',{name:/超高收入 ·/}))
+  await user.click(pin)
+  await user.click(screen.getByRole('button',{name:'打印 / 导出 PDF 报告'}))
+  expect(print).toHaveBeenCalledTimes(1)
+  expect(document.querySelector('.report-header')?.textContent).toContain('CN-2026.2')
+  expect(document.querySelectorAll('.report-table tbody tr')).toHaveLength(4)
+  await user.click(screen.getByRole('button',{name:'恢复快照 1'}))
+  expect(screen.getByRole<HTMLInputElement>('spinbutton',{name:/税前年薪/}).value).toBe('240000')
+  await user.click(screen.getByRole('button',{name:'复制 Markdown 摘要'}))
+  expect(await screen.findByRole('button',{name:'已复制'})).toBeTruthy()
+  const text=await navigator.clipboard.readText()
+  expect(text).toContain('家庭合并测算')
+  expect(text).toContain(document.querySelectorAll('.metrics dd')[2].textContent)
+  expect(text).not.toContain('模拟购房')
+  expect(text).not.toContain('快照')
+  expect(localStorage.length).toBe(0)
+})
+
+it('offers a selectable report when the clipboard permission is denied',async()=>{
+  const user=visit('/planners')
+  vi.spyOn(navigator.clipboard,'writeText').mockRejectedValue(new Error('denied'))
+  await user.click(await screen.findByRole('button',{name:'复制 Markdown 摘要'}))
+  const text=await screen.findByRole<HTMLTextAreaElement>('textbox',{name:/请手动复制/})
+  expect(text.value).toContain('个人合法税收筹划评估报告')
+  expect(text.selectionEnd).toBe(text.value.length)
+  await user.click(screen.getByRole('button',{name:'关闭手动复制'}))
+  expect(screen.queryByText('已复制')).toBeNull()
 })
 
 it('recalculates the diagnostic with a local health insurance cap and resets to official results',async()=>{
@@ -309,6 +360,25 @@ it.each(Object.entries(plannerNames))('renders %s preset results, chart and comp
   await waitFor(()=>expect(document.querySelectorAll('.metrics dd')).toHaveLength(4))
   expect(document.querySelector('.tool-chart')).toBeTruthy()
   expect(document.body.textContent).not.toMatch(/NaN|Infinity|undefined/)
+  expect(localStorage.length).toBe(0)
+})
+
+it('keeps 2026 housing tax as the baseline when comparing the 2025 VAT rate',async()=>{
+  const user=visit('/planners?tool=cn-property-invest')
+  await user.click(await screen.findByRole('button',{name:'二手房转让'}))
+  const compare=screen.getByRole('checkbox',{name:'对比 2025 旧口径（5%）'})
+  const vat=()=>screen.getByText('卖方增值税').nextElementSibling!.textContent
+  expect(vat()).toBe('¥75,728.16')
+  expect(screen.queryByText('2025 旧口径对照')).toBeNull()
+  await user.click(compare)
+  expect(screen.getByText('2025 旧口径对照').parentElement!.textContent).toContain('¥123,809.52')
+  expect(vat()).toBe('¥75,728.16')
+  await user.click(compare)
+  expect(screen.queryByText('2025 旧口径对照')).toBeNull()
+  await user.click(screen.getByRole('button',{name:'持有三年'}))
+  await user.click(compare)
+  expect(vat()).toBe('¥0.00')
+  expect(screen.getByText(/两种口径均免征增值税/)).toBeTruthy()
   expect(localStorage.length).toBe(0)
 })
 

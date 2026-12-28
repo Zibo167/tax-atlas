@@ -378,10 +378,10 @@ export function housingRental(monthlyRent: number, repairs: number, rules: CnRul
 }
 
 export function secondHandHousing(input: {
-  price: number; cost: number; years: number; onlyResidence: boolean; use2026Rate?: boolean
+  price: number; cost: number; years: number; onlyResidence: boolean; useLegacyRate?: boolean
 }, rules: CnRules) {
   const r = rules.propertyAndInvestment.secondHandHousing
-  const rate = input.use2026Rate ? r.vatLevyRate2026 : r.vatLevyRate
+  const rate = input.useLegacyRate ? r.vatLegacyLevyRate : r.vatLevyRate
   const vat = input.years >= r.vatExemptHoldingYears ? 0 : input.price * rate / (1 + rate)
   const netPrice = input.price - vat
   const exempt = r.fiveYearOnlyResidenceExempt && input.years >= r.onlyResidenceExemptYears && input.onlyResidence

@@ -16,6 +16,7 @@ function Readback() {
   return <output>{storageError ?? [
     cn.annualBonusSeparate.enabled, us.federal.standardDeduction.single, entries[0].title,
     cn.annualBonusSeparate.effectiveTo, cn.smartPlanning.hainanEffectiveTo, cn.smartPlanning.taxAdvHealthInsuranceAnnualCap,
+    cn.propertyAndInvestment.secondHandHousing.vatLevyRate, cn.propertyAndInvestment.secondHandHousing.vatLegacyLevyRate,
   ].join('/')}</output>
 }
 
@@ -47,6 +48,17 @@ describe('Policy Studio · routes and storage', () => {
     }
     expect(render('tab=rules', current)).toContain('2027-12-31/2029-12-31/3600')
     expect(render('tab=expiry', current)).toContain('2029-12-31')
+  })
+
+  it('migrates historical housing rate edits once and keeps new 2026 edits on the current rate', () => {
+    const key = 'propertyAndInvestment.secondHandHousing.vatLevyRate'
+    const saved = { ...draft, cn: { ...draft.cn, [key]: 0.06, [key + '2026']: 0.04 } }
+    const migrated = render('tab=rules', saved)
+    expect(migrated).toContain('/0.04/0.06')
+    expect(migrated).toContain('false/19123/本地词条示例')
+    expect(render('tab=rules', { ...draft, cn: { [key]: 0.06 } })).toContain('/0.03/0.06')
+    expect(render('tab=rules', { ...draft, cnRulesVersion: baseline.cn.version, cn: { [key]: 0.04 } }))
+      .toContain('/0.04/0.05')
   })
 
   it('renders dates and sources from the datasets, with the documented Issue destination', () => {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import us from '../../../data/rules/us-2026.json'
+import { activeRules } from '../../studioModel'
 import {
   compareNra, estateExposure, federalTax, harvestLosses, investmentTax, projectAccounts, stateTax,
   type AccountPlan, type Harvest, type Investment, type NraPlan,
@@ -50,6 +51,17 @@ describe('Federal ordinary income, qualified dividends and stacked long gains', 
     expect(federalTax(us, { ...income, status: 'mfj', income: 800_900 }).ordinaryTax).toBeCloseTo(206_583.5)
   })
 
+  it('applies every 2026.2 federal HoH breakpoint after the standard deduction', () => {
+    const tax = (taxable: number) => federalTax(us, { ...income, status: 'hoh', income: taxable + 24_150 }).ordinaryTax
+    for (const [floor, accumulated, rate] of [
+      [0, 0, 0.10], [17_700, 1_770, 0.12], [67_450, 7_740, 0.22], [105_700, 16_155, 0.24],
+      [201_775, 39_213, 0.32], [256_200, 56_629, 0.35], [640_600, 191_169, 0.37],
+    ]) {
+      expect(tax(floor)).toBeCloseTo(accumulated, 6)
+      expect(tax(floor + 1)).toBeCloseTo(accumulated + rate, 6)
+    }
+  })
+
   it('caps NIIT at net investment income or MAGI excess and respects filing status', () => {
     const x = { ...income, income: 198_000, longGain: 10_000 }
     expect(federalTax(us, x).niitTax).toBeCloseTo(304)
@@ -94,22 +106,77 @@ describe('State comparisons', () => {
     expect(ca(500_000)).toEqual(stateTax(us, 'CA', 'single', 505_900, 505_900))
   })
 
+  it('applies 2026 California Schedule Z HoH rates at every floor before the surcharge', () => {
+    const tax = (taxable: number) => stateTax(us, 'CA', 'hoh', taxable + 11_800, 0).base
+    for (const [floor, accumulated, rate] of [
+      [0, 0, 0.01], [22_927, 229.27, 0.02], [54_316, 857.05, 0.04], [70_018, 1_485.13, 0.06],
+      [86_654, 2_483.29, 0.08], [102_356, 3_739.45, 0.093], [522_385, 42_802.147, 0.103],
+      [626_864, 53_563.484, 0.113], [1_044_771, 100_786.975, 0.123],
+    ]) {
+      expect(tax(floor)).toBeCloseTo(accumulated, 6)
+      expect(tax(floor + 1)).toBeCloseTo(accumulated + rate, 6)
+    }
+  })
+
   it('adds back HSA only where the selected rules require it', () => {
     expect(stateTax(us, 'CA', 'single', 5_900, 0, 4_000).total).toBe(40)
     expect(stateTax(us, 'NY', 'single', 8_000, 0, 4_000).total).toBe(0)
   })
 
-  it('accounts for the NY lower rates, NYC local bands and AGI recapture warning', () => {
+  it('adds the state recapture once in NY and NYC and keeps city tax separate', () => {
     expect(stateTax(us, 'NY', 'single', 16_500, 0).total).toBeCloseTo(331.5)
     expect(stateTax(us, 'NY', 'mfj', 16_050, 0).total).toBe(0)
     const ny = stateTax(us, 'NY', 'single', 108_000, 90_000)
     const nyc = stateTax(us, 'NYC', 'single', 108_000, 90_000)
     expect(ny.base).toBeCloseTo(331.5 + 140.8 + 113.3 + 3_604.5 + 1_141.65)
-    expect(nyc.base).toBeCloseTo(ny.total)
+    expect(nyc.base).toBeCloseTo(ny.base)
+    expect(nyc.recapture).toBeCloseTo(ny.recapture)
+    expect(ny.recapture).toBeCloseTo(568.25 * 0.007)
     expect(nyc.local).toBeCloseTo(369.36 + 489.06 + 954.75 + 1_938)
-    expect(nyc.total).toBeCloseTo(ny.base + nyc.local)
-    expect(ny.recaptureNotice && nyc.recaptureNotice).toBe(true)
-    expect(stateTax(us, 'NY', 'single', 107_650, 0).recaptureNotice).toBe(false)
+    expect(nyc.total).toBeCloseTo(ny.base + ny.recapture + nyc.local)
+    const { federal, comparisons } = investmentTax(us, { ...income, income: 18_000, longGain: 90_000 })
+    for (const row of comparisons) {
+      if (row.state === 'NY' || row.state === 'NYC') {
+        expect(row.totalTax).toBeCloseTo(federal.total + ny.base + ny.recapture + row.local)
+        expect(row.net).toBeCloseTo(108_000 - row.totalTax)
+      } else expect(row.recapture).toBe(0)
+    }
+  })
+
+  it.each([
+    [100_000, 0], [107_650, 0], [107_653, 0.0001], [132_650, 0.5], [157_650, 1], [200_000, 1],
+  ])('phases in the initial NY benefit to four decimal places at AGI $%i', (agi, fraction) => {
+    const ny = stateTax(us, 'NY', 'single', agi, 0)
+    expect(ny.recapture).toBeCloseTo(568.25 * fraction, 6)
+    expect(ny.total).toBeCloseTo(ny.base + ny.recapture, 6)
+  })
+
+  it('uses the filing-specific initial worksheet rate and the current taxable income', () => {
+    const joint = stateTax(us, 'NY', 'mfj', 132_650, 0)
+    expect(joint.recapture).toBeCloseTo((joint.taxable * 0.054 - joint.base) / 2)
+    const hoh = stateTax(us, 'NY', 'hoh', 112_650, 0)
+    expect(hoh.recapture).toBeCloseTo((hoh.taxable * 0.059 - hoh.base) / 10)
+  })
+
+  it('carries forward prior benefits and phases in just the next increment in higher brackets', () => {
+    const ny = (agi: number) => stateTax(us, 'NY', 'single', agi, 0)
+    expect(ny(215_400 + 8_000).recapture).toBeCloseTo(568.25)
+    expect(ny(215_400 + 25_000).recapture).toBeCloseTo(568.25 + 215_400 * 0.0095 / 2)
+    expect(ny(1_077_550 + 25_000).recapture).toBeCloseTo(2_614.55 + 1_077_550 * 0.028 / 2)
+    const high = ny(1_500_000)
+    expect(high.recapture).toBeCloseTo(32_785.95)
+    expect(high.total).toBeCloseTo(1_492_000 * 0.0965)
+    expect(ny(25_000_001).total).toBeCloseTo(24_992_001 * 0.109)
+  })
+
+  it('uses the active NY AGI threshold, phase-in interval and marginal rates', () => {
+    const draft = activeRules('us', {
+      'states.NY.highIncomeRecaptureAgi': 120_000, 'states.NY.recapturePhaseInBand': 40_000,
+      'states.NY.brackets.single.4.rate': 0.06,
+    })
+    expect(stateTax(draft, 'NY', 'single', 120_000, 0).recapture).toBe(0)
+    const ny = stateTax(draft, 'NYC', 'single', 130_000, 0)
+    expect(ny.recapture).toBeCloseTo((ny.taxable * 0.06 - ny.base) / 4)
   })
 
   it('excludes wages and dividends in WA, applies the surtax after deduction', () => {

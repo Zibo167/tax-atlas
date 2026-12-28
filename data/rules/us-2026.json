@@ -1,10 +1,10 @@
 {
   "id": "us-2026",
-  "version": "2026.1",
+  "version": "2026.2",
   "jurisdiction": "US",
   "taxYear": 2026,
   "currency": "USD",
-  "lastUpdated": "2026-12-28",
+  "lastUpdated": "2026-12-29",
   "sourceIds": ["us-irs-2026", "us-irs-pub550", "us-ca-ftb", "us-fl-dor", "us-ny-dtf", "us-wa-dor", "us-treasury-treaties"],
   "federal": {
     "standardDeduction": {
@@ -33,12 +33,12 @@
       ],
       "hoh": [
         { "min": 0, "max": 17700, "rate": 0.10 },
-        { "min": 17700, "max": 67700, "rate": 0.12 },
-        { "min": 67700, "max": 105700, "rate": 0.22 },
+        { "min": 17700, "max": 67450, "rate": 0.12 },
+        { "min": 67450, "max": 105700, "rate": 0.22 },
         { "min": 105700, "max": 201775, "rate": 0.24 },
-        { "min": 201775, "max": 256225, "rate": 0.32 },
-        { "min": 256225, "max": 578100, "rate": 0.35 },
-        { "min": 578100, "max": null, "rate": 0.37 }
+        { "min": 201775, "max": 256200, "rate": 0.32 },
+        { "min": 256200, "max": 640600, "rate": 0.35 },
+        { "min": 640600, "max": null, "rate": 0.37 }
       ]
     },
     "ltcgBrackets": {
@@ -136,15 +136,15 @@
           { "min": 1536426, "max": null, "rate": 0.123 }
         ],
         "hoh": [
-          { "min": 0, "max": 22912, "rate": 0.01 },
-          { "min": 22912, "max": 54314, "rate": 0.02 },
-          { "min": 54314, "max": 85722, "rate": 0.04 },
-          { "min": 85722, "max": 118996, "rate": 0.06 },
-          { "min": 118996, "max": 150394, "rate": 0.08 },
-          { "min": 150394, "max": 522385, "rate": 0.093 },
+          { "min": 0, "max": 22927, "rate": 0.01 },
+          { "min": 22927, "max": 54316, "rate": 0.02 },
+          { "min": 54316, "max": 70018, "rate": 0.04 },
+          { "min": 70018, "max": 86654, "rate": 0.06 },
+          { "min": 86654, "max": 102356, "rate": 0.08 },
+          { "min": 102356, "max": 522385, "rate": 0.093 },
           { "min": 522385, "max": 626864, "rate": 0.103 },
-          { "min": 626864, "max": 1000000, "rate": 0.113 },
-          { "min": 1000000, "max": null, "rate": 0.123 }
+          { "min": 626864, "max": 1044771, "rate": 0.113 },
+          { "min": 1044771, "max": null, "rate": 0.123 }
         ]
       },
       "notes": "加州不给予长期资本利得或合格股息任何税率优惠，全部按普通所得计征（最高 12.3% + 超 100 万美元 1% Behavioral Health Surcharge = 13.3%）；且加州不认可联邦 HSA 税前扣除与免税增值。"
@@ -158,6 +158,7 @@
       "ltcgTreatedAsOrdinary": true,
       "standardDeduction": { "single": 8000, "mfj": 16050, "hoh": 11200 },
       "highIncomeRecaptureAgi": 107650,
+      "recapturePhaseInBand": 50000,
       "brackets": {
         "single": [
           { "min": 0, "max": 8500, "rate": 0.039 },

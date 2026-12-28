@@ -193,13 +193,24 @@ describe('投资与财产', () => {
     expect(housingRental(99_999, 0, rules).vat).toBe(0)
     expect(housingRental(100_000, 0, rules).vat).toBe(1500)
   })
-  it('strips VAT from sale price, separates assessed rates and tests two- and five-year exemptions', () => {
-    const deal = { price: 1_050_000, cost: 800_000, years: 1, onlyResidence: true }
+  it('defaults to the 2026 rate and strips VAT before computing either form of income tax', () => {
+    const deal = { price: 1_030_000, cost: 800_000, years: 1, onlyResidence: true }
     const r = secondHandHousing(deal, rules)
-    expect(r.vat).toBe(50_000)
-    expect(r.iit).toBe(40_000)
+    expect(r).toMatchObject({ rate: 0.03, vat: 30_000, netPrice: 1_000_000, iit: 40_000, total: 70_000 })
     expect([r.assessedLow, r.assessedHigh]).toEqual([10_000, 20_000])
-    expect(secondHandHousing({ ...deal, price: 1_030_000, use2026Rate: true }, rules).vat).toBe(30_000)
+    const legacy = secondHandHousing({ ...deal, price: 1_050_000, useLegacyRate: true }, rules)
+    expect(legacy).toMatchObject({ rate: 0.05, vat: 50_000, netPrice: 1_000_000, iit: 40_000, total: 90_000 })
+  })
+  it('uses the independent current and historical rates from the active rules', () => {
+    const draft = structuredClone(rules)
+    draft.propertyAndInvestment.secondHandHousing.vatLevyRate = 0.02
+    draft.propertyAndInvestment.secondHandHousing.vatLegacyLevyRate = 0.04
+    const deal = { price: 1_020_000, cost: 800_000, years: 1, onlyResidence: true }
+    expect(secondHandHousing(deal, draft).vat).toBe(20_000)
+    expect(secondHandHousing({ ...deal, useLegacyRate: true }, draft).vat).toBeCloseTo(1_020_000 * 0.04 / 1.04)
+  })
+  it.each([false, true])('preserves two- and five-year exemptions for useLegacyRate=%s', useLegacyRate => {
+    const deal = { price: 1_050_000, cost: 800_000, onlyResidence: true, useLegacyRate }
     expect(secondHandHousing({ ...deal, years: 2 }, rules).total).toBe(50_000)
     expect(secondHandHousing({ ...deal, years: 5 }, rules).total).toBe(0)
     expect(secondHandHousing({ ...deal, years: 5, onlyResidence: false }, rules).total).toBe(50_000)

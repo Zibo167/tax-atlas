@@ -11,11 +11,11 @@
 .smart-inputs { grid-area:fields; display:grid; gap:13px; grid-template-columns:minmax(0,1fr) }
 .smart-group { padding-inline:calc(var(--gutter) * .83) }
 .smart-group button, .smart-ledger h3, .smart-heading, .smart-action, .smart-banner h3,
-.smart-article, .smart-basis, .smart-verdict, .smart-notes summary { display:flex; align-items:center; gap:9px }
+.smart-article, .smart-basis, .smart-verdict, .smart-notes button { display:flex; align-items:center; gap:9px }
 .smart-group h3 button { width:100%; color:var(--brand); padding:17px 0; text-align:left; font-size:16px }
 .smart-group h3 svg:first-child, .smart-ledger h3 svg { color:var(--green) }
 .smart-group h3 svg:last-child { margin-left:auto }
-.smart-group button[aria-expanded=true] svg:last-child, .smart-notes[open] summary svg { transform:rotate(180deg) }
+.smart-group button[aria-expanded=true] svg:last-child, .smart-notes [aria-expanded=true] svg { transform:rotate(180deg) }
 .smart-fields { display:grid; gap:12px; padding:16px 0 19px; border-top:1px solid var(--line); grid-template-columns:minmax(0,1fr) }
 .smart-fields .tool-field { gap:5px }
 .smart-fields .tool-check { gap:9px; line-height:1.6; padding:2px 0 }
@@ -40,7 +40,7 @@
 .smart .metrics { box-shadow:none }
 .smart .metrics dd { font-size:clamp(16px,2.6cqw,22px) }
 .smart .metrics small { font-weight:500; font-size:12px }
-.smart-heading, .smart-action, .smart-notes summary { justify-content:space-between }
+.smart-heading, .smart-action, .smart-notes button { justify-content:space-between }
 .smart-heading span, .smart-basis { font-size:12px; color:var(--muted) }
 .smart-heading h3, .smart-ledger h3 { font-size:17px; color:var(--brand); margin:0 }
 .smart-plot { display:grid; grid-template-columns:24% 1fr 1fr; gap:5%; margin:18px 0 4px }
@@ -62,7 +62,11 @@
 }
 .smart-chart .smart-cash { color:var(--text) }
 .smart-notes { margin-top:16px; border-top:1px solid var(--line); font-size:13px }
-.smart-notes summary { cursor:pointer; color:var(--brand); font-weight:600; padding-top:14px }
+.smart-notes button { width:100%; color:var(--brand); font-weight:600; padding-top:14px }
+@media screen {
+  .smart-notes [aria-expanded=false] + div { display:none }
+  .smart-basis span::before { content:''; display:inline-block; width:7px; height:7px; border-radius:50%; background:currentColor; margin:0 6px 1px 0 }
+}
 .smart-notes a { color:var(--green); text-decoration:underline }
 .smart-book { margin-top:9px }
 .smart-book ol { margin-top:13px }

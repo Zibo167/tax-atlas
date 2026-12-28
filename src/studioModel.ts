@@ -220,7 +220,7 @@ export function parameters(source: unknown, parent = ''): Patch {
   if (!isObject(source) && !Array.isArray(source)) return fields
   for (const [k, v] of Object.entries(source)) {
     if (['min', 'quickDeduction', 'cliffThresholds', 'taxYear', 'annualExemptionSalesApprox',
-      'sourceIds', 'ltcgTreatedAsOrdinary', 'nraEstateTaxTopRate'].includes(k)) continue
+      'sourceIds', 'ltcgTreatedAsOrdinary', 'nraEstateTaxTopRate', 'vatLevyRate2026'].includes(k)) continue
     const path = parent ? parent + '.' + k : k
     if (typeof v === 'number' || typeof v === 'boolean' || (k === 'effectiveTo' && parent.startsWith('expiringPolicies.'))) {
       fields[path] = v
@@ -240,6 +240,7 @@ function applyChanges(rules: object, defaults: Patch, patch: Patch) {
     if (!Object.hasOwn(defaults, path) || typeof defaults[path] !== typeof value) throw new Error('规则字段无效')
     if (typeof value === 'number') {
       if (!Number.isFinite(value) || value < 0 || value > Number.MAX_SAFE_INTEGER) throw new Error('请输入有效的非负数')
+      if (path === 'states.NY.recapturePhaseInBand' && value === 0) throw new Error('回补过渡区间须大于零')
       if (isFraction(path) && value > 1) throw new Error('比例范围为 0 至 1')
       if (/(Months|Years|Days)$/.test(path) && (!Number.isInteger(value) || value < 1)) throw new Error('时间长度须为正整数')
     }
@@ -284,6 +285,8 @@ export function activeRules<K extends Region>(region: K, patch: Patch): (typeof 
   if ('annualBonusSeparate' in rules) {
     const bonus = rules.annualBonusSeparate
     const holding = rules.propertyAndInvestment.aShareDividendRates
+    const housing = rules.propertyAndInvestment.secondHandHousing
+    housing.vatLevyRate2026 = housing.vatLevyRate
     const smart = rules.smartPlanning
     if (smart.lowIncomeMax >= smart.middleIncomeMax || smart.middleIncomeMax >= smart.highIncomeMax) {
       throw new Error('各收入层上限须依次递增')

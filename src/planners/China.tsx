@@ -309,10 +309,10 @@ function Rental({ rules }: Props) {
 
 function Sale({ rules }: Props) {
   const r = rules.propertyAndInvestment.secondHandHousing
-  const scenario = { price: 2_600_000, cost: 2_000_000, years: 1, onlyResidence: true, use2026Rate: false }
+  const scenario = { price: 2_600_000, cost: 2_000_000, years: 1, onlyResidence: true, compareLegacy: false }
   const { v, num, set, change } = useForm(scenario)
   const result = secondHandHousing(v, rules)
-  const currentLaw = secondHandHousing({ ...v, use2026Rate: true }, rules)
+  const legacy = v.compareLegacy ? secondHandHousing({ ...v, useLegacyRate: true }, rules) : null
   return <Planner
     presets={<>
       <button onClick={() => set(scenario)}>购入一年出售</button>
@@ -324,18 +324,19 @@ function Sale({ rules }: Props) {
       {num('cost', '原值及可扣除的合理税费')}
       {num('years', '购入并自用时长', { unit: '年' })}
       <Check label="家庭唯一生活用房" checked={v.onlyResidence} onChange={onlyResidence => change({ onlyResidence })}/>
-      <Check label={'采用新规增值税征收率 ' + pct(r.vatLevyRate2026)} checked={v.use2026Rate} onChange={use2026Rate => change({ use2026Rate })}/>
-      <p className="rule-alert"><strong>新旧税率提示</strong>　持有不足 {r.vatExemptHoldingYears} 年时，基线保留历史税率 {pct(r.vatLevyRate)}。
-        <a className="underline" href={r.vat2026Url} target="_blank" rel="noreferrer">{r.vat2026DocNumber}</a>已改为 {pct(r.vatLevyRate2026)}，2026 年交易请勾选新规。</p>
+      <Check label={'对比 2025 旧口径（' + pct(r.vatLegacyLevyRate) + '）'} checked={v.compareLegacy} onChange={compareLegacy => change({ compareLegacy })}/>
+      <p>按 2026 年 1 月 1 日起施行的政策测算。个人出售购入不足 {r.vatExemptHoldingYears} 年的住房，按 {pct(r.vatLevyRate)} 全额计征增值税，满 {r.vatExemptHoldingYears} 年免征。</p>
     </>}
     metrics={[
       ['卖方增值税', money(result.vat)], ['据实个税', money(result.iit)],
       ['合计税款', money(result.total)], ['两税占售价', rate(result.total, v.price)],
     ]}
-    basis={'《个人所得税法》 · ' + r.vat2026DocNumber}
-    warning="据实扣除须具备合法凭证。核定仅作对照，不能自选较低税额，实际征收以房屋所在地主管税务机关为准。"
+    basis={<>《个人所得税法》 · <a className="underline" href={r.vat2026Url} target="_blank" rel="noreferrer">{r.vat2026DocNumber}</a></>}
+    warning="上述增值税政策不适用于个体工商户中的一般纳税人。据实扣除须具备合法凭证。核定仅作对照，不能自选较低税额，实际征收以房屋所在地主管税务机关为准。"
   >
-    {currentLaw.vat !== result.vat && <p className="rule-alert"><strong>上方按历史税率试算。</strong> 2026 年新规下，增值税 {money(currentLaw.vat)}，据实个税 {money(currentLaw.iit)}，两税合计 {money(currentLaw.total)}。勾选新规可更新全部结果。</p>}
+    {legacy && <p className="rule-alert" role="status"><strong>2025 旧口径对照</strong>　{v.years >= r.vatExemptHoldingYears
+      ? '两种口径均免征增值税，合计税款相同。'
+      : <>同一售价下，增值税 {money(legacy.vat)}，据实个税 {money(legacy.iit)}，合计 {money(legacy.total)}。上方为 2026 年测算结果。</>}</p>}
     <Chart title="住房转让个人所得税对照" kind="bar" x="name" series={{ tax: '个人所得税' }}
       data={[{ name: '据实差额', tax: result.iit }, { name: '核定 ' + pct(r.typicalAssessedRate), tax: result.assessedLow }, { name: '核定 ' + pct(r.upperAssessedRate), tax: result.assessedHigh }]}/>
     <Details rows={[
@@ -343,7 +344,7 @@ function Sale({ rules }: Props) {
       ['适用增值税', v.years >= r.vatExemptHoldingYears ? '免征' : pct(result.rate)],
       ['据实个税税率', result.exempt ? '免征' : pct(r.iitNetGainRate)],
     ]}/>
-    <p>假设购入后连续自用。购入满 {r.vatExemptHoldingYears} 年免征增值税，自用满 {r.onlyResidenceExemptYears} 年且为家庭唯一生活用房时可免个税。未计附加税费。</p>
+    <p>假设购入后连续自用。自用满 {r.onlyResidenceExemptYears} 年且为家庭唯一生活用房时可免个税。未计附加税费。</p>
   </Planner>
 }
 

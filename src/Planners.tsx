@@ -33,7 +33,7 @@ export default function Planners() {
       <Link className={'tag '+(draft?'caution':'')} to={'/studio?tab=rules&region='+(isCN?'cn':'us')}>{draft?'本地草稿':'规则版本'} · {rules.jurisdiction} {rules.version}</Link>
     </div>
     <Currency.Provider value={isCN?'¥':'$'}>
-      {tool===defaultCnPlanner ? <SmartDiagnostic rules={cn}/> :
+      {tool===defaultCnPlanner ? <SmartDiagnostic rules={cn} draft={cnDraft}/> :
         isCN ? <China key={tool} tool={tool} rules={cn}/> : <USA key={tool} tool={tool} rules={us}/>}
     </Currency.Provider>
   </>

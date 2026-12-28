@@ -36,11 +36,11 @@ function Rate({ label, value, onChange, signed = false }: {
     onChange={n => onChange(n / 100)} />
 }
 
-function HouseholdNotice() {
-  return <p><strong>户主档位待复核。</strong> 当前数据中的部分户主税档与
-    <a className="underline" href="https://www.irs.gov/irb/2025-45_IRB" target="_blank" rel="noreferrer"> IRS 表 2 </a>
-    及 <a className="underline" href="https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2026/10.html" target="_blank" rel="noreferrer">加州 FTB 表 Z</a>
-    不一致。结果按本站规则计算，申报前请核实。</p>
+function HouseholdSources() {
+  return <div>2026 户主税档参考　<a className="underline" href="https://www.irs.gov/irb/2025-45_IRB"
+    target="_blank" rel="noreferrer">IRS Rev. Proc. 2025-32 表 2</a> · <a className="underline"
+    href="https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2026/10.html" target="_blank"
+    rel="noreferrer">加州 FTB Schedule Z</a></div>
 }
 
 type Location = { state: State; status: FilingStatus }
@@ -67,7 +67,10 @@ function Investments({ rules }: Props) {
   const s = comparisons.find(row => row.state === p.state)!
   const florida = comparisons.find(row => row.state === 'FL')!
   const { federal, states } = rules
-  const showRecapture = comparisons.some(row => row.recaptureNotice)
+  const stateDetails: [string, string][] = s.recapture > 0 ? [
+    ['纽约州应税所得', usd(s.taxable)], ['纽约州税（回补前）', usd(s.base)],
+    ['纽约州高收入回补（Benefit Recapture）', usd(s.recapture)],
+  ] : [['州税（含附加）', usd(s.base + s.surcharge)]]
   return <Planner
     presets={<>
       <button onClick={() => set(sample)}>加州与佛州 · 盈利 20 万</button>
@@ -91,15 +94,15 @@ function Investments({ rules }: Props) {
     basis={<>
       <Authority id="us-irs-2026" label="IRC §1(h) · §1411"/> · <Authority id="us-ca-ftb" label="CA RTC §17041"/> ·{' '}
       <Authority id="us-ny-dtf" label="NY Tax Law §601 · NYC §11-1701"/> · <Authority id="us-wa-dor" label="RCW 82.87"/>
+      {p.status === 'hoh' && <HouseholdSources />}
     </>}
     warning="按全年居民和标准扣除估算。请先核实股息资格与实际居住事实，不能仅凭邮寄地址选择低税州。未计入抵免、替代性最低税或跨州收入分摊。"
   >
-    {p.status === 'hoh' && <HouseholdNotice />}
     <Chart title="相同收入下的税后金额" data={comparisons} kind="bar" x="state" series={{ net: '全年税后净额' }}/>
     <Details rows={[
       ['普通应税所得', usd(f.ordinaryTaxable)], ['联邦普通所得税', usd(f.ordinaryTax)],
       ['长期利得与合格股息税', usd(f.ltcgTax)], ['净投资收益税 · NIIT', usd(f.niitTax)],
-      ['州税（含附加）', usd(s.base + s.surcharge)], ['市税', usd(s.local)],
+      ...stateDetails, ['市税', usd(s.local)],
       ['联邦零税档剩余空间', usd(f.zeroHeadroom)], ['可再实现的零税利得', usd(f.harvestingRoom)],
     ]}/>
     <p>标准扣除 {usd(federal.standardDeduction[p.status])} 先抵普通收入，余额再抵长期利得和合格股息。
@@ -111,8 +114,10 @@ function Investments({ rules }: Props) {
     {p.state === 'WA' && <p>华州只对符合条件的长期利得征税。扣除 {usd(states.WA.ltcgStandardDeduction)} 后，
       应税额为 {usd(s.taxable)}，其中超过 {usd(states.WA.ltcgSurtaxThreshold)} 的部分适用
       {pct(states.WA.ltcgBaseRate + states.WA.ltcgSurtaxRate)}。</p>}
-    {showRecapture && <p><strong>纽约高收入回补提醒</strong>　AGI 已超过 {usd(states.NY.highIncomeRecaptureAgi)}。
-      图中 NY 与 NYC 尚未计入 Benefit Recapture，实际州税可能更高。</p>}
+    {s.recapture > 0 && <p>纽约州 AGI 超过 {usd(states.NY.highIncomeRecaptureAgi)} 后，低税档优惠按
+      <a className="underline" href="https://www.tax.ny.gov/forms/html-instructions/2026/it/it201i-2026.htm"
+        target="_blank" rel="noreferrer"> IT-201 工作表</a>分档回补。过渡区间为 {usd(states.NY.recapturePhaseInBand)}，
+      回补后州税为 {usd(s.base + s.surcharge)}，市税另计。</p>}
   </Planner>
 }
 
@@ -217,10 +222,10 @@ function Accounts({ rules }: Props) {
       ['应税账户期末', usd(last.taxable)], [names[best] + ' 期末最高', usd(last[best])],
       ['最大净值增量', usd(last[best] - last.taxable)], ['HSA 州税损耗', usd(last.hsaStateDrag)],
     ]}
-    basis={<>IRC §401(k) · §408A · §223 · <a className="underline" href="https://www.irs.gov/publications/p969" target="_blank" rel="noreferrer">IRS Publication 969</a> · California Schedule CA</>}
+    basis={<>IRC §401(k) · §408A · §223 · <a className="underline" href="https://www.irs.gov/publications/p969" target="_blank" rel="noreferrer">IRS Publication 969</a> · California Schedule CA
+      {p.status === 'hoh' && <HouseholdSources />}</>}
     warning="假定满足各账户资格，Traditional 全额可扣除，Roth 合规提取，HSA 用于合格医疗支出。供款前须核实收入门槛、保险资格和雇主供款占用额。"
   >
-    {p.status === 'hoh' && <HouseholdNotice />}
     {budget > p.income && <p><strong>投入预算超过所填收入。</strong> 请核实供款资格与预算来源后再比较。</p>}
     <Chart title="各年末变现后的净资产" kind={curve.length === 1 ? 'bar' : 'line'} x="year" data={curve} series={names}/>
     <Details rows={[
@@ -233,7 +238,7 @@ function Accounts({ rules }: Props) {
     <p>税前预算共用上限 {usd(cap)}，取个人 401(k)、IRA 和所选 HSA 基本限额中的最低值。
       {p.recurring ? '每年年初投入。' : '仅期初投入一次。'}股息扣税后再投，变现时只对增值部分计税。</p>
     <p>投入预算对应联邦税率 {pct(rates.ordinary)}，州及地方税率 {pct(rates.stateRate)}。
-      每年假设普通收入和税档不变，合格股息与变现利得按长期利得叠加计税，包含 NIIT，未计纽约回补。
+      每年假设普通收入和税档不变，合格股息与变现利得按长期利得叠加计税，计入适用的 NIIT 和纽约州高收入回补。
       退休税率默认按普通收入 {usd(65_000)} 估算。</p>
     <p>累计税款包含投入、持有和变现环节的名义税额。净值增量还包括复利差异。</p>
     {!rules.states[p.state].hsaStateTaxConformity && <p><strong>{p.state} 不承认联邦 HSA 优惠。</strong>

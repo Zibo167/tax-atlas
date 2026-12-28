@@ -36,6 +36,24 @@ describe('Policy Studio · rule drafts', () => {
     expect(parameters(baseline.cn)).not.toHaveProperty('smallScaleVat.transitionUrl')
   })
 
+  it('exposes a positive dollar interval for NY recapture', () => {
+    const path = 'states.NY.recapturePhaseInBand'
+    expect(parameters(baseline.us)[path]).toBe(50_000)
+    expect(isFraction(path)).toBe(false)
+    expect(activeRules('us', { [path]: 25_000 }).states.NY.recapturePhaseInBand).toBe(25_000)
+    expect(() => activeRules('us', { [path]: 0 })).toThrow(/回补过渡区间/)
+  })
+
+  it('keeps the housing VAT compatibility field in sync with the editable current rate', () => {
+    const path = 'propertyAndInvestment.secondHandHousing.'
+    const fields = parameters(baseline.cn)
+    expect(fields[path + 'vatLevyRate']).toBe(0.03)
+    expect(fields[path + 'vatLegacyLevyRate']).toBe(0.05)
+    expect(fields[path + 'vatLevyRate2026']).toBeUndefined()
+    const draft = activeRules('cn', { [path + 'vatLevyRate']: 0.02 })
+    expect(draft.propertyAndInvestment.secondHandHousing.vatLevyRate2026).toBe(0.02)
+  })
+
   it('exposes smart planning inputs for local editing, export and reset', () => {
     const fields = parameters(baseline.cn)
     for (const [key, value] of Object.entries(baseline.cn.smartPlanning)) {

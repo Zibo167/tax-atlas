@@ -1,8 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { Link, NavLink, Route, Routes, useLocation, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, Menu, Moon, Search, Sun, X } from 'lucide-react'
 import { Overlay, SearchBox } from './Search'
-import { navigation } from './catalog'
+import { matrices, navigation, plannerNames, wizardTab } from './catalog'
 import Home from './Home'
 import Library from './Library'
 import Compare from './Compare'
@@ -20,7 +20,12 @@ const headings:Record<string,[string,string]>={
 const mainSite=<a href="https://zibo-zhou.top" className="backlink"><ArrowLeft size={15}/> zibo-zhou.top</a>
 function App(){
   const {pathname}=useLocation()
+  const [params]=useSearchParams()
   const heading=headings[pathname]
+  const tool=params.get('tool') ?? ''
+  const title=pathname==='/planners' && Object.hasOwn(plannerNames, tool) ? plannerNames[tool]
+    : pathname==='/compare' ? [...matrices, wizardTab].find(t=>t.id===params.get('tab'))?.name ?? heading[1]
+    : heading?.[1]
   const [menu,setMenu]=useState(false)
   const [palette,setPalette]=useState(false)
   const [dark,setDark]=useState(()=>document.documentElement.dataset.theme==='dark')
@@ -39,10 +44,10 @@ function App(){
     window.addEventListener('keydown',keydown)
     return ()=>window.removeEventListener('keydown',keydown)
   },[])
+  useEffect(()=>{window.scrollTo(0,0)},[pathname])
   useEffect(()=>{
-    window.scrollTo(0,0)
-    document.title=(heading?heading[1]+' · ':'')+'TaxAtlas · 寰宇财税库'
-  },[pathname,heading])
+    document.title=title ? title+' · TaxAtlas · 寰宇财税库' : 'TaxAtlas · 寰宇财税库 | 中美税务测算与跨境协定查询'
+  },[title])
   function toggle(){
     const theme=dark?'light':'dark'
     document.documentElement.dataset.theme=theme
@@ -68,7 +73,7 @@ function App(){
       </div>
     </header>
     <main className={'wrap '+(heading?'page':'home')+(pathname==='/library'?' library-page':'')}>
-      {heading&&pathname!=='/library'&&<div className="page-title"><div className="eyebrow">{heading[0]}</div><h1>{heading[1]}</h1></div>}
+      {heading&&pathname!=='/library'&&pathname!=='/planners'&&<div className="page-title"><div className="eyebrow">{heading[0]}</div><h1>{heading[1]}</h1></div>}
       {storageError&&pathname!=='/studio'&&<p role="alert" className="caution mb-3">{storageError}</p>}
       <Suspense fallback={<div role="status" className="empty">正在加载…</div>}>
         <Routes>

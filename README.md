@@ -1,6 +1,8 @@
-# TaxAtlas · 寰宇财税库
+# TaxAtlas · 寰宇财税库 v2.4.0
 
 面向中国个人、美国投资者及财税专业读者的静态工具站。目标域名为 [tax.zibo-zhou.top](https://tax.zibo-zhou.top)，页眉可以返回 [Zibo Zhou 主站](https://zibo-zhou.top)。使用 React、TypeScript、React Router、Tailwind CSS、Recharts 和 Vite。无需数据库、服务端 API 或第三方密钥。
+
+内置 **83 篇词条、42 条官方来源、53 张速查表和 11 个计算器**（中国 6 个、美国 5 个）。本版新增[美国股权激励测算器](https://tax.zibo-zhou.top/planners?tool=us-equity-comp)与[跨境居民与协定速判向导](https://tax.zibo-zhou.top/compare?tab=wizard)。查看[桌面、深色和手机预览](docs/preview-round3-equity-wizard.png)。
 
 ## 本地运行
 
@@ -17,11 +19,36 @@ npm run dev
 | --- | --- |
 | `/` | 总览、快捷搜索、政策时效和四个百科模块入口 |
 | `/library` | 百科目录、检索流、速查表总汇、词条收藏和坑点速刷 |
-| `/compare` | 税制、会计、双边协定和增值税新旧规则四张表 |
-| `/planners` | 智能综合评估、工资奖金、夫妻扣除、经营身份、副业、财产投资，以及美国投资税、亏损收割、账户复利、NRA 与 UCITS |
+| `/compare` | 税制、会计、双边协定和增值税新旧规则四张表，第五个标签为居民与协定向导 |
+| `/planners` | 智能综合评估、工资奖金、夫妻扣除、经营身份、副业、财产投资，以及美国投资税、亏损收割、账户复利、NRA 与 UCITS、股权激励 |
 | `/studio` | 试调规则、查到期日、编辑词条、导入导出、生成 Issue、查看来源与日志 |
 
-### 智能综合评估 v2.2
+### 美国股权激励测算器
+
+在「税收筹划」选择「美国投资专项」中的第五项。手机上可用计算器下拉菜单。测算器与 `/library?entry=us-fed-equity-comp` 双向关联。各模式分别保留当前页面的输入，链接仅记录工具与模式。
+
+| 模式与直达路径 | 输入与结果 |
+| --- | --- |
+| RSU 归属补税缺口 `/planners?tool=us-equity-comp` | 输入身份、所在地、全年 W-2 底薪与归属市值。比较归属前后的联邦所得税、州和地方税及额外医保税，减去联邦补充工资预扣和已另扣的税额。负值表示预扣有余。 |
+| ISO 行权与 AMT `/planners?tool=us-equity-comp&mode=iso` | 输入标准扣除前普通收入、行权股数、行权价和公允价。曲线标出零 AMT 区间与本次行权位置。点击「按最大安全股数试算」可核对临界点。 |
+| ESPP 处置对比 `/planners?tool=us-equity-comp&mode=espp` | 购入即卖按购买日市价，合格处置按另填的卖出价。可切换 Lookback，修改折扣、股数与两类税率。分别比较普通所得、长期资本利得、联邦税额和税后收益。 |
+
+- **RSU** 假设全年只有这一笔补充工资，雇主单列并选择固定比例法，前 100 万美元预扣 22%，超额部分预扣 37%。额外医保税按合报 25 万美元、单身及户主 20 万美元以上的新增工资计 0.9%。支持 FL、TX、CA、NY、NYC、WA。可选填归属时另扣的州税、市税和额外医保税，无需再填联邦预扣。未计常规医保税、社安税、抵免与跨州分摊。参见 [IRS Publication 15 第 7 节](https://www.irs.gov/pub/irs-prior/p15--2026.pdf#page=23)和[额外医保税说明](https://www.irs.gov/taxtopics/tc560)。
+- **ISO** 假设行权后持有至年末，AMTI 为扣除前普通收入加正行权价差。2026 年单身及户主免税额 $90,100，合报 $140,200。分别从 $500,000 和 $1,000,000 起按超出额的 50% 递减。扣除免税额后，前 $244,500 按 26%，超出部分按 28%。暂定最低税超过常规联邦税的部分为额外 AMT。引擎按美分和整股分别二分查找，未计其他 AMT 调整、优惠税率所得、抵免或州税。参见 [IRS Rev. Proc. 2025-32 §3.10](https://www.irs.gov/irb/2025-45_IRB)和 [Form 6251](https://www.irs.gov/instructions/i6251)。
+- **ESPP** 假设合格处置已跨过授予后两年与购入后一年两个期限。合格处置时普通所得以实际正收益和授予日折扣额的较小者为限。价格下跌造成的资本亏损单列，不预设可抵税。两种情景的卖价可能不同，可把卖出日股价设为购买日股价来单独比较税差。参见 [IRS Publication 525](https://www.irs.gov/publications/p525)。
+
+纯函数位于 [usEquityEngine.ts](src/engines/usEquityEngine.ts)。在 `/studio?tab=rules&region=us` 中搜索 `federal.amt` 或 `federal.equityComp`，可修改免税额、递减率、两档税率、预扣与医保门槛、ESPP 默认折扣上限。工作台用小数录入比例，计算器的百分比输入框用百分数。
+
+### 跨境居民与协定速判向导
+
+打开 `/compare?tab=wizard`。两栏可独立操作，居民初判不会自动设定协定资格。
+
+- **中国** 按住所和全年 183 天判断。无住所居民需回看此前六年是否每年住满 183 天，以及是否有单次离境超过 30 天。豁免提示仅涉及境外支付的境外所得，详见[财政部、税务总局公告 2019 年第 34 号](https://fgk.chinatax.gov.cn/zcfgk/c102416/c5202334/content.html)。
+- **美国** 按[实质居留测试](https://www.irs.gov/individuals/international-taxpayers/substantial-presence-test)核对当年 31 天与三年加权 183 天。开启 F-1 豁免后假设填入的在美天数均可排除，但当年实际在美满 183 天仍会显示 §871(a)(2) 提示。30% 风险取决于税务住所、所得来源及协定待遇，详见 [IRS 非居民学生资本利得说明](https://www.irs.gov/individuals/international-taxpayers/the-taxation-of-capital-gains-of-nonresident-students-scholars-and-employees-of-foreign-governments)。
+- **英国** 按 4 月 6 日起的英国税年填报，未满 183 天仍可能因住所、工作或联系等条件成为居民。自 2025 年 4 月 6 日起，迁入前连续十个税年非居民者可核对首四个连续税年的 FIG 申请条件。参见[英国居民测试](https://www.gov.uk/tax-foreign-income/residence)与 [HMRC 的 FIG 指南](https://www.gov.uk/guidance/check-if-you-can-claim-the-4-year-foreign-income-and-gains-regime)。
+- **协定速查** 从 `data/comparisons.json` 的 `treatyLookup` 读取 12 组跨境流向和五档主体与持股比例。股息、利息、特许权使用费、设备特许权使用费各列协定上限与降幅。数据仅提供一个法定基准 `statutoryDividend`，四行以此作比较。中国侧采用非居民企业基准，美国侧未纳入组合利息等豁免。请按所得性质、受益所有人、持股期限、PPT／LOB 和所需表单核实待遇。切换流向或主体会清空已勾选的核对项。
+
+### 智能综合评估
 
 打开 `/planners` 或 `/planners?tool=cn-smart-diagnostic`，选择五个预设之一，再按个人情况修改。年度税负和可支配现金并排列示。配偶收入填 0 时只算本人，填写后计入家庭总额，收入分层仍按本人计算。养老金领取税在清单中单列，购房全周期税费不并入年度税负。
 
@@ -33,9 +60,9 @@ npm run dev
 
 工作台的「智能综合评估」分组使用中国规则的 `smartPlanning` 节。规格里额外的分层界限、缴存基数参考值、个人契税区间和土增税税档由 `src/smartDefaults.ts` 补充，支持草稿试算、恢复与导出。查看[评估器规格](docs/SMART_PLANNER_SPEC.md)和[桌面预览](docs/preview-smart-planner.png)。
 
-### 财税百科 v2.3.0
+### 财税百科
 
-内置 **83 篇词条**（中国税法 39 篇、中国会计 19 篇、美国 15 篇、欧洲与跨境 10 篇），关联 **42 条官方来源**。首页、百科和政策工作台按当前词条统计篇数与表数，包含已保存的本地草稿。
+内置 **83 篇词条**（中国税法 39 篇、中国会计 19 篇、美国 15 篇、欧洲与跨境 10 篇），关联 **42 条官方来源**。首页、百科、计算器和政策工作台按当前词条统计篇数与表数，包含已保存的本地草稿。
 
 | 阅读模式 | 使用方法 |
 | --- | --- |
@@ -90,7 +117,7 @@ npm run preview
 | `data/sources.json` | 维护稳定的来源 ID、机构、官方 URL、文号和核验日期。跨文件引用使用 `sourceIds`。 |
 | `data/rules/cn-2026.json` 与 `us-2026.json` | 审查导出的差异后更新税档、开关、门槛和 `expiringPolicies`，同步版本及日期。跨年度换文件名时更新 `src/studioModel.ts` 的导入。 |
 | `data/knowledge/*.json` | 按中国税法、中国会计、美国税务、欧洲跨境四个文件分别合并 `entries`，保留文件头和稳定 ID。不要把整库备份复制到每个文件。 |
-| `data/comparisons.json` | 更新四张矩阵、`lastUpdated` 和 `changelog`，检查与规则、词条的一致性。 |
+| `data/comparisons.json` | 更新四张矩阵、`treatyLookup`、`lastUpdated` 和 `changelog`，检查协定方向、持股档位和跳转目标。 |
 
 核实 `relatedIds` 和 `linkedCalculator` 关联，工具 ID 见 `src/catalog.ts`。新政策若改变公式，应同时更新 `src/engines/`、对应边界测试与 UI 提示。清除测试草稿，在干净环境执行类型检查、测试和构建。审核差异后连同锁文件一起提交，合并至 `main` 才会发布经审定的版本。
 
@@ -100,7 +127,7 @@ npm run preview
 
 - **中国增值税**。经营身份工具保留规格的「不超过起征点免税」口径，同时提供「达到起征点当季即征税」开关。请核对[增值税法第二十三条](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5237365/content.html)与[2026 年第 10 号衔接公告](https://fgk.chinatax.gov.cn/zcfgk/c102416/c5247434/content.html)。知识库原文中的按次起征点同样需要复核。
 - **个人销售住房**。自 2026 年 1 月 1 日起，按[财政部 税务总局公告 2025 年第 17 号](https://fgk.chinatax.gov.cn/zcfgk/c102416/c5246356/content.html)，符合条件的个人出售购入不足 2 年的住房默认按 3% 全额计征增值税，满 2 年免征。「对比 2025 旧口径（5%）」可并列查看历史结果。购房压力测试采用现行口径。
-- **美国户主档位**。联邦普通所得和加州户主（HoH）税档由 `US-2026.2` 或当前草稿提供，校准参考 [IRS Rev. Proc. 2025-32 表 2](https://www.irs.gov/irb/2025-45_IRB) 和 [California FTB 2026 Schedule Z](https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2026/10.html)。
+- **美国户主档位**。联邦普通所得和加州户主（HoH）税档由 `US-2026.3` 或当前草稿提供。联邦户主 24% 档上限为 $201,750。校准参考 [IRS Rev. Proc. 2025-32 表 2](https://www.irs.gov/irb/2025-45_IRB) 和 [California FTB 2026 Schedule Z](https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2026/10.html)。
 - **纽约州高收入回补**。NY 和 NYC 均计入州税回补，纽约市税另计。依照 [2026 IT-201 工作表](https://www.tax.ny.gov/forms/html-instructions/2026/it/it201i-2026.htm)，NY AGI 超过 107,650 美元后开始回补，首段过渡区间为 50,000 美元，比例四舍五入至小数点后四位。后续档位仅回补新增税差，AGI 超过 2,500 万美元时按最高税率计算。模型用未取整的累进税额计算税差，与表列整数金额可能有舍入差。工作台可调整起点和过渡区间。
 - **模型假设**。经营路径使用不含增值税的销售额，最高季度以外的收入均分到其他三季。比较中应保证经营真实且满足各项优惠条件。账户复利使用相同税前预算、年初投入、合格股息再投资及固定年度规则，未来收益和税制均可能改变。NRA 对比单列遗产税敞口，期末净值未扣除居住国税和遗产税。
 
@@ -133,6 +160,6 @@ npm run preview
 | GitHub Pages | `zibo167.github.io`，不带仓库名 |
 
 3. 保存后使用 `nslookup -type=CNAME tax.zibo-zhou.top` 核对目标。腾讯云操作说明见 [CNAME 记录](https://cloud.tencent.com/document/product/302/3450)。
-4. 使用 HTTPS 检查首页，并直接访问和刷新 `/library`、`/compare?tab=vat`、`/planners?tool=us-invest-tax` 和 `/studio?tab=expiry`。检查深浅主题、搜索快捷键、图表与返回主站链接。
+4. 使用 HTTPS 检查首页，并直接访问和刷新 `/library`、`/compare?tab=wizard`、`/planners?tool=us-equity-comp&mode=iso` 和 `/studio?tab=rules&region=us`。检查深浅主题、搜索快捷键、图表、返回主站链接及 [Open Graph 分享图](public/art/taxatlas.png)。
 
 原创图形的用途、文件与配色见[插画说明](docs/artwork.md)。

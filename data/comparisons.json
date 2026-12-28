@@ -203,7 +203,164 @@
       "impact": "提升企业资本开支与进项留抵现金流预期稳定性。"
     }
   ],
+  "treatyLookup": [
+    {
+      "source": "CN",
+      "recipient": "UK",
+      "statutoryDividend": 0.10,
+      "dividendRates": { "individual": 0.10, "corpUnder10": 0.10, "corp10To24": 0.10, "corp25Plus": 0.05, "corp80Plus": 0.05 },
+      "interestRate": 0.10,
+      "royaltyRate": 0.10,
+      "royaltyEquipmentRate": 0.06,
+      "requirements": ["国家税务总局公告2018年第9号受益所有人测试（或安全港穿透）", "连续持股≥25%满12个月方可享5%股息优惠", "OECD MLI 主要目的测试（PPT）"],
+      "articleId": "eu-cn-dta-framework",
+      "note": "中英税收协定；英国国内法对外分红预提税为0%。"
+    },
+    {
+      "source": "CN",
+      "recipient": "FR",
+      "statutoryDividend": 0.10,
+      "dividendRates": { "individual": 0.10, "corpUnder10": 0.10, "corp10To24": 0.10, "corp25Plus": 0.05, "corp80Plus": 0.05 },
+      "interestRate": 0.10,
+      "royaltyRate": 0.10,
+      "royaltyEquipmentRate": 0.06,
+      "requirements": ["9号公告受益所有人资料留存备查", "直接持股≥25%公司股东享5%股息", "MLI PPT 反滥用合规"],
+      "articleId": "eu-cn-dta-framework",
+      "note": "中法税收协定及议定书。"
+    },
+    {
+      "source": "CN",
+      "recipient": "DE",
+      "statutoryDividend": 0.10,
+      "dividendRates": { "individual": 0.10, "corpUnder10": 0.10, "corp10To24": 0.10, "corp25Plus": 0.05, "corp80Plus": 0.05 },
+      "interestRate": 0.10,
+      "royaltyRate": 0.10,
+      "royaltyEquipmentRate": 0.06,
+      "requirements": ["直接持股≥25%公司享5%股息", "受益所有人及实质经营证明", "反向德国派息往中国须注意德国 BZSt 事后退税审查"],
+      "articleId": "eu-cn-dta-framework",
+      "note": "中德新版双边税收协定。"
+    },
+    {
+      "source": "CN",
+      "recipient": "NL",
+      "statutoryDividend": 0.10,
+      "dividendRates": { "individual": 0.10, "corpUnder10": 0.10, "corp10To24": 0.10, "corp25Plus": 0.05, "corp80Plus": 0.05 },
+      "interestRate": 0.10,
+      "royaltyRate": 0.10,
+      "royaltyEquipmentRate": 0.06,
+      "requirements": ["重点核查9号公告安全港与同待遇穿透", "荷兰本地实质控股管理职能与董事决策记录", "防范荷兰条件性预提税（低税港通道）"],
+      "articleId": "eu-cn-bo-ppt-mli",
+      "note": "中荷协定是欧陆传统控股通道，受益所有人实质审查是成败关键。"
+    },
+    {
+      "source": "CN",
+      "recipient": "IE",
+      "statutoryDividend": 0.10,
+      "dividendRates": { "individual": 0.10, "corpUnder10": 0.10, "corp10To24": 0.10, "corp25Plus": 0.05, "corp80Plus": 0.05 },
+      "interestRate": 0.10,
+      "royaltyRate": 0.10,
+      "royaltyEquipmentRate": 0.06,
+      "requirements": ["直接持股≥25%公司享5%股息", "9号公告受益所有人与 MLI PPT", "工程型与劳务型 PE 门槛均为6个月"],
+      "articleId": "eu-cn-dta-framework",
+      "note": "中爱税收协定。"
+    },
+    {
+      "source": "CN",
+      "recipient": "US",
+      "statutoryDividend": 0.10,
+      "dividendRates": { "individual": 0.10, "corpUnder10": 0.10, "corp10To24": 0.10, "corp25Plus": 0.10, "corp80Plus": 0.10 },
+      "interestRate": 0.10,
+      "royaltyRate": 0.10,
+      "royaltyEquipmentRate": 0.07,
+      "requirements": ["提交美国 IRS 税收居民身份证明（Form 6166）", "受益所有人留存备查", "注意中美协定股息统一为10%，无5%大股东档！"],
+      "articleId": "us-nra-investment",
+      "note": "中美税收协定对股息统一适用10%上限。"
+    },
+    {
+      "source": "US",
+      "recipient": "CN",
+      "statutoryDividend": 0.30,
+      "dividendRates": { "individual": 0.10, "corpUnder10": 0.10, "corp10To24": 0.10, "corp25Plus": 0.10, "corp80Plus": 0.10 },
+      "interestRate": 0.10,
+      "royaltyRate": 0.10,
+      "royaltyEquipmentRate": 0.07,
+      "requirements": ["个人投资美股务必提交有效 Form W-8BEN（每3年更新）将股息从30%降至10%", "中国大陆居民注意中美无遗产税协定：直持美股超$60,000面临最高40%美国遗产税敞口", "F-1留学生享 Article 20(c) 每年 $5,000 联邦免税额"],
+      "articleId": "us-nra-investment",
+      "plannerId": "us-nra-ucits",
+      "note": "中国大陆居民直投美股凭 W-8BEN 享 10% 股息预提税；香港居民无美港协定仍按 30%！"
+    },
+    {
+      "source": "US",
+      "recipient": "UK",
+      "statutoryDividend": 0.30,
+      "dividendRates": { "individual": 0.15, "corpUnder10": 0.15, "corp10To24": 0.05, "corp25Plus": 0.05, "corp80Plus": 0.00 },
+      "interestRate": 0.00,
+      "royaltyRate": 0.00,
+      "royaltyEquipmentRate": 0.00,
+      "requirements": ["必须通过严格 LOB（利益限制条款）五大测试之一", "0% 股息须持股≥80%满12个月且满足高阶 LOB（或合格养老基金）", "提交 W-8BEN / W-8BEN-E"],
+      "articleId": "eu-us-dta-lob",
+      "note": "美英协定商业利息与特许权使用费普遍 0% 预提税。"
+    },
+    {
+      "source": "US",
+      "recipient": "FR",
+      "statutoryDividend": 0.30,
+      "dividendRates": { "individual": 0.15, "corpUnder10": 0.15, "corp10To24": 0.05, "corp25Plus": 0.05, "corp80Plus": 0.00 },
+      "interestRate": 0.00,
+      "royaltyRate": 0.00,
+      "royaltyEquipmentRate": 0.00,
+      "requirements": ["须通过美法协定 LOB 条款（含欧盟/EEA派生利益测试）", "0% 股息须持股≥80%且满足严格 LOB", "提交 W-8BEN / W-8BEN-E"],
+      "articleId": "eu-us-dta-lob",
+      "note": "美法协定利息与特许权使用费普遍 0%。"
+    },
+    {
+      "source": "US",
+      "recipient": "DE",
+      "statutoryDividend": 0.30,
+      "dividendRates": { "individual": 0.15, "corpUnder10": 0.15, "corp10To24": 0.05, "corp25Plus": 0.05, "corp80Plus": 0.00 },
+      "interestRate": 0.00,
+      "royaltyRate": 0.00,
+      "royaltyEquipmentRate": 0.00,
+      "requirements": ["须通过美德协定严格 LOB 测试", "0% 股息须持股≥80%满12个月", "提交 W-8BEN / W-8BEN-E"],
+      "articleId": "eu-us-dta-lob",
+      "note": "美德协定利息与特许权使用费 0%。"
+    },
+    {
+      "source": "US",
+      "recipient": "NL",
+      "statutoryDividend": 0.30,
+      "dividendRates": { "individual": 0.15, "corpUnder10": 0.15, "corp10To24": 0.05, "corp25Plus": 0.05, "corp80Plus": 0.00 },
+      "interestRate": 0.00,
+      "royaltyRate": 0.00,
+      "royaltyEquipmentRate": 0.00,
+      "requirements": ["严格 LOB（中资实控纯荷兰壳公司无法通过，会被重罚30%！）", "总部公司或积极贸易测试", "提交 W-8BEN-E"],
+      "articleId": "eu-us-dta-lob",
+      "note": "切忌中资直接借道荷兰纯壳公司投资美国，LOB 否决后税负反升至 30%。"
+    },
+    {
+      "source": "US",
+      "recipient": "IE",
+      "statutoryDividend": 0.30,
+      "dividendRates": { "individual": 0.15, "corpUnder10": 0.15, "corp10To24": 0.05, "corp25Plus": 0.05, "corp80Plus": 0.05 },
+      "interestRate": 0.00,
+      "royaltyRate": 0.00,
+      "royaltyEquipmentRate": 0.00,
+      "requirements": ["美爱协定 Art. 10 & Art. 23 LOB：公开发行爱尔兰 UCITS ETF 合规享 15% 内部股息预提", "爱尔兰向全球非美居民分红 0% 税且 0 美国遗产税敞口", "切记美国税务居民（RA）禁止买 UCITS 防 PFIC！"],
+      "articleId": "eu-us-ireland-ucits",
+      "plannerId": "us-nra-ucits",
+      "note": "全球非美居民买标普 500 指数 ETF（如 CSPX/VUAA）最经典的美爱跨境税务结构！"
+    }
+  ],
   "changelog": [
+    {
+      "version": "v2.4.0 (2026-12-29)",
+      "jurisdictions": ["CN", "US", "EU"],
+      "highlights": [
+        "新增第 11 个计算器「美国股权激励测算器（us-equity-comp）」：支持 RSU 归属 22%/37% 预扣补税缺口、ISO 行权与 2026 OBBBA 新 AMT（50% 递减率）零触发安全股数反推、以及 ESPP 合格 vs 非合格处置对比。",
+        "/compare 新增第 5 标签「跨境税务居民与协定速判向导」：实时判定中（183天/6年）/美（SPT 加权与 F-1 183 天炒股 30% 警报）/英（183天与 4 年 FIG 新制）居民身份，并支持中/美 ↔ 英/法/德/荷/爱双边预提税率与 LOB/受益所有人清单一键速查。",
+        "完成美国联邦 HoH 税档 $201,750 逐元最终校准及全站 SEO/OpenGraph/无障碍终轮打磨。"
+      ]
+    },
     {
       "version": "v2.3.0 (2026-12-29)",
       "jurisdictions": ["CN", "US", "EU"],

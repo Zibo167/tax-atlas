@@ -9,7 +9,7 @@
 .library-title{flex:none}
 .library-page .eyebrow{font-size:11px;margin-bottom:5px;gap:9px}
 .library-title h1{font-size:36px;color:var(--brand);line-height:1.2;letter-spacing:.055em}
-.library-stats{gap:15px;padding-left:18px;margin-top:19px;border-left:1px solid var(--line);font-size:13px;color:var(--muted);white-space:nowrap}
+.library-stats{gap:4px 14px;flex-wrap:wrap;padding-left:18px;margin-top:19px;border-left:1px solid var(--line);font-size:13px;color:var(--muted);white-space:nowrap}
 .library-stats b{font:600 16px Georgia,serif;color:var(--brand)}
 .library-stats a:hover,.library-stats a:hover b{color:var(--green)}
 .library-heading .review-trigger{margin-left:auto;flex:none;color:var(--green);background:transparent;border-color:color-mix(in srgb,var(--green) 22%,var(--line))}
@@ -244,7 +244,7 @@
   .library-mode{grid-area:3/1/4/-1;padding:3px}
   .library-mode button{font-size:13px;padding:7px 5px;gap:5px;flex:1;justify-content:center;white-space:nowrap}
   .library-mode button svg{width:15px}
-  .library-stats{grid-column:1/-1;margin:0;padding:0;border:0;gap:16px}
+  .library-stats{grid-column:1/-1;margin:0;padding:0;border:0;gap:5px 12px}
   .library-stats b{font-size:14px}
   .library-tools{margin-bottom:3px;gap:9px}
   .library-tools .searchbar{padding:2px 5px 2px 12px}
@@ -301,6 +301,9 @@
 }
 @media(max-width:380px){
   .filters:has(.icon-btn) .filter-pill svg{display:none}
+}
+@media(max-width:375px){
+  .library-stats{display:grid;grid-template-columns:1fr 1fr}
 }
 @media(max-width:355px){
   .library-mode button svg{display:none}

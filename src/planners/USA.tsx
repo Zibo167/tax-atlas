@@ -1,39 +1,21 @@
-import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { sources, type UsRules } from '../data'
 import {
   accountRates, compareNra, harvestLosses, investmentTax, projectAccounts,
-  type AccountPlan, type FilingStatus, type Harvest, type Investment, type NraPlan, type State,
+  type AccountPlan, type Harvest, type Investment, type NraPlan, type State,
 } from '../engines/usTaxEngine'
-import { Chart, Check, Choice, Details, Num, Planner } from './Kit'
-import { money, pct } from './format'
+import { Chart, Check, Details, Num, Planner } from './Kit'
+import { pct } from './format'
+import UsEquity from './UsEquity'
+import { Rate, Residence } from './UsInputs'
+import { usd, useScenario } from './usScenario'
 
 type Props = { rules: UsRules }
-const usd = (value: number) => money(value, '$')
-const percentage = (value: number) => Number((value * 100).toFixed(8))
-const statusOptions = { single: '单身 · Single', mfj: '已婚联合申报 · MFJ', hoh: '户主 · HoH' }
-const stateOptions = (rules: UsRules) =>
-  Object.fromEntries(Object.entries(rules.states).map(([code, s]) => [code, s.nameZh]))
 
 function Authority({ id, label }: { id: string; label: string }) {
   const source = sources.find(item => item.id === id)
   if (!source) return label
   return <a className="underline" href={source.url} title={source.authority} target="_blank" rel="noreferrer">{label}</a>
-}
-
-function useScenario<T extends object>(initial: T) {
-  const [p, set] = useState(initial)
-  function edit(values: Partial<T>) {
-    set(current => ({ ...current, ...values }))
-  }
-  return { p, set, edit }
-}
-
-function Rate({ label, value, onChange, signed = false }: {
-  label: string; value: number; onChange: (n: number) => void; signed?: boolean
-}) {
-  return <Num label={label} value={percentage(value)} unit="%" min={signed ? -100 : 0} max={100}
-    onChange={n => onChange(n / 100)} />
 }
 
 function HouseholdSources() {
@@ -43,20 +25,8 @@ function HouseholdSources() {
     rel="noreferrer">加州 FTB Schedule Z</a></div>
 }
 
-type Location = { state: State; status: FilingStatus }
-function Residence({ rules, p, edit }: Props & {
-  p: Location; edit: (value: Partial<Location>) => void
-}) {
-  return <>
-    <Choice label="联邦申报身份" value={p.status} options={statusOptions}
-      onChange={value => edit({ status: value as FilingStatus })} />
-    <Choice label="税务居民所在地" value={p.state} options={stateOptions(rules)}
-      onChange={value => edit({ state: value as State })} />
-  </>
-}
-
 function Investments({ rules }: Props) {
-  const sample: Investment & Location = {
+  const sample: Investment & { state: State } = {
     state: 'CA', status: 'single', income: 100_000, shortGain: 20_000, longGain: 180_000,
     ordinaryDividends: 0, qualifiedDividends: 0, hsaAddback: 0, magiAdjustment: 0,
   }
@@ -300,6 +270,7 @@ export default function USA({ tool, rules }: Props & { tool: string }) {
     case 'us-loss-harvest': return <Losses rules={rules}/>
     case 'us-accounts-sim': return <Accounts rules={rules}/>
     case 'us-nra-ucits': return <Nonresident rules={rules}/>
+    case 'us-equity-comp': return <UsEquity rules={rules}/>
     default: return <Investments rules={rules}/>
   }
 }

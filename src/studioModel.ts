@@ -232,7 +232,8 @@ export function parameters(source: unknown, parent = ''): Patch {
 const originals = { cn: parameters(cn), us: parameters(us) }
 
 export function isFraction(path: string) {
-  return /(rate|rateCap|ratio|discount|wht|factor|underOneMonth|oneMonthToOneYear|overOneYear|nraCapitalGainsUsTax|standardPercentDeduction)(2026)?$/i.test(path)
+  return /\.amt\.rate(26|28)$/.test(path) ||
+    /(rate|rateCap|ratio|discount|wht|factor|underOneMonth|oneMonthToOneYear|overOneYear|nraCapitalGainsUsTax|standardPercentDeduction)(2026)?$/i.test(path)
 }
 
 function applyChanges(rules: object, defaults: Patch, patch: Patch) {

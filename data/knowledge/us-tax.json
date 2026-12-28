@@ -251,7 +251,7 @@
         "【RSU 报税“双重缴税”软件陷阱！】券商给的 1099-B 经常把 RSU 的 Cost Basis 填成 **$0**（或漏记 W-2 已计税部分），如果直接照搬导入报税软件，就会对已经交过 W-2 税的本金再交一次资本利得税！报税时务必核对券商 Supplemental Statement 并在 Form 8949 做 Code B 成本基础调整！",
         "【ISO 触发 AMT 的“当年内卖出拆弹法”】如果年初行权了 ISO 后当年股价大跌，在当年 12 月 31 日前主动卖掉（转为 Disqualifying Disposition），即可消除该笔行权的 AMT 价差调整，避免“股票跌没了还要交天价 AMT 税”的惨剧！"
       ],
-      "linkedCalculator": "us-invest-tax",
+      "linkedCalculator": "us-equity-comp",
       "relatedIds": ["us-fed-1040-framework", "us-fed-entities-qbi"]
     },
     {

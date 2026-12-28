@@ -11,7 +11,10 @@ export const plannerNames: Record<string,string> = {
   'us-loss-harvest': '亏损收割',
   'us-accounts-sim': '账户复利对比',
   'us-nra-ucits': 'NRA 与爱尔兰 UCITS',
+  'us-equity-comp': '美国股权激励测算器',
 }
+export const plannerCount = Object.keys(plannerNames).length
+export const wizardTab = {id:'wizard', name:'跨境居民与协定速判向导'}
 export const matrices = [
   {id:'jurisdiction', name:'税制横向矩阵', fields:{dimension:'比较维度',cn:'中国',usFed:'美国联邦',usStates:'美国重点州 / 市',uk:'英国',fr:'法国'}},
   {id:'accounting', name:'会计准则差异', fields:{topic:'会计事项',cas:'中国 CAS',usGaap:'美国 US GAAP',ifrs:'国际 IFRS'}},

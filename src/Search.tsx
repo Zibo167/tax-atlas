@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { ArrowRight, BookOpen, Calculator, Columns3, Search, X } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useData, type Entry, comparisons } from './data'
-import { defaultCnPlanner, matrices, plannerNames, popular } from './catalog'
+import { defaultCnPlanner, matrices, plannerNames, popular, wizardTab } from './catalog'
 import { entryGroup, excerpt, highlightRanges, searchLibrary } from './libraryIndex'
 
 export function Overlay({drawer,close,title,children}:{drawer?:boolean,close:()=>void,title:string,children:ReactNode}) {
@@ -50,11 +50,16 @@ export function Badge({e}:{e:Entry}){
 function hits(entries:Entry[],query:string) {
   const q=query.trim().toLowerCase()
   const knowledge=searchLibrary(entries,q)
-  const tools=Object.entries(plannerNames).filter(([id,name])=>(id+name).toLowerCase().includes(q))
+  const tools=Object.entries(plannerNames).filter(([id,name])=>{
+    const terms=id==='us-equity-comp'?' RSU ISO AMT ESPP 股权激励 补税 行权':''
+    return (id+name+terms).toLowerCase().includes(q)
+  })
+  const wizardMatch=(wizardTab.id+wizardTab.name+' 税务居民 SPT F-1 FIG DTA WHT 预提税').toLowerCase().includes(q)
   const rows=[comparisons.jurisdictionMatrix,comparisons.accountingMatrix,comparisons.dtaMatrix,comparisons.vatLaw2026Diff]
   const tables=matrices.filter((tab,i)=>(tab.name+tab.id+JSON.stringify(rows[i])).toLowerCase().includes(q))
   const list: {title:string; to:string; Icon:typeof BookOpen; type:string; entry?:Entry}[]=[
     ...tools.map(([id,name])=>({title:name,to:'/planners?tool='+id,Icon:Calculator,type:'税收筹划'})),
+    ...(wizardMatch?[{title:wizardTab.name,to:'/compare?tab='+wizardTab.id,Icon:Columns3,type:'跨境对比'}]:[]),
     ...knowledge.map(e=>({title:e.title,to:'/library?entry='+encodeURIComponent(e.id)+'&q='+encodeURIComponent(query),Icon:BookOpen,type:e.jurisdiction,entry:e})),
     ...tables.map(tab=>({title:tab.name,to:'/compare?tab='+tab.id,Icon:Columns3,type:'跨境对比'})),
   ]
@@ -92,7 +97,11 @@ export function SearchBox({close}:{close?:()=>void}){
         <button className="search-go" aria-label="搜索"><ArrowRight size={21}/></button>}
     </form>
     {(!close || !value) && <div className="trending">
-      {!close && <Link className="cta" to={'/planners?tool='+defaultCnPlanner}><Calculator size={15}/>{plannerNames[defaultCnPlanner]}</Link>}
+      {!close && <div className="flex items-center gap-[inherit]">
+        <Link className="cta" to={'/planners?tool='+defaultCnPlanner}><Calculator size={15}/>{plannerNames[defaultCnPlanner]}</Link>
+        <Link to="/planners?tool=us-equity-comp">股权激励</Link>
+        <Link to="/compare?tab=wizard">跨境速判</Link>
+      </div>}
       <div className="flex flex-wrap items-center gap-[inherit]">
         <span>热门检索</span>{popular.map(s=>
           <Link key={s} onClick={close} to={'/library?q='+encodeURIComponent(s)}>{s}</Link>)}

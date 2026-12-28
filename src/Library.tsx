@@ -5,6 +5,7 @@ import {
   ChevronsDownUp, ChevronsUpDown, Columns2, Layers, ListTree, NotebookTabs, RotateCcw, Rows3, Search, Table2, X,
 } from 'lucide-react'
 import { BookmarkButton } from './Bookmarks'
+import { plannerCount } from './catalog'
 import { useBookmarks, type Bookmarks } from './useBookmarks'
 import { sources, useData, type Entry } from './data'
 import FlashReview from './FlashReview'
@@ -293,6 +294,7 @@ export default function Library() {
         <span><b>{entries.length}</b> 篇词条</span>
         <span><b>{tableEntries(entries).length}</b> 张速查表</span>
         <Link to="/studio?tab=sources"><b>{sources.length}</b> 条官方来源</Link>
+        <Link to="/planners"><b>{plannerCount}</b> 个计算器</Link>
         <span>中国税种 <b>{chinaTaxCoverage(entries)}</b></span>
       </div>
       <button className="btn review-trigger" aria-haspopup="dialog" onClick={() => setReview(true)}>

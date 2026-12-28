@@ -1,19 +1,28 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
-import { matrices } from './catalog'
+import { matrices, wizardTab } from './catalog'
+import CrossBorderWizard from './CrossBorderWizard'
 import { Rich } from './Search'
 import { comparisons, useData } from './data'
 
 export default function Compare() {
   const [params]=useSearchParams()
+  const requested=params.get('tab')
+  const index=Math.max(0,matrices.findIndex(tab=>tab.id===requested))
+  const active=requested===wizardTab.id ? wizardTab : matrices[index]
+  return <>
+    <nav className="tab-row compare-tabs" aria-label="对比主题">{[...matrices,wizardTab].map(t=>
+      <Link key={t.id} aria-current={t===active?'page':undefined} to={'?tab='+t.id}>{t.name}</Link>)}</nav>
+    {active===wizardTab ? <CrossBorderWizard/> : <ComparisonTable index={index}/>}
+  </>
+}
+
+function ComparisonTable({index}:{index:number}) {
   const {us,usDraft}=useData()
-  const index=Math.max(0,matrices.findIndex(tab=>tab.id===params.get('tab')))
   const tab=matrices[index]
   const rows:Record<string,string>[]=[comparisons.jurisdictionMatrix,comparisons.accountingMatrix,comparisons.dtaMatrix,comparisons.vatLaw2026Diff][index]
   const fields=Object.entries(tab.fields)
   return <>
-    <nav className="tab-row" aria-label="对比主题">{matrices.map(t=>
-      <Link key={t.id} aria-current={t===tab?'page':undefined} to={'?tab='+t.id}>{t.name}</Link>)}</nav>
     <div className="list-head"><span>{rows.length} 项对比　·　资料更新于 {comparisons.lastUpdated}</span>
       <Link className="cta" to="/studio?tab=sources">官方来源 <ArrowRight size={15}/></Link>
     </div>

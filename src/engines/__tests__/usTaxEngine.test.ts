@@ -51,11 +51,11 @@ describe('Federal ordinary income, qualified dividends and stacked long gains', 
     expect(federalTax(us, { ...income, status: 'mfj', income: 800_900 }).ordinaryTax).toBeCloseTo(206_583.5)
   })
 
-  it('applies every 2026.2 federal HoH breakpoint after the standard deduction', () => {
+  it('applies every 2026 federal HoH breakpoint from IRS Table 2 after the standard deduction', () => {
     const tax = (taxable: number) => federalTax(us, { ...income, status: 'hoh', income: taxable + 24_150 }).ordinaryTax
     for (const [floor, accumulated, rate] of [
       [0, 0, 0.10], [17_700, 1_770, 0.12], [67_450, 7_740, 0.22], [105_700, 16_155, 0.24],
-      [201_775, 39_213, 0.32], [256_200, 56_629, 0.35], [640_600, 191_169, 0.37],
+      [201_750, 39_207, 0.32], [256_200, 56_631, 0.35], [640_600, 191_171, 0.37],
     ]) {
       expect(tax(floor)).toBeCloseTo(accumulated, 6)
       expect(tax(floor + 1)).toBeCloseTo(accumulated + rate, 6)

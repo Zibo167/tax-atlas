@@ -1,6 +1,6 @@
 import { ArrowRight, CheckCircle2, ChevronRight, Radar, Landmark, BookOpen, Calculator, Globe2, Building2, BookOpenText } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { defaultCnPlanner, plannerNames } from './catalog'
+import { defaultCnPlanner, plannerCount, plannerNames } from './catalog'
 import { daysLeft, sources, useData } from './data'
 import { tableEntries } from './libraryIndex'
 import { chinaTaxCoverage, libraryModules, moduleId } from './libraryModules'
@@ -10,7 +10,7 @@ export default function Home(){
   const {cn,entries}=useData()
   const cards=[
     {label:'财税专业知识库',text:[`${entries.length} 篇词条 · ${tableEntries(entries).length} 张速查表`,`${sources.length} 条官方来源`],to:'/library',cta:'进入知识库',art:'codex',Icon:BookOpen},
-    {label:'税收筹划计算器',text:['中国个人 · 美国投资','浏览器本地测算'],to:'/planners?tool='+defaultCnPlanner,cta:'开始'+plannerNames[defaultCnPlanner],art:'balance',Icon:Calculator},
+    {label:'税收筹划计算器',text:[`${plannerCount} 个计算器 · 本地测算`,'中国个人与美国投资'],to:'/planners?tool='+defaultCnPlanner,cta:'开始'+plannerNames[defaultCnPlanner],art:'balance',Icon:Calculator},
   ]
   const topics={
     T1:{hint:`法定税种覆盖 ${chinaTaxCoverage(entries)}`,Icon:Landmark},

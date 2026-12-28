@@ -1,16 +1,18 @@
 .privacy {
   color: var(--muted);
   font-size: 14px;
-  margin: -12px 0 24px;
 }
 .privacy svg, .tool-compliance svg { color: var(--green) }
+.suite-row { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 12px; margin-bottom: 14px }
+.suite-row .page-title { margin: 0 }
+.suite-references { display: flex; gap: 16px; justify-content: flex-end }
+.suite-references a:hover { color: var(--green); text-decoration: underline; text-underline-offset: 4px }
 .suites {
   display: inline-flex;
   background: var(--card);
   padding: 4px;
   border: 1px solid var(--line);
   border-radius: 11px;
-  margin-bottom: 14px;
   max-width: 100%;
 }
 .suites a {
@@ -27,6 +29,7 @@
 .suites a:hover { color: var(--brand) }
 .suites a[data-on=true] { background: var(--brand); color: var(--card) }
 .tool-name { margin: 28px 0 14px }
+.tool-name select { display: none }
 .tool-name h2 { font: 750 24px/1.4 var(--serif); color: var(--brand) }
 .tool-name .tag:hover { text-decoration: underline; text-underline-offset: 3px }
 .presets { margin-bottom: 20px; font-size: 13px }
@@ -175,11 +178,18 @@
   .metrics > div { padding: 12px }
 }
 @media (max-width: 767px) {
-  .privacy { margin: -5px 0 16px; font-size: 13px }
-  .suites { width: 100% }
-  .suites a { flex: 1; padding: 9px 4px; font-size: 14px; gap: 6px }
-  .tool-name { margin-top: 20px }
-  .tool-name h2 { font-size: 21px }
+  .suite-row { grid-template-columns: 1fr; gap: 7px }
+  .privacy { font-size: 12px; align-items: center; gap: 5px }
+  .privacy svg { margin-top: 0; width: 14px }
+  .suites, .suite-tabs { display: none }
+  .suite-references { font-size: 12px; justify-content: flex-start }
+  .tool-name { margin-top: 16px; gap: 8px }
+  .tool-name h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  .tool-name select {
+    display: block; flex: 1 0 184px; max-width: 100%; font-weight: 600; font-size: 16px;
+    border: 1px solid var(--line); background: var(--card); color: var(--brand);
+    padding: 9px 8px; border-radius: 8px;
+  }
   .presets { font-size: 12px; margin-bottom: 15px }
   .presets button { padding: 6px 10px }
   .tool-layout { grid-template-columns: minmax(0, 1fr) }
@@ -188,6 +198,5 @@
   .tool-compliance { padding: 16px; font-size: 13px }
 }
 @media (max-width: 370px) {
-  .suites span { display: none }
   .numeric-box { flex-basis: 47%; padding-inline: 7px }
 }

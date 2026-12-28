@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowUpRight, ChevronRight, Download, RotateCcw, Search, Undo2 } from 'lucide-react'
 import { comparisons, daysLeft, sources, useData } from './data'
+import { plannerCount, plannerNames } from './catalog'
 import { tableEntries } from './libraryIndex'
 import { baseline, downloadFile, isFraction, parameters, type Region, type Scalar } from './studioModel'
 import { KnowledgeEditor } from './StudioKnowledge'
@@ -22,6 +23,8 @@ const groups: Record<string, string> = {
   'federal.ordinaryBrackets': '联邦普通所得',
   'federal.ltcgBrackets': '长期资本利得 LTCG',
   'federal.niit': '净投资收益税 NIIT',
+  'federal.amt': '替代性最低税 AMT',
+  'federal.equityComp': '股权激励 RSU / ESPP',
   'federal.lossHarvesting': '亏损收割',
   'federal.contributionLimits': '账户缴款上限',
   ...Object.fromEntries(Object.entries(baseline.us.states).map(([k, v]) => ['states.' + k, v.nameZh])),
@@ -74,6 +77,11 @@ const names: Record<string, string> = {
   onlyResidenceExemptYears: '免个税持有年数', fiveYearOnlyResidenceExempt: '唯一住房免个税',
   foreignIncomeIitRate: '境外收入个税税率', single: '单身', mfj: '夫妻合报', hoh: '户主',
   thresholds: '起征点', ordinaryIncomeOffsetCap: '抵减普通所得上限',
+  exemption: 'AMT 免税额', phaseoutThreshold: '免税额递减起点', phaseoutRate: '免税额递减率',
+  rate26: 'AMT 第一档税率', rate28: 'AMT 第二档税率', rate28Threshold: 'AMT 第二档起点',
+  rsuSupplementalRate: 'RSU 补充工资预扣率', rsuSupplementalHighRate: 'RSU 超额部分预扣率',
+  rsuSupplementalHighThreshold: 'RSU 高档预扣起点', additionalMedicareRate: '额外医保税率',
+  additionalMedicareThreshold: '额外医保税起征点', esppMaxDiscountRate: 'ESPP 最高折扣率',
   ordinaryIncomeOffsetCapMfs: '夫妻分报抵减上限', washSaleWindowDays: '洗售窗口单侧天数',
   standardDeduction: '标准扣除', hsaStateTaxConformity: 'HSA 跟随联邦免税',
   surchargeThreshold: '附加税起征点', surchargeRate: '附加税率',
@@ -129,15 +137,17 @@ function Parameter({ region, path, value, original }: {
 }
 
 function RulesPanel({ region }: { region: Region }) {
+  const [params, setParams] = useSearchParams()
   const { cn, us, cnDraft, usDraft, resetRules } = useData()
   const rules = region === 'cn' ? cn : us
   const draft = region === 'cn' ? cnDraft : usDraft
   const defaults = parameters(baseline[region])
   const values = parameters(rules)
   const [search, setSearch] = useState('')
-  const [active, setActive] = useState(region === 'cn' ? 'annualBonusSeparate' : 'federal.standardDeduction')
   const [resetKey, setResetKey] = useState(0)
   const available = Object.keys(groups).filter(g => Object.keys(values).some(path => path.startsWith(g + '.')))
+  const requested = params.get('group') ?? ''
+  const active = available.includes(requested) ? requested : available[0]
   const query = search.trim().toLowerCase()
   const matching = Object.keys(values).filter(path => {
     if (!query) return path.startsWith(active + '.')
@@ -163,12 +173,19 @@ function RulesPanel({ region }: { region: Region }) {
         <label className="ps-search"><Search size={16} /><input type="search" value={search} placeholder="查找参数"
           aria-label="查找参数" onChange={e => setSearch(e.target.value)} /></label>
         <div className="ps-groups">{available.map(key =>
-          <button key={key} aria-pressed={!query && active === key} onClick={() => { setActive(key); setSearch('') }}>
+          <button key={key} aria-pressed={!query && active === key} onClick={() => {
+            setParams({tab:'rules', region, group:key}, {replace:true})
+            setSearch('')
+          }}>
             {groups[key]}<ChevronRight size={15} /></button>)}</div>
       </aside>
       <div className="ps-fields" key={resetKey}>
         <h2>{query ? '匹配参数 · ' + matching.length : groups[active]}</h2>
         <p className="ps-muted">修改即时应用于本机计算器，税率用小数填写。调整档位时自动同步相邻起点和速算扣除数。</p>
+        {!query && (active === 'federal.amt' || active === 'federal.equityComp') &&
+          <Link className="cta mb-4" to={'/planners?tool=us-equity-comp' + (active === 'federal.amt' ? '&mode=iso' : '')}>
+            {plannerNames['us-equity-comp']}<ChevronRight size={15} />
+          </Link>}
         {!query && active === 'smartPlanning' && <p className="ps-muted">收入分层、公积金基数参考上限和个人购房契税区间为测算假设。海南优惠期限可在「政策到期日」调整。</p>}
         {matching.map(path => <Parameter key={path} path={path} region={region} value={values[path]} original={defaults[path]} />)}
         {!matching.length && <p>未找到参数，请尝试中文名称或 JSON 字段名。</p>}
@@ -231,6 +248,7 @@ export default function Studio() {
         <Link to="/library">{entries.length} 篇词条</Link>
         {' · '}<Link to="/library?mode=tables">{tableEntries(entries).length} 张速查表</Link>
         {' · '}<Link to="?tab=sources">{sources.length} 条官方来源</Link>
+        {' · '}<Link to="/planners">{plannerCount} 个计算器</Link>
       </p>
     </div>
     {storageError && <p role="alert">{storageError}</p>}

@@ -44,6 +44,25 @@ describe('Policy Studio · rule drafts', () => {
     expect(() => activeRules('us', { [path]: 0 })).toThrow(/回补过渡区间/)
   })
 
+  it('distinguishes editable equity and AMT rates from dollar thresholds', () => {
+    const fields = parameters(baseline.us)
+    for (const key of ['amt.rate26', 'amt.rate28', 'amt.phaseoutRate', 'equityComp.rsuSupplementalRate',
+      'equityComp.rsuSupplementalHighRate', 'equityComp.additionalMedicareRate', 'equityComp.esppMaxDiscountRate']) {
+      const path = 'federal.' + key
+      expect(fields[path]).toBeGreaterThan(0)
+      expect(isFraction(path)).toBe(true)
+      expect(() => activeRules('us', { [path]: 1.01 })).toThrow(/比例/)
+    }
+    const { amt, equityComp } = activeRules('us', {
+      'federal.amt.rate28Threshold': 300_000,
+      'federal.amt.phaseoutThreshold.mfj': 900_000,
+      'federal.equityComp.additionalMedicareThreshold.hoh': 220_000,
+    }).federal
+    expect(amt.rate28Threshold).toBe(300_000)
+    expect(amt.phaseoutThreshold.mfj).toBe(900_000)
+    expect(equityComp.additionalMedicareThreshold.hoh).toBe(220_000)
+  })
+
   it('keeps the housing VAT compatibility field in sync with the editable current rate', () => {
     const path = 'propertyAndInvestment.secondHandHousing.'
     const fields = parameters(baseline.cn)

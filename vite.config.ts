@@ -6,4 +6,12 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   base: '/',
   plugins: [react(), tailwindcss()],
+  build: {
+    rolldownOptions: {
+      output: {
+        // Keep the reference corpus cacheable independently of UI changes.
+        codeSplitting: { groups: [{ name: 'knowledge', test: /data[/\\]knowledge[/\\]/ }] },
+      },
+    },
+  },
 })

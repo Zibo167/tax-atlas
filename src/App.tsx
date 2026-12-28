@@ -12,7 +12,7 @@ const Planners=lazy(()=>import('./Planners'))
 const Studio=lazy(()=>import('./Studio'))
 
 const headings:Record<string,[string,string]>={
-  '/library':['Reference Library','财税专业知识库'],
+  '/library':['Encyclopedia','财税百科'],
   '/compare':['Comparative Tables','多国与跨境对比'],
   '/planners':['Tax Planners','税收筹划计算器'],
   '/studio':['Policy Studio','政策工作台'],
@@ -67,8 +67,8 @@ function App(){
         </div>
       </div>
     </header>
-    <main className={'wrap '+(heading?'page':'home')}>
-      {heading&&<div className="page-title"><div className="eyebrow">{heading[0]}</div><h1>{heading[1]}</h1></div>}
+    <main className={'wrap '+(heading?'page':'home')+(pathname==='/library'?' library-page':'')}>
+      {heading&&pathname!=='/library'&&<div className="page-title"><div className="eyebrow">{heading[0]}</div><h1>{heading[1]}</h1></div>}
       {storageError&&pathname!=='/studio'&&<p role="alert" className="caution mb-3">{storageError}</p>}
       <Suspense fallback={<div role="status" className="empty">正在加载…</div>}>
         <Routes>

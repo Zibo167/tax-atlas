@@ -1,20 +1,21 @@
-import { ArrowRight, CheckCircle2, ChevronRight, Radar, Landmark, BookOpen, Calculator, Globe2, Building2, MapPinned } from 'lucide-react'
+import { ArrowRight, CheckCircle2, ChevronRight, Radar, Landmark, BookOpen, Calculator, Globe2, Building2, BookOpenText } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { daysLeft, useData } from './data'
+import { daysLeft, sources, useData } from './data'
+import { chinaTaxCoverage, libraryModules, moduleId } from './libraryModules'
 import { SearchBox } from './Search'
 
-const cards=[
-  {label:'财税专业知识库',text:['18 个税种 · 实务细节','会计分录 · 税会差异'],to:'/library',cta:'进入知识库',art:'codex',Icon:BookOpen},
-  {label:'税收筹划计算器',text:['中国个人 · 美国投资','浏览器本地测算'],to:'/planners',cta:'开始测算',art:'balance',Icon:Calculator},
-]
-const topics=[
-  {title:'中国税法与会计',hint:'全税种与企业会计准则',Icon:Landmark},
-  {title:'美国联邦税法',hint:'资本利得、股息与账户',Icon:Building2},
-  {title:'美国重点州税',hint:'加州、纽约州与华盛顿州等',Icon:MapPinned},
-  {title:'欧洲与跨境税务',hint:'中欧、美欧协定与跨境投资',Icon:Globe2},
-]
 export default function Home(){
   const {cn,entries}=useData()
+  const cards=[
+    {label:'财税专业知识库',text:[`${entries.length} 篇百科`,`${sources.length} 个官方来源`],to:'/library',cta:'进入知识库',art:'codex',Icon:BookOpen},
+    {label:'税收筹划计算器',text:['中国个人 · 美国投资','浏览器本地测算'],to:'/planners',cta:'开始测算',art:'balance',Icon:Calculator},
+  ]
+  const topics={
+    T1:{hint:`法定税种覆盖 ${chinaTaxCoverage(entries)}`,Icon:Landmark},
+    ACC:{hint:'企业会计准则、分录与纳税调整',Icon:BookOpenText},
+    US:{hint:'个人申报、投资与州税',Icon:Building2},
+    T4:{hint:'税收协定、跨境投资与申报',Icon:Globe2},
+  }
   const policies=[...cn.expiringPolicies].sort((a,b)=>a.effectiveTo.localeCompare(b.effectiveTo))
   const first=policies[0]
   const remaining=daysLeft(first.effectiveTo)
@@ -46,10 +47,16 @@ export default function Home(){
     <section className="coverage">
       <div className="section-title"><h2>知识覆盖图谱</h2><span>Coverage</span><i/></div>
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {topics.map(({title,hint,Icon},i)=><Link key={title} className="surface" to={'/library?tier=T'+(i+1)}>
-          <div className={'flex items-center gap-2 T'+(i+1)}><Icon size={19}/><strong>T{i+1}</strong><ArrowRight size={16} className="ml-auto"/></div>
-          <h3>{title}</h3><p>{hint}</p>
-        </Link>)}
+        {libraryModules.map(({id,tier,title})=>{
+          const {hint,Icon}=topics[id]
+          const count=entries.filter(e=>moduleId(e)===id).length
+          return <Link key={id} className="surface" to={'/library?group='+id}>
+            <div className={'flex items-center gap-2 '+(id==='US'?'T2':id)}>
+              <Icon size={19}/><strong>{tier} · {count} 篇</strong><ArrowRight size={16} className="ml-auto"/>
+            </div>
+            <h3>{title}</h3><p>{hint}</p>
+          </Link>
+        })}
       </div>
     </section>
   </>

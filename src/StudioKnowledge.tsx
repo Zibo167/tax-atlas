@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowUpRight, Download, FilePlus2, Plus, Save, Trash2, Upload, X } from 'lucide-react'
 import { plannerNames } from './catalog'
 import { sources, useData, type Entry } from './data'
-import { downloadFile, library, officialById, parseEntries, toMarkdown } from './studioModel'
+import { cleanEntryDraft, downloadFile, library, officialById, parseEntries, toMarkdown } from './studioModel'
 
 function newEntry(): Entry {
   const now = new Date()
@@ -110,10 +110,7 @@ function EntryForm({ initial, onSelect }: { initial?: Entry; onSelect: (id: stri
     event.preventDefault()
     try {
       if (!initial && entries.some(e => e.id === entry.id)) throw new Error('ID 已使用。请换用其他 ID 或选择相应词条编辑。')
-      const clean = { ...entry }
-      for (const key of ['keyRules', 'nuancesAndPitfalls', 'tags', 'englishTerms', 'relatedIds'] as const) {
-        clean[key] = entry[key].map(s => s.trim()).filter(Boolean)
-      }
+      const clean = cleanEntryDraft(entry)
       saveEntries([clean])
       setEntry(clean)
       setMessage('已保存，知识库与搜索结果已同步')
@@ -153,6 +150,13 @@ function EntryForm({ initial, onSelect }: { initial?: Entry; onSelect: (id: stri
       <label className="ps-wide">标题<input value={entry.title} onChange={e => update({ title: e.target.value })} /></label>
       {group('tier', '梯队')}{group('jurisdiction', '司法辖区')}
       {group('domain', '领域')}{group('category', '内容性质')}
+      <label>所属编章<input value={entry.chapter ?? ''} list="ps-chapters" placeholder="选择已有编章或输入新名称"
+        onChange={e => update({ chapter: e.target.value })} /></label>
+      <datalist id="ps-chapters">
+        {[...new Set(entries.map(e => e.chapter).filter(Boolean))].map(name => <option key={name} value={name} />)}
+      </datalist>
+      <label>子专题<input value={entry.subChapter ?? ''} placeholder="目录中的专题名称"
+        onChange={e => update({ subChapter: e.target.value })} /></label>
       {group('status', '效力状态')}
       <label>发文字号<input value={entry.docNumber} onChange={e => update({ docNumber: e.target.value })} /></label>
       <label>生效日期<input type="date" value={entry.effectiveFrom} onChange={e => update({ effectiveFrom: e.target.value })} /></label>
@@ -168,6 +172,8 @@ function EntryForm({ initial, onSelect }: { initial?: Entry; onSelect: (id: stri
         onChange={e => update({ keyRules: e.target.value.split('\n') })} /></label>
       <label className="ps-wide">细枝末节与实务坑点（每行一条）<textarea rows={5} value={entry.nuancesAndPitfalls.join('\n')}
         onChange={e => update({ nuancesAndPitfalls: e.target.value.split('\n') })} /></label>
+      <label className="ps-wide">合规红线（每行一条）<textarea rows={3} value={entry.complianceRedlines?.join('\n') ?? ''}
+        onChange={e => update({ complianceRedlines: e.target.value.split('\n') })} /></label>
     </div>
     <details>
       <summary>关联官方来源 · 已选 {entry.sourceIds.length} 项</summary>

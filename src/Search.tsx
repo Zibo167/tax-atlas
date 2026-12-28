@@ -1,13 +1,13 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowRight, BookOpen, Calculator, Columns3, Search, X } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useData, type Entry, comparisons } from './data'
 import { matrices, plannerNames, popular } from './catalog'
-import { entryGroup, searchLibrary } from './libraryIndex'
+import { entryGroup, excerpt, highlightRanges, searchLibrary } from './libraryIndex'
 
 export function Overlay({drawer,close,title,children}:{drawer?:boolean,close:()=>void,title:string,children:ReactNode}) {
   const ref = useRef<HTMLDialogElement>(null)
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     const dialog=ref.current!
     dialog.showModal()
     return ()=>dialog.close()
@@ -19,12 +19,27 @@ export function Overlay({drawer,close,title,children}:{drawer?:boolean,close:()=
 }
 
 export function Rich({value,q=''}:{value:string,q?:string}){
-  const words=q.trim().split(/\s+/).filter(Boolean).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'))
-  const re=words.length?new RegExp('('+words.join('|')+')','ig'):null
-  return <>{value.split('**').map((chunk,i)=>{
-    const bits=re?chunk.split(re).map((s,j)=>j%2?<mark key={j}>{s}</mark>:s):chunk
-    return i%2?<strong key={i}>{bits}</strong>:<span key={i}>{bits}</span>
-  })}</>
+  const chunks = value.split('**')
+  const text = chunks.join('')
+  const matches = q ? highlightRanges(text, q) : []
+  const parts: ReactNode[] = []
+  let offset = 0
+  for (const [i, chunk] of chunks.entries()) {
+    // Match the displayed string first so a search can span a bold boundary.
+    const bits: ReactNode[] = []
+    const end = offset + chunk.length
+    for (const [start, stop] of matches) {
+      if (start >= end) break
+      if (stop <= offset) continue
+      if (start > offset) bits.push(text.slice(offset, start))
+      bits.push(<mark key={start}>{text.slice(Math.max(offset, start), Math.min(stop, end))}</mark>)
+      offset = Math.min(stop, end)
+    }
+    bits.push(text.slice(offset, end))
+    offset = end
+    parts.push(i % 2 ? <strong key={i}>{bits}</strong> : <span key={i}>{bits}</span>)
+  }
+  return <>{parts}</>
 }
 
 export function Badge({e}:{e:Entry}){
@@ -38,9 +53,9 @@ function hits(entries:Entry[],query:string) {
   const tools=Object.entries(plannerNames).filter(([id,name])=>(id+name).toLowerCase().includes(q))
   const rows=[comparisons.jurisdictionMatrix,comparisons.accountingMatrix,comparisons.dtaMatrix,comparisons.vatLaw2026Diff]
   const tables=matrices.filter((tab,i)=>(tab.name+tab.id+JSON.stringify(rows[i])).toLowerCase().includes(q))
-  const list=[
+  const list: {title:string; to:string; Icon:typeof BookOpen; type:string; entry?:Entry}[]=[
     ...tools.map(([id,name])=>({title:name,to:'/planners?tool='+id,Icon:Calculator,type:'税收筹划'})),
-    ...knowledge.map(e=>({title:e.title,to:'/library?entry='+encodeURIComponent(e.id)+'&q='+encodeURIComponent(query),Icon:BookOpen,type:e.jurisdiction})),
+    ...knowledge.map(e=>({title:e.title,to:'/library?entry='+encodeURIComponent(e.id)+'&q='+encodeURIComponent(query),Icon:BookOpen,type:e.jurisdiction,entry:e})),
     ...tables.map(tab=>({title:tab.name,to:'/compare?tab='+tab.id,Icon:Columns3,type:'跨境对比'})),
   ]
   return {list,count:knowledge.length}
@@ -79,9 +94,18 @@ export function SearchBox({close}:{close?:()=>void}){
     {(!close || !value) && <div className="trending"><span>热门检索</span>{popular.map(s=>
       <Link key={s} onClick={close} to={'/library?q='+encodeURIComponent(s)}>{s}</Link>)}</div>}
     {isOpen && <div className="results" ref={results}>
-      {visible.map(({title,to,Icon,type},index)=><Link to={to} key={to} onClick={close} data-active={index===active}>
-        <Icon size={16}/><span className="truncate"><Rich value={title} q={value}/></span><small>{type}</small>
-      </Link>)}
+      {visible.map((hit,index)=>{
+        const { title,to,Icon,type } = hit
+        const preview = hit.entry && excerpt(hit.entry, value, 'global')
+        return <Link to={to} key={to} onClick={close} data-active={index===active}>
+          <Icon size={16} className="shrink-0"/>
+          <span className="min-w-0">
+            <span className="block truncate"><Rich value={title} q={value}/></span>
+            {preview && <small className="block truncate mt-1"><Rich value={preview} q={value}/></small>}
+          </span>
+          <small>{type}</small>
+        </Link>
+      })}
       {!list.length && <p className="empty">没有找到相关结果，试试更短的关键词</p>}
       {count>0 && <Link className="all-results" to={url} onClick={close}>查看全部 {count} 条知识库结果 <ArrowRight size={15}/></Link>}
     </div>}

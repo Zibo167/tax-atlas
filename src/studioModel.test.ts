@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
-  activeRules, baseline, daysLeft, library, mergeEntries, parameters, parseEntries, toMarkdown, withParameter,
+  activeRules, baseline, cleanEntryDraft, daysLeft, library, mergeEntries, parameters, parseEntries, sources,
+  toMarkdown, withParameter,
 } from './studioModel'
 
 describe('Policy Studio · rule drafts', () => {
@@ -47,9 +48,52 @@ describe('Policy Studio · rule drafts', () => {
 })
 
 describe('Policy Studio · batch knowledge updates', () => {
-  it('round trips every journal, nuance and difference in JSON and Markdown', () => {
+  it('round trips all encyclopedia chapters and their source references in JSON and Markdown', () => {
+    expect(library).toHaveLength(72)
+    expect(new Set(library.map(e => e.id)).size).toBe(library.length)
+    expect(library.every(e => e.chapter && e.subChapter && e.sourceIds.length)).toBe(true)
+    expect(new Set(sources.map(source => source.id)).size).toBe(34)
     expect(parseEntries(JSON.stringify({ entries: library }))).toEqual(library)
     expect(parseEntries(toMarkdown(library).replaceAll('\n', '\r\n'))).toEqual(library)
+  })
+
+  it('keeps all six v2 fields through a form edit, local save, export and import', () => {
+    const entry = {
+      ...library[0],
+      workedCases: library.find(e => e.workedCases?.length)!.workedCases,
+      chapter: '  第六编 地方税  ',
+      subChapter: '  特殊情形 ',
+      complianceRedlines: ['  第一条  ', '', '第二条'],
+    }
+    const saved = mergeEntries([], [cleanEntryDraft(entry)])
+    expect(saved).toEqual([{
+      ...entry, chapter: '第六编 地方税', subChapter: '特殊情形', complianceRedlines: ['第一条', '第二条'],
+    }])
+    expect(saved[0].legalFramework?.taxpayer).toBeTruthy()
+    expect(saved[0].rateTable?.rows[0][0]).toBeTruthy()
+    expect(saved[0].workedCases?.[0].calculation).toBeTruthy()
+    expect(parseEntries(JSON.stringify(saved))).toEqual(saved)
+    expect(parseEntries(toMarkdown(saved))).toEqual(saved)
+  })
+
+  it('accepts legacy drafts with no v2 fields without introducing empty sections', () => {
+    const legacy = { ...library[0] }
+    for (const key of ['chapter', 'subChapter', 'legalFramework', 'rateTable', 'workedCases', 'complianceRedlines'] as const) {
+      delete legacy[key]
+    }
+    expect(cleanEntryDraft(parseEntries(JSON.stringify(legacy))[0])).toStrictEqual(legacy)
+  })
+
+  it.each([
+    { chapter: 3 },
+    { subChapter: {} },
+    { legalFramework: { taxpayer: '个人' } },
+    { rateTable: { caption: '测试', columns: ['档位', '税率'], rows: [['1']] } },
+    { rateTable: { caption: '测试', columns: ['税率'], rows: [[null]] } },
+    { workedCases: [{ title: '试算', facts: '条件', calculation: 17, takeaway: '结论' }] },
+    { complianceRedlines: ['条款', {}] },
+  ])('rejects malformed encyclopedia fields in a batch (%j)', fields => {
+    expect(() => parseEntries(JSON.stringify([library[0], { ...library[1], ...fields }]))).toThrow(/第 2 条/)
   })
 
   it('preserves unrelated drafts and drops unchanged baseline entries', () => {

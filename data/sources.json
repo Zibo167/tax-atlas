@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "2.0.0",
   "lastVerified": "2026-12-28",
   "sources": [
     {
@@ -28,6 +28,16 @@
       "authority": "中华人民共和国财政部会计司",
       "title": "企业会计准则、准则解释及小企业会计准则官方发布平台",
       "docNumber": "财政部会计司",
+      "url": "https://kjs.mof.gov.cn/",
+      "verifiedAt": "2026-12-28",
+      "category": "accounting"
+    },
+    {
+      "id": "cn-caikuai-2016-22",
+      "jurisdiction": "CN",
+      "authority": "中华人民共和国财政部",
+      "title": "《增值税会计处理规定》（10大二级专栏及月末结转账务规范）",
+      "docNumber": "财会〔2016〕22号",
       "url": "https://kjs.mof.gov.cn/",
       "verifiedAt": "2026-12-28",
       "category": "accounting"
@@ -68,6 +78,26 @@
       "authority": "财政部、税务总局",
       "title": "关于延续实施上市公司股权激励有关个人所得税政策的公告（单独适用综合税率表至2027年底）",
       "docNumber": "财政部 税务总局公告2023年第25号",
+      "url": "https://fgk.chinatax.gov.cn/",
+      "verifiedAt": "2026-12-28",
+      "category": "announcement"
+    },
+    {
+      "id": "cn-2016-101",
+      "jurisdiction": "CN",
+      "authority": "财政部、税务总局",
+      "title": "关于完善股权激励和技术入股有关所得税政策的通知（非上市公司符合条件递延至转让按20%计税）",
+      "docNumber": "财税〔2016〕101号",
+      "url": "https://fgk.chinatax.gov.cn/",
+      "verifiedAt": "2026-12-28",
+      "category": "announcement"
+    },
+    {
+      "id": "cn-sta-2014-67",
+      "jurisdiction": "CN",
+      "authority": "国家税务总局",
+      "title": "《股权转让所得个人所得税管理办法（试行）》（核定偏低六大正当理由及原值确认）",
+      "docNumber": "国家税务总局公告2014年第67号",
       "url": "https://fgk.chinatax.gov.cn/",
       "verifiedAt": "2026-12-28",
       "category": "announcement"
@@ -123,6 +153,56 @@
       "category": "announcement"
     },
     {
+      "id": "cn-caishui-2009-59",
+      "jurisdiction": "CN",
+      "authority": "财政部、税务总局",
+      "title": "关于企业重组业务企业所得税处理若干问题的通知（一般性重组与特殊性税务重组）",
+      "docNumber": "财税〔2009〕59号 / 财税〔2014〕109号",
+      "url": "https://fgk.chinatax.gov.cn/",
+      "verifiedAt": "2026-12-28",
+      "category": "regulation"
+    },
+    {
+      "id": "cn-water-tax-2024-28",
+      "jurisdiction": "CN",
+      "authority": "财政部、税务总局、水利部",
+      "title": "《水资源税改革试点实施办法》（2024年12月1日起全国全面实施水资源费改税）",
+      "docNumber": "财税〔2024〕28号",
+      "url": "https://fgk.chinatax.gov.cn/",
+      "verifiedAt": "2026-12-28",
+      "category": "regulation"
+    },
+    {
+      "id": "cn-customs-law-2024",
+      "jurisdiction": "CN",
+      "authority": "全国人民代表大会常务委员会 / 海关总署",
+      "title": "《中华人民共和国关税法》及跨境电商零售进口税收政策（5,000元/26,000元限额）",
+      "docNumber": "主席令第二十三号 / 财关税〔2018〕49号",
+      "url": "https://www.customs.gov.cn/",
+      "verifiedAt": "2026-12-28",
+      "category": "legislation"
+    },
+    {
+      "id": "cn-spc-spp-2024-4",
+      "jurisdiction": "CN",
+      "authority": "最高人民法院、最高人民检察院",
+      "title": "《关于办理危害税收征管刑事案件适用法律若干问题的解释》（逃税罪与虚开增值税专用发票罪出罪边界）",
+      "docNumber": "法释〔2024〕4号",
+      "url": "https://www.court.gov.cn/",
+      "verifiedAt": "2026-12-28",
+      "category": "judicial"
+    },
+    {
+      "id": "cn-sta-2018-9",
+      "jurisdiction": "CN-EU",
+      "authority": "国家税务总局",
+      "title": "关于税收协定中“受益所有人”有关问题的公告（5大不利因素与安全港规则）",
+      "docNumber": "国家税务总局公告2018年第9号",
+      "url": "https://fgk.chinatax.gov.cn/",
+      "verifiedAt": "2026-12-28",
+      "category": "treaty"
+    },
+    {
       "id": "cn-sta-dta",
       "jurisdiction": "CN-EU",
       "authority": "国家税务总局国际税务司",
@@ -136,8 +216,8 @@
       "id": "us-irs-2026",
       "jurisdiction": "US-FED",
       "authority": "Internal Revenue Service (IRS)",
-      "title": "IRS 2026 Tax Year Inflation Adjustments (Federal Income Tax Brackets, Standard Deduction, LTCG, 401(k)/IRA/HSA)",
-      "docNumber": "IRC §1, §1(h), §1411, §1091, §1211 / IRS 2026 Guidance",
+      "title": "IRS 2026 Tax Year Inflation Adjustments & 2025/2026 Federal Tax Act Parameters (SALT $40,400, Estate $15M, QBI Permanent)",
+      "docNumber": "IRC §1, §1(h), §164, §199A, §1411, §2010 / Rev. Proc. 2025-32",
       "url": "https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026",
       "verifiedAt": "2026-12-28",
       "category": "legislation"
@@ -146,11 +226,21 @@
       "id": "us-irs-pub550",
       "jurisdiction": "US-FED",
       "authority": "Internal Revenue Service (IRS)",
-      "title": "IRS Publication 550 (Investment Income and Expenses) & Publication 519 (U.S. Tax Guide for Aliens)",
-      "docNumber": "IRS Pub 550 / Pub 519 / Form W-8BEN",
+      "title": "IRS Publication 550 (Investment Income & Expenses), Pub 519 (Aliens), Pub 525 (Equity Comp)",
+      "docNumber": "IRS Pub 550 / Pub 519 / Pub 525 / Form W-8BEN / Form 8621",
       "url": "https://www.irs.gov/publications/p550",
       "verifiedAt": "2026-12-28",
       "category": "guidance"
+    },
+    {
+      "id": "us-fasb-asc",
+      "jurisdiction": "US-FED",
+      "authority": "Financial Accounting Standards Board (FASB)",
+      "title": "FASB Accounting Standards Codification (US GAAP: ASC 606, ASC 842, ASC 740, ASC 330, ASC 730)",
+      "docNumber": "FASB ASC",
+      "url": "https://asc.fasb.org/",
+      "verifiedAt": "2026-12-28",
+      "category": "accounting"
     },
     {
       "id": "us-ca-ftb",
@@ -193,6 +283,16 @@
       "category": "state"
     },
     {
+      "id": "us-de-corp",
+      "jurisdiction": "US-STATE",
+      "authority": "Delaware Division of Corporations",
+      "title": "Delaware Corporate Franchise Tax Calculation (Authorized Shares vs Assumed Par Value Capital Method) & LLC Tax",
+      "docNumber": "8 Del. C. §503 / 6 Del. C. §18-1107",
+      "url": "https://corp.delaware.gov/frtaxcalc/",
+      "verifiedAt": "2026-12-28",
+      "category": "state"
+    },
+    {
       "id": "us-treasury-treaties",
       "jurisdiction": "US-EU",
       "authority": "U.S. Department of the Treasury / IRS",
@@ -206,8 +306,8 @@
       "id": "eu-vat-oss",
       "jurisdiction": "CN-EU",
       "authority": "European Commission — Taxation and Customs Union",
-      "title": "EU VAT One Stop Shop (OSS / IOSS), Parent-Subsidiary Directive, Interest & Royalties Directive, ATAD",
-      "docNumber": "EU VAT Directive 2006/112/EC / ATAD",
+      "title": "EU VAT One Stop Shop (OSS / IOSS), Parent-Subsidiary Directive, Interest & Royalties Directive, ATAD 1/2",
+      "docNumber": "EU VAT Directive 2006/112/EC / ATAD (EU) 2016/1164",
       "url": "https://vat-one-stop-shop.ec.europa.eu/",
       "verifiedAt": "2026-12-28",
       "category": "treaty"
@@ -216,8 +316,8 @@
       "id": "uk-hmrc",
       "jurisdiction": "CN-EU",
       "authority": "HM Revenue & Customs (UK)",
-      "title": "UK Income Tax Rates & Personal Allowance 2026/27, Corporation Tax & VAT Threshold",
-      "docNumber": "HMRC 2026/27 Tax Year (6 Apr 2026 – 5 Apr 2027)",
+      "title": "UK Income Tax 2026/27, Corporation Tax, VAT & 4-Year Foreign Income and Gains (FIG) Regime (Post Non-Dom)",
+      "docNumber": "HMRC 2026/27 Tax Year / Finance Act 2025",
       "url": "https://www.gov.uk/income-tax-rates",
       "verifiedAt": "2026-12-28",
       "category": "legislation"
@@ -226,11 +326,21 @@
       "id": "fr-dgfip",
       "jurisdiction": "CN-EU",
       "authority": "Direction générale des Finances publiques (France)",
-      "title": "Impôt sur le revenu (Quotient Familial), PFU 30%, Impôt sur les sociétés (IS) & TVA",
+      "title": "Impôt sur le revenu (Quotient Familial), PFU 30%, IS 15%/25%, TVA & IFI Wealth Tax",
       "docNumber": "Code général des impôts (CGI) — 2026",
       "url": "https://www.impots.gouv.fr/",
       "verifiedAt": "2026-12-28",
       "category": "legislation"
+    },
+    {
+      "id": "oecd-beps-tp",
+      "jurisdiction": "US-EU",
+      "authority": "OECD — Centre for Tax Policy and Administration",
+      "title": "OECD Transfer Pricing Guidelines, CRS Standard, MLI & BEPS 2.0 Pillar Two (15% GloBE Rules)",
+      "docNumber": "OECD Model Tax Convention / GloBE Rules",
+      "url": "https://www.oecd.org/en/topics/sub-issues/global-minimum-tax.html",
+      "verifiedAt": "2026-12-28",
+      "category": "treaty"
     }
   ]
 }

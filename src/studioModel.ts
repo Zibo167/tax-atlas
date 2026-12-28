@@ -10,8 +10,53 @@ import { plannerNames } from './catalog'
 export type CnRules = typeof cn
 export type UsRules = typeof us
 export type Region = 'cn' | 'us'
-export type Entry = Omit<(typeof usTax.entries)[number], 'linkedCalculator'> & {
+
+export interface EntryLegalFramework {
+  taxpayer: string
+  taxBaseAndFormula: string
+  timingAndFiling: string
+}
+
+export interface EntryRateTable {
+  caption: string
+  columns: string[]
+  rows: string[][]
+}
+
+export interface EntryWorkedCase {
+  title: string
+  facts: string
+  calculation: string
+  takeaway: string
+}
+
+// Drafts created before v2 have no chapter metadata or structured reference material.
+export interface Entry {
+  id: string
+  tier: string
+  jurisdiction: string
+  domain: string
+  chapter?: string
+  subChapter?: string
+  category: string
+  taxType: string
+  title: string
+  englishTerms: string[]
+  docNumber: string
+  status: string
+  effectiveFrom: string
+  effectiveTo: string | null
+  tags: string[]
+  sourceIds: string[]
+  summary: string
+  legalFramework?: EntryLegalFramework
+  rateTable?: EntryRateTable
+  keyRules: string[]
+  nuancesAndPitfalls: string[]
+  workedCases?: EntryWorkedCase[]
+  complianceRedlines?: string[]
   linkedCalculator: string | null
+  relatedIds: string[]
   journalEntries?: { scenario: string; lines: {side: string; account: string; amount: string}[] }[]
   taxBookDiffs?: { item: string; accounting: string; tax: string; diffType: string; adjustment: string }[]
 }
@@ -42,6 +87,17 @@ function requiredFields(value: unknown, keys: string[]) {
   return isObject(value) && keys.every(k => typeof value[k] === 'string' && value[k].trim())
 }
 
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every(v => typeof v === 'string')
+}
+
+function isRateTable(value: unknown): value is EntryRateTable {
+  if (!isObject(value) || !requiredFields(value, ['caption'])) return false
+  const { columns, rows } = value
+  return isStringArray(columns) && columns.length > 0 && Array.isArray(rows) && rows.length > 0 &&
+    rows.every(row => isStringArray(row) && row.length === columns.length)
+}
+
 export function validateEntry(e: unknown): asserts e is Entry {
   if (!isObject(e) || !requiredFields(e, [
     'id', 'tier', 'jurisdiction', 'domain', 'category', 'taxType', 'title', 'status', 'summary',
@@ -56,9 +112,24 @@ export function validateEntry(e: unknown): asserts e is Entry {
     throw new Error('请检查发文字号及关联计算器字段')
   }
   for (const key of ['englishTerms', 'tags', 'sourceIds', 'keyRules', 'nuancesAndPitfalls', 'relatedIds']) {
-    if (!Array.isArray(e[key]) || !e[key].every(v => typeof v === 'string')) {
-      throw new Error(key + ' 应为字符串数组')
-    }
+    if (!isStringArray(e[key])) throw new Error(key + ' 应为字符串数组')
+  }
+  for (const key of ['chapter', 'subChapter']) {
+    if (e[key] !== undefined && typeof e[key] !== 'string') throw new Error(key + ' 应为文本')
+  }
+  if (e.complianceRedlines !== undefined && !isStringArray(e.complianceRedlines)) {
+    throw new Error('合规红线应为字符串数组')
+  }
+  if (e.legalFramework !== undefined && !requiredFields(e.legalFramework, ['taxpayer', 'taxBaseAndFormula', 'timingAndFiling'])) {
+    throw new Error('请补全适用主体、计税依据与公式、时间与申报')
+  }
+  if (e.rateTable !== undefined && !isRateTable(e.rateTable)) {
+    throw new Error('请检查速查表标题、表头及数据，确保每行与表头列数一致且单元格为文本')
+  }
+  if (e.workedCases !== undefined && (!Array.isArray(e.workedCases) || !e.workedCases.every(c =>
+    requiredFields(c, ['title', 'facts', 'calculation', 'takeaway']),
+  ))) {
+    throw new Error('请补全案例标题、已知条件、演算步骤与实务结论')
   }
   if (Array.isArray(e.sourceIds) && e.sourceIds.some(id => !sources.some(s => s.id === id))) {
     throw new Error('来源编号须在官方来源目录中')
@@ -70,6 +141,19 @@ export function validateEntry(e: unknown): asserts e is Entry {
   if (e.taxBookDiffs !== undefined && (!Array.isArray(e.taxBookDiffs) || !e.taxBookDiffs.every(d =>
     requiredFields(d, ['item', 'accounting', 'tax', 'diffType', 'adjustment']),
   ))) throw new Error('请补全差异事项、两种口径、差异类型及调整方向')
+}
+
+// Normalize only editable form values. Preserve nested material verbatim on save.
+export function cleanEntryDraft(entry: Entry): Entry {
+  const clean = { ...entry }
+  for (const key of ['chapter', 'subChapter'] as const) {
+    if (entry[key]?.trim()) clean[key] = entry[key].trim()
+    else delete clean[key]
+  }
+  for (const key of ['keyRules', 'nuancesAndPitfalls', 'tags', 'englishTerms', 'relatedIds', 'complianceRedlines'] as const) {
+    if (entry[key]) clean[key] = entry[key].map(s => s.trim()).filter(Boolean)
+  }
+  return clean
 }
 
 export function downloadFile(filename: string, content: string) {

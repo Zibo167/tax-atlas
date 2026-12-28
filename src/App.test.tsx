@@ -6,7 +6,8 @@ import { MemoryRouter } from 'react-router-dom'
 import App from './App'
 import { DataProvider } from './data'
 import { searchLibrary } from './libraryIndex'
-import { library } from './studioModel'
+import { library, sources } from './studioModel'
+import { chinaTaxCoverage, statutoryTaxes } from './libraryModules'
 import { matrices, plannerNames } from './catalog'
 
 beforeAll(()=>{
@@ -33,7 +34,7 @@ function visit(route='/'){
 }
 
 it.each([
-  ['2023年第30号','cn-iit-comprehensive'],
+  ['2023年第30号','cn-iit-bonus-equity'],
   ['wash sale','us-fed-loss-harvesting'],
   ['LTCG','us-fed-invest-core'],
   ['LOB','eu-us-dta-lob'],
@@ -48,22 +49,129 @@ it('opens global search and routes from a highlighted result to its calculator',
   await user.keyboard('{Control>}k{/Control}')
   const dialog=screen.getByRole('dialog')
   await user.type(within(dialog).getByRole('textbox'),'2023年第30号')
-  await user.click(within(dialog).getByText(/年终奖盲区/))
+  await user.click(within(dialog).getByText(/年终奖六大盲区/))
   expect(document.querySelector('article mark')?.textContent).toBe('2023年第30号')
-  await user.click(within(screen.getByRole('dialog')).getByRole('link',{name:/工资与年终奖/}))
+  expect(screen.queryByRole('dialog')).toBeNull()
+  await user.click(within(screen.getByRole('article')).getByRole('link',{name:/工资与年终奖/}))
   expect(await screen.findByText('建议年终奖')).toBeTruthy()
 })
 
-it('filters by jurisdiction, displays both journal sides and tax adjustments',async()=>{
+it('opens the complete handbook with a navigable table of contents for the active article',async()=>{
   const user=visit('/library')
-  await user.click(screen.getByRole('button',{name:/T1 中国会计/}))
-  const articles=document.querySelectorAll('.entry-card')
-  expect(articles).toHaveLength(library.filter(e=>e.domain==='accounting').length)
-  await user.click(articles[0])
-  const dialog=within(screen.getByRole('dialog'))
-  expect(dialog.getAllByText('贷').length).toBeGreaterThan(0)
-  expect(dialog.getAllByText('借').length).toBeGreaterThan(0)
-  expect(dialog.getByText('差异与调整')).toBeTruthy()
+  expect(library).toHaveLength(72)
+  expect(sources).toHaveLength(34)
+  expect(statutoryTaxes).toHaveLength(18)
+  expect(chinaTaxCoverage(library)).toBe('18/18')
+  expect(chinaTaxCoverage(library.filter(e=>!e.taxType.startsWith('增值税')))).toBe('17/18')
+  const tree=screen.getByRole('navigation',{name:'章节目录'})
+  expect([...tree.querySelectorAll('.volume>summary small')].map(n=>n.textContent)).toEqual(['32 篇','15 篇','15 篇','10 篇'])
+  await user.click(within(tree).getByRole('button',{name:'全部展开'}))
+  expect(tree.querySelectorAll('details:not([open])')).toHaveLength(0)
+  expect([...tree.querySelectorAll('.topics button')].map(b=>b.getAttribute('title'))).toEqual(library.map(e=>e.title))
+  const article=screen.getByRole('article')
+  expect(article.querySelector('h2')?.textContent).toBe(library[0].title)
+  expect(article.querySelectorAll('.framework dt')).toHaveLength(3)
+  expect(article.querySelector('.framework')?.textContent).toContain(library[0].legalFramework!.taxBaseAndFormula)
+  const table=within(article).getByRole('table',{name:library[0].rateTable!.caption})
+  expect(table.querySelectorAll('tbody tr')).toHaveLength(library[0].rateTable!.rows.length)
+  expect(within(table).getByText('13%（基本税率）')).toBeTruthy()
+  expect(article.querySelector('.redline')?.textContent).toBe(library[0].complianceRedlines![0])
+  expect(article.querySelectorAll('.source-link')).toHaveLength(library[0].sourceIds.length)
+  const toc=within(article).getByRole('navigation',{name:'本篇目录'})
+  expect([...toc.querySelectorAll('a')].map(a=>a.textContent)).toEqual(
+    ['构成要素','税率速查表','核心规则','细枝末节','合规红线','官方来源'])
+  for(const link of toc.querySelectorAll('a')) expect(article.querySelector(link.hash)).toBeTruthy()
+  expect(within(article).queryByRole('button',{name:/上一章/})).toBeNull()
+})
+
+it('reads across chapter groups, follows related links and returns via the tree',async()=>{
+  const user=visit('/library')
+  const tree=screen.getByRole('navigation',{name:'章节目录'})
+  await user.click(within(tree).getByRole('button',{name:'关税与跨境电商进口税'}))
+  expect(screen.getByRole('article').querySelector('h2')?.textContent).toBe(library[7].title)
+  await user.click(screen.getByRole('button',{name:/下一章/}))
+  expect(tree.querySelector('[aria-current]')?.getAttribute('title')).toBe(library[8].title)
+  expect(tree.querySelector('.chapter[open] summary')?.textContent).toContain('第二编 中国企业所得税法')
+  await user.click(screen.getByRole('button',{name:/上一章/}))
+  expect(tree.querySelector('[aria-current]')?.getAttribute('title')).toBe(library[7].title)
+  await user.click(within(tree).getByRole('button',{name:'增值税 · 总则与税率'}))
+  await user.click(within(screen.getByRole('article')).getByRole('button',{name:/增值税会计处理规定/}))
+  expect(tree.querySelector('[aria-current]')?.textContent).toBe('增值税全套会计核算')
+})
+
+it('does not substitute the first article for an unknown or filtered-out link',async()=>{
+  const user=visit('/library?entry=missing-draft')
+  expect(screen.queryByRole('article')).toBeNull()
+  await user.click(screen.getByRole('button',{name:'查看全部词条'}))
+  expect(screen.getByRole('article').querySelector('h2')?.textContent).toBe(library[0].title)
+  cleanup()
+  const second=visit('/library?entry=cn-vat-2026-core&group=ACC')
+  expect(screen.queryByRole('article')).toBeNull()
+  await second.click(screen.getByRole('button',{name:'清除筛选并阅读'}))
+  expect(screen.getByRole('article').querySelector('h2')?.textContent).toBe(library[0].title)
+})
+
+it('filters by status and tag and resets filters without losing the query',async()=>{
+  const user=visit('/library?q=增值税')
+  await user.selectOptions(screen.getByLabelText('效力状态'),'2026新法施行')
+  await user.selectOptions(screen.getByLabelText('实务标签'),'流转税')
+  const matches=searchLibrary(library,'增值税')
+  const filtered=matches.filter(e=>e.status==='2026新法施行'&&e.tags.includes('流转税'))
+  expect(document.querySelectorAll('.entry-card')).toHaveLength(filtered.length)
+  await user.click(screen.getByRole('button',{name:'重置筛选'}))
+  expect(document.querySelectorAll('.entry-card')).toHaveLength(matches.length)
+})
+
+it('filters the card stream and opens a full reader with both journal sides and tax adjustments',async()=>{
+  const user=visit('/library')
+  await user.click(screen.getByRole('button',{name:'检索流'}))
+  expect(document.querySelectorAll('.entry-card')).toHaveLength(72)
+  await user.selectOptions(screen.getByLabelText('司法辖区'),'ACC')
+  expect(document.querySelectorAll('.entry-card')).toHaveLength(15)
+  await user.selectOptions(screen.getByLabelText('内容性质'),'会计分录')
+  expect(document.querySelectorAll('.entry-card')).toHaveLength(library.filter(e=>e.domain==='accounting'&&(e.journalEntries?.length||e.category==='会计分录')).length)
+  await user.click(screen.getByRole('button',{name:/企业会计准则第14号/}))
+  const article=within(screen.getByRole('article'))
+  expect(article.getAllByText('贷').length).toBeGreaterThan(0)
+  expect(article.getAllByText('借').length).toBeGreaterThan(0)
+  expect(article.getByText('差异与调整')).toBeTruthy()
+  expect(article.queryByRole('link',{name:'构成要素'})).toBeNull()
+  expect(screen.queryByRole('dialog')).toBeNull()
+})
+
+it('highlights a calculation inside strong text, returns to results and switches back to the handbook',async()=>{
+  const user=visit('/library')
+  await user.type(screen.getByLabelText('搜索知识库'),'14.75 万元')
+  const card=document.querySelector('.entry-card')!
+  expect(card.querySelector('strong mark')?.textContent).toBe('14.75 万元')
+  expect(card.textContent).not.toContain('**')
+  await user.click(card)
+  const article=screen.getByRole('article')
+  expect(article.textContent).not.toContain('**')
+  expect(article.querySelector('.worked-case strong mark')?.textContent).toBe('14.75 万元')
+  expect([...article.querySelectorAll('.worked-case dt')].map(n=>n.textContent)).toEqual(['已知条件','演算步骤','实务结论'])
+  expect(article.querySelector('.atlas-table strong')).toBeTruthy()
+  await user.click(screen.getByRole('button',{name:/返回检索结果/}))
+  expect(screen.getByRole('status').textContent).toContain('1 篇匹配词条')
+  await user.click(screen.getByRole('button',{name:'百科目录'}))
+  expect(screen.getByRole('article').querySelector('h2')?.textContent).toContain('税前扣除限额')
+})
+
+it('preserves handbook details when editing the taxonomy and redlines locally',async()=>{
+  const user=visit('/studio?tab=knowledge&entry=cn-vat-2026-core')
+  const chapter=await screen.findByLabelText('所属编章')
+  await user.clear(chapter)
+  await user.type(chapter,'本地编章')
+  await user.type(screen.getByLabelText('子专题'),'测试')
+  await user.type(screen.getByLabelText(/合规红线/),'{Enter}**复核事项**')
+  await user.click(screen.getByRole('button',{name:'保存到本地'}))
+  await user.click(screen.getByRole('link',{name:/查看词条/}))
+  const article=screen.getByRole('article')
+  expect(article.querySelector('.breadcrumbs')?.textContent).toContain('本地编章')
+  expect(article.querySelector('.breadcrumbs')?.textContent).toContain('测试')
+  expect(article.querySelector('.redline strong')?.textContent).toBe('复核事项')
+  expect(article.querySelector('caption')?.textContent).toBe(library[0].rateTable!.caption)
+  expect(article.querySelector('.framework')?.textContent).toContain(library[0].legalFramework!.taxpayer)
 })
 
 it('publishes a local switch to the calculation and restores baseline after reset',async()=>{
@@ -115,6 +223,6 @@ it.each(Object.entries(plannerNames))('renders %s preset results, chart and comp
 
 it('routes directly to foreign tax credits from the matching article',async()=>{
   const user=visit('/library?entry=cn-iit-foreign-ftc')
-  await user.click(within(screen.getByRole('dialog')).getByRole('link',{name:/财产与投资/}))
+  await user.click(within(screen.getByRole('article')).getByRole('link',{name:/财产与投资/}))
   expect(await screen.findByText('境外股票与股息')).toBeTruthy()
 })

@@ -130,7 +130,7 @@ describe('Policy Studio · batch knowledge updates', () => {
     expect(library).toHaveLength(98)
     expect(new Set(library.map(e => e.id)).size).toBe(library.length)
     expect(library.every(e => e.chapter && e.subChapter && e.sourceIds.length)).toBe(true)
-    expect(sources).toHaveLength(67)
+    expect(sources).toHaveLength(88)
     expect(new Set(sources.map(source => source.id)).size).toBe(sources.length)
     expect(library.filter(e => e.rateTable)).toHaveLength(71)
     expect(library.flatMap(e => [...e.nuancesAndPitfalls, ...e.complianceRedlines ?? []])).toHaveLength(218)

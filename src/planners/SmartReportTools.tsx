@@ -69,7 +69,7 @@ export function ReportHeader({ input, rules, draft }: Omit<ReportProps, 'r'>) {
 export function ReportTable({ r }: { r: SmartReport }) {
   return <table className="report-print report-table" aria-label="四方案税负及现金流">
     <thead><tr>{planColumns.map(title => <th scope="col" key={title}>{title}</th>)}</tr></thead>
-    <tbody>{planRows(r).map(([name, ...values], index) => <tr key={name} data-best={r.plans[index] === r.best}>
+    <tbody>{planRows(r).map(([name, ...values], index) => <tr key={name} data-best={r.plans[r.order[index]] === r.best}>
       <th scope="row">{name}</th>{values.map((value, i) => <td key={planColumns[i + 1]}>{value}</td>)}
     </tr>)}</tbody>
   </table>

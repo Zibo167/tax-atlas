@@ -49,7 +49,7 @@ it('indexes the v3.0 chapters, official sources and complete tables in handbook 
   const tables = tableEntries(library)
   expect(library).toHaveLength(98)
   expect(tables).toHaveLength(71)
-  expect(sources).toHaveLength(67)
+  expect(sources).toHaveLength(88)
   expect(libraryModules.map(({ id }) => [
     library.filter(e => moduleId(e) === id).length,
     tables.filter(e => moduleId(e) === id).length,

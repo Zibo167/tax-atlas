@@ -154,7 +154,9 @@ describe('独立经营、公司薪红与车房合规', () => {
   })
 
   it('tests quarterly VAT, half surtax, the relief ceiling and small-scale scope', () => {
-    expect(smartDiagnostic({ ...owner, sideBusinessIncome: 1_200_000 }, cn).vat).toBe(0)
+    const edge = { ...owner, sideBusinessIncome: 1_200_000 }
+    expect(smartDiagnostic(edge, { ...cn, taxYear: 2025 }).vat).toBe(0)
+    expect(smartDiagnostic(edge, cn)).toMatchObject({ vat: 12_000, surtax: 420 })
     const above = smartDiagnostic({ ...owner, sideBusinessIncome: 2_800_000 }, cn)
     expect(above).toMatchObject({ vat: 28_000, surtax: 1680 })
     expect(above.sole).toMatchObject({ taxable: 2_734_720, relief: 317_250, iit: 574_402 })

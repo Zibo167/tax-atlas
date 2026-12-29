@@ -11,7 +11,7 @@ import { chinaTaxCoverage, statutoryTaxes } from './libraryModules'
 import { matrices, plannerNames, wizardTab } from './catalog'
 import { reviewCards } from './reviewCards'
 
-const coverageStats = ['98 篇词条','71 张速查表','67 条官方来源']
+const coverageStats = ['98 篇词条','71 张速查表','88 条官方来源']
 
 beforeAll(()=>{
   // jsdom lacks these layout and native dialog APIs.
@@ -68,7 +68,7 @@ it('opens global search and routes from a highlighted result to its calculator',
 it('opens the complete handbook with a navigable table of contents for the active article',async()=>{
   const user=visit('/library')
   expect(library).toHaveLength(98)
-  expect(sources).toHaveLength(67)
+  expect(sources).toHaveLength(88)
   const stats=document.querySelector('.library-stats')!.textContent
   for(const count of [...coverageStats,'11 个计算器']) expect(stats).toContain(count)
   expect(statutoryTaxes).toHaveLength(18)
@@ -301,7 +301,7 @@ it('publishes a local switch to the calculation and restores baseline after rese
   await user.click(await screen.findByRole('link',{name:'工资与年终奖'}))
   expect(await screen.findByText(/已关闭奖金单独计税/)).toBeTruthy()
   await user.click(screen.getByRole('link',{name:/本地草稿/}))
-  await user.click(await screen.findByRole('button',{name:'恢复官方基线'}))
+  await user.click(await screen.findByRole('button',{name:'恢复本站整理版'}))
   await user.click(screen.getByRole('link',{name:'税收筹划'}))
   await user.click(await screen.findByRole('link',{name:'工资与年终奖'}))
   expect(await screen.findByRole('slider',{name:/当前年终奖/})).toBeTruthy()
@@ -478,6 +478,165 @@ it('updates all four withholding rows, eligibility checks and related resources 
 })
 
 const metric=(label:string)=>screen.getByText(label,{selector:'dt'}).nextElementSibling!.textContent
+
+const editField=(label:RegExp|string,value:string|number)=>
+  fireEvent.change(screen.getByLabelText(label),{target:{value:String(value)}})
+
+it('T01 T02 T04 T06 · 所属期选择、单月和单季实填、出租不动产与过期阻断',async()=>{
+  visit('/planners?tool=cn-entity-switch')
+  await screen.findByLabelText('申报周期与测算范围')
+  editField('申报周期与测算范围','monthly')
+  editField('增值税所属年度',2025)
+  editField('所属期',12)
+  editField(/当月不含税销售额/,100000)
+  expect(metric('当期代收增值税')).toBe('¥0.00')
+  editField('增值税所属年度',2026)
+  editField('所属期',1)
+  expect(metric('当期代收增值税')).toBe('¥1,000.00')
+  editField('申报周期与测算范围','quarterly')
+  editField(/当季不含税销售额/,299999)
+  expect(metric('当期代收增值税')).toBe('¥0.00')
+  editField(/当季不含税销售额/,300001)
+  expect(metric('当期代收增值税')).toBe('¥3,000.01')
+  editField(/当季不含税销售额/,350000)
+  editField('交易类型','real_estate_rental')
+  expect(screen.getByRole('alert').textContent).toContain('出租不动产超出本工具范围')
+  expect(screen.queryByText('当期代收增值税')).toBeNull()
+  editField('交易类型','ordinary_taxable_goods')
+  expect(metric('当期代收增值税')).toBe('¥3,500.00')
+  editField('增值税所属年度',2028)
+  expect(screen.getByRole('alert').textContent).toContain('请复核')
+  expect(screen.queryByText('当期代收增值税')).toBeNull()
+})
+
+it('T03 T05 · 默认 2026 无开关，经营身份四季均分及旺季重算',async()=>{
+  visit('/planners?tool=cn-entity-switch')
+  expect((await screen.findByLabelText<HTMLSelectElement>('增值税所属年度')).value).toBe('2026')
+  expect(screen.queryByRole('checkbox',{name:/起征点|新法/})).toBeNull()
+  editField(/^全年不含税销售额元$/,1200000)
+  expect(metric('经营主体代收增值税')).toBe('¥12,000.00')
+  expect(metric('经营主体附加税费')).toBe('¥420.00')
+  expect(metric('个体户净到手')).toBe('¥931,428.50')
+  const region=screen.getByRole('region',{name:'分季增值税估算'})
+  expect(within(region).getAllByText('¥3,000.00')).toHaveLength(4)
+  editField('增值税所属年度',2025)
+  expect(metric('经营主体代收增值税')).toBe('¥0.00')
+  expect(metric('个体户净到手')).toBe('¥931,775.00')
+  editField('增值税所属年度',2026)
+  editField(/^全年不含税销售额元$/,600000)
+  editField(/^最高季度收入占比%$/,50)
+  expect(metric('经营主体代收增值税')).toBe('¥3,000.00')
+  expect(within(region).getAllByText('¥3,000.00')).toHaveLength(1)
+  editField('交易类型','land_use_transfer')
+  expect(screen.queryByText('经营主体代收增值税')).toBeNull()
+  expect(screen.getByRole('alert').textContent).toContain('转让土地使用权')
+})
+
+it('T03 T06 · 智能评估报告显示代收与附加，特殊交易不沿用旧额',async()=>{
+  const user=visit('/planners?tool=cn-smart-diagnostic')
+  await user.click(await screen.findByRole('button',{name:/主业\+独立副业/}))
+  editField(/副业或独立经营年收入/,1200000)
+  await user.click(screen.getByRole('button',{name:'查看税额明细与现金流口径'}))
+  const summary='全年代收增值税 ¥12,000，附加税费 ¥420'
+  expect(document.querySelector('#smart-tax-details')?.textContent).toContain(summary)
+  expect(document.querySelector('.report-footer')?.textContent).toContain('2026年第10号')
+  await user.click(screen.getByRole('button',{name:'复制 Markdown 摘要'}))
+  await screen.findByRole('button',{name:'已复制'})
+  expect(await navigator.clipboard.readText()).toContain(summary)
+  editField('经营交易类型','real_estate_rental')
+  expect(document.body.textContent).toContain('出租不动产超出本工具范围')
+  expect(document.querySelector('#smart-tax-details')?.textContent).not.toContain('全年代收增值税')
+})
+
+it.each(['entry','id'])('T03 · /library?%s=cn-vat-2026-core 保留两种词条链接',async key=>{
+  visit('/library?'+key+'=cn-vat-2026-core')
+  const article=await screen.findByRole('article')
+  expect(article.textContent).toContain('达到即全额计税')
+  expect(article.textContent).toContain('单季恰好30万元应计3,000元')
+  expect(article.textContent).toContain('2023–2025年')
+  expect(article.querySelector('a[href*="c5247434"]')).toBeTruthy()
+  expect(article.querySelector('a[href*="c5237365"]')).toBeTruthy()
+})
+
+it.each(['/compare?tab=vat','/studio?group=smallScaleVat','/studio?tab=expiry'])(
+  'T03 · %s 一致列出 2026 年临界值与衔接公告',async path=>{
+    visit(path)
+    await waitFor(()=>expect(document.body.textContent).toContain('达到即全额计税'))
+    expect(document.body.textContent).toContain('转让土地使用权')
+    expect(document.querySelector('a[href*="c5247434"]')).toBeTruthy()
+  })
+
+it.each(['entry','id'])('T07 · /library?%s=cn-iit-bonus-equity 人数 30、31 及异常，不推断完整资格',async key=>{
+  const user=visit('/library?'+key+'=cn-iit-bonus-equity')
+  const article=await screen.findByRole('article')
+  const result=()=>within(article).getByRole('status').textContent
+  expect(article.textContent).toContain('激励对象累计人数占最近 6 个月在职职工平均人数的比例不超过 30%')
+  expect(article.textContent).not.toMatch(/递延神政|稳赚税率差|单一员工占比/)
+  expect(result()).toContain('暂不能判断')
+  const average='最近 6 个月平均在职人数', count='累计激励人数'
+  editField(average,100)
+  editField(count,30)
+  expect(result()).toBe('人数条件通过，仍需核对其他条件。')
+  await user.click(within(article).getByRole('checkbox',{name:/审议批准/}))
+  expect(result()).not.toContain('符合资格')
+  editField(count,31)
+  expect(result()).toContain('人数条件不通过')
+  editField(count,30)
+  editField(average,'99.999999999999999')
+  expect(result()).toContain('人数条件不通过')
+  for(const invalid of ['','0','-1','NaN','Infinity','1e12','一百']){
+    editField(average,invalid)
+    expect(result()).toContain('暂不能判断')
+    expect(result()).not.toContain('符合资格')
+  }
+  editField(average,100)
+  for(const invalid of ['','0','-1','30.1','abc','Infinity']){
+    editField(count,invalid)
+    expect(result()).toContain('暂不能判断')
+    expect(result()).not.toContain('符合资格')
+  }
+  expect(article.textContent).toMatch(/行权不超过 10 年.*限制性股票.*解禁后持有满 1 年.*奖励行业限制.*递延备案/)
+  expect(localStorage.length).toBe(0)
+})
+
+it('T08 · 国内法双居民时暂停个人建议，查表与清单独立，解除和重新触发即时更新',async()=>{
+  visit('/compare?tab=wizard')
+  const warning=await screen.findByRole('alert')
+  for(const fact of ['中美居民身份冲突','190 天','120 天','185 天','公民','绿卡','可排除天数','第四条第二款','主管当局协商','受益所有人','暂停个人']){
+    expect(warning.textContent).toContain(fact)
+  }
+  expect(warning.textContent).not.toMatch(/10%|提交.*W-8BEN|W-9/)
+  const lookup=screen.getByRole('region',{name:'双边协定预提税速查'})
+  expect(within(lookup).getAllByText('独立查表示例，未带入上方身份')).toHaveLength(2)
+  for(const selector of ['.wizard-rates','.wizard-checks']){
+    const element=lookup.querySelector(selector)!
+    const block=selector==='.wizard-rates'?element.parentElement!:element
+    expect(block.previousElementSibling?.textContent).toBe('独立查表示例，未带入上方身份')
+  }
+  expect(lookup.textContent).not.toMatch(/提交.*W-8BEN|凭 W-8BEN|你.*10%/)
+  editField('美国当年停留天数',30)
+  expect(screen.queryByRole('alert')).toBeNull()
+  expect(screen.getByText('SPT 加权 95 天')).toBeTruthy()
+  expect(screen.getByText(/未同时触发/)).toBeTruthy()
+  expect(document.body.textContent).not.toContain('暂停个人')
+  editField('美国当年停留天数',120)
+  expect(screen.getByRole('alert').textContent).toContain('185 天')
+  editField('中国停留天数',182)
+  expect(screen.queryByRole('alert')).toBeNull()
+  expect(screen.getByText('中国非居民')).toBeTruthy()
+})
+
+it('T12 · 美国投资税单身 60000 工资与 10000 普通长期净利得，联邦税 667.50',async()=>{
+  visit('/planners?tool=us-invest-tax')
+  expect((await screen.findByLabelText<HTMLSelectElement>('联邦申报身份')).value).toBe('single')
+  editField(/工资等普通收入/,60000)
+  editField(/短期净利得/,0)
+  editField(/长期净利得/,10000)
+  expect(metric('普通应税所得')).toBe('$43,900.00')
+  expect(metric('长期利得与合格股息税')).toBe('$667.50')
+  expect(document.body.textContent).toContain('标准扣除 $16,100.00')
+  expect(document.body.textContent).toContain('0% 档计入 $5,550.00，15% 档计入 $4,450.00')
+})
 
 it('links the equity chapter both ways and keeps local scenarios across the three modes',async()=>{
   const user=visit('/library?entry=us-fed-equity-comp')
@@ -656,7 +815,7 @@ it('recalculates the diagnostic with a local health insurance cap and resets to 
   await user.click(screen.getByRole('link',{name:'税收筹划'}))
   expect(await savings()).not.toBe(initial)
   await user.click(screen.getByRole('link',{name:/本地草稿/}))
-  await user.click(await screen.findByRole('button',{name:'恢复官方基线'}))
+  await user.click(await screen.findByRole('button',{name:'恢复本站整理版'}))
   await user.click(screen.getByRole('link',{name:'税收筹划'}))
   expect(await savings()).toBe(initial)
 })

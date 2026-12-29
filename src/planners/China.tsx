@@ -2,10 +2,12 @@ import { useState, type ComponentProps } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { sources, type CnRules } from '../data'
 import {
-  aShareDividend, compareEntities, coupleAllocation, entityCurve, equityIncentive,
+  aShareDividend, compareEntities, coupleAllocation, entityCurve, entityVat, equityIncentive,
   foreignTaxCredit, housingRental, salaryBonus, secondHandHousing, sideSettlement,
   type CoupleInput, type EntityInput, type SalaryInput, type SideInput,
 } from '../engines/cnTaxEngine'
+import { ordinarySale, transactions, vatForPeriod, vatPolicy, type Frequency, type Transaction } from '../engines/cnVat'
+import { VatReferences } from '../VatReferences'
 import { Chart, Check, Choice, Details, Num, Planner } from './Kit'
 import { money, pct } from './format'
 
@@ -113,51 +115,91 @@ function Couple({ rules }: Props) {
 function Entity({ rules }: Props) {
   const vat = rules.smallScaleVat
   const cit = rules.smallLowProfitEnterprise
-  const scenario = { revenue: 350_000, salary: 0, costRate: 0.1, soleFees: 3000, companyFees: 12_000, peakShare: 0.25, taxAtThreshold: false } satisfies EntityInput
-  const { v, set, num, change } = useForm<EntityInput & { peakShare: number }>(scenario)
+  const scenario: Required<EntityInput> & { mode: Frequency | 'annual', period: number, sales: number } = {
+    revenue: 350_000, salary: 0, costRate: 0.1, soleFees: 3000, companyFees: 12_000, peakShare: 0.25,
+    year: rules.taxYear, transaction: ordinarySale.transaction, mode: 'annual', period: 1, sales: 0,
+  }
+  const { v, set, num, change } = useForm(scenario)
+  const monthly = v.mode === 'monthly'
+  const presets = <>
+      <button onClick={() => set(scenario)}>年入 35 万自由职业者</button>
+      <button onClick={() => set({ ...scenario, salary: 260_000, revenue: 800_000, peakShare: 0.5 })}>旺季集中收款</button>
+      <button onClick={() => set({ ...scenario, revenue: 3_500_000, costRate: 0.03 })}>公司利润临界点</button>
+    </>
+  const inputs = <>
+    <Choice label="增值税所属年度" value={String(v.year)} options={{2023:'2023',2024:'2024',2025:'2025',2026:'2026',2027:'2027',2028:'2028 · 待复核'}}
+      onChange={year => change({ year: Number(year) })}/>
+    <Choice label="申报周期与测算范围" value={v.mode}
+      options={{ annual: '按季申报 · 全年身份对比', quarterly: '按季申报 · 单季核算', monthly: '按月申报 · 单月核算' }}
+      onChange={mode => change({ mode: mode as typeof v.mode, period: 1, sales: 0 })}/>
+    <Choice label="交易类型" value={v.transaction} options={transactions}
+      onChange={transaction => change({ transaction: transaction as Transaction })}/>
+    {v.mode === 'annual' ? <>
+      {num('revenue', '全年不含税销售额', { step: 0.01 })}
+      <input type="range" className="w-full" min={0} max={vat.annualSmallScaleLimit} aria-label="全年不含税销售额滑块"
+        value={v.revenue} onChange={e => change({ revenue: Number(e.target.value) })}/>
+      {num('salary', '已有税前年薪')}
+      <Num label="可凭票扣除的成本率" unit="%" max={100} value={percentage(v.costRate)} onChange={n => change({ costRate: n / 100 })}/>
+      {num('soleFees', '个体户年度运营与记账费')}
+      {num('companyFees', '公司年度运营与记账费')}
+      <Num label="最高季度收入占比" unit="%" min={25} max={100} slider value={percentage(v.peakShare)} onChange={n => change({ peakShare: n / 100 })}/>
+      <p>按最高季度占比估算，其余三季均分，尾差按分分配。仅增值税按所选年度切换，其他税种采用本站 {rules.taxYear} 年参数。</p>
+    </> : <>
+      <Choice label="所属期" value={String(v.period)} onChange={period => change({ period: Number(period) })}
+        options={Object.fromEntries(Array.from({ length: monthly ? 12 : 4 }, (_, i) => [i + 1, (i + 1) + (monthly ? ' 月' : ' 季度')]))}/>
+      {num('sales', monthly ? '当月不含税销售额' : '当季不含税销售额', { step: 0.01 })}
+      <p>填写该期全部不含税销售额。单期核算不推算全年收入或净到手。</p>
+    </>}
+    <p>仅限小规模纳税人、普通应税交易、仅开普票、符合减征且无其他增值税优惠。</p>
+  </>
+  const basis = <><VatReferences rules={rules} charges/><br/>{rules.individualBusiness.docNumber} · 《企业所得税法》</>
+  const warning = '雇佣工资不得伪装成经营所得。禁止虚开发票或拆分主体套用优惠。公司薪酬须与真实工作匹配，分红需满足法定条件。'
+  const common = { presets, inputs, basis, warning }
+  const assessment = v.mode === 'annual' ? entityVat(v, rules) : vatForPeriod({
+    ...ordinarySale, transaction: v.transaction, sales: v.sales, year: v.year, frequency: v.mode, index: v.period,
+  }, rules)
+  if (!assessment.ok) return <Planner {...common} metrics={[]}>
+    <p role="alert" className="rule-alert">{assessment.reason}</p>
+  </Planner>
+  const policy = 'periods' in assessment ? assessment.periods[0].policy : assessment.policy
+  const explanation = <p className="rule-alert"><strong>{v.year} 年 · 按{monthly ? '月' : '季'}申报</strong>　
+    {policy.taxableWhen === '>=' ? '未达到起征点免征，达到' : '不超过门槛免征，超过'} {money(policy.threshold)} 即全额按 {pct(policy.rate)} 计税。
+    依据{policy.basis}。附加按综合 {pct(vat.surtaxCombinedRate)} 估算，月不超过 10 万元或季不超过 30 万元免两项教育附加，仅计城建税
+    （按 {pct(Math.min(vat.cityMaintenanceRate, vat.surtaxCombinedRate))} 估算）。{vat.sixTaxesTwoFeesHalfRelief && '六税两费减征 ' + pct(vat.sixTaxesTwoFeesReliefFactor) + '。'}请核对所在地税率。</p>
+  if (!('periods' in assessment)) return <Planner {...common} metrics={[
+    ['当期代收增值税', money(assessment.vat)], ['当期附加税费', money(assessment.surtax)],
+    ['当期不含税销售额', money(assessment.sales)], ['增值税判断', assessment.taxable ? '全额计税' : '免征'],
+  ]}>{explanation}</Planner>
   const result = compareEntities(v, rules)
-  const lawVat = v.taxAtThreshold ? result.vat : compareEntities({ ...v, taxAtThreshold: true }, rules).vat
   const { personal, sole, company } = result
   const { optimal, allDividend } = company
   const { curve, breakEven } = entityCurve(v, rules)
   const best = Math.max(personal.net, sole.net, optimal.net)
   const bestName = best === personal.net ? '个人' : best === sole.net ? '个体户' : '公司'
   const bestTax = best === personal.net ? personal.tax : result.surtax + (best === sole.net ? sole.tax : optimal.tax)
-  return <Planner
-    presets={<>
-      <button onClick={() => set(scenario)}>年入 35 万自由职业者</button>
-      <button onClick={() => set({ ...scenario, salary: 260_000, revenue: 800_000, peakShare: 0.5 })}>旺季集中收款</button>
-      <button onClick={() => set({ ...scenario, revenue: 3_500_000, costRate: 0.03 })}>公司利润临界点</button>
-    </>}
-    inputs={<>
-      {num('revenue', '全年不含税销售额', { max: vat.annualSmallScaleLimit, slider: true })}
-      {num('salary', '已有税前年薪')}
-      <Num label="可凭票扣除的成本率" unit="%" max={100} value={percentage(v.costRate)} onChange={n => change({ costRate: n / 100 })}/>
-      {num('soleFees', '个体户年度运营与记账费')}
-      {num('companyFees', '公司年度运营与记账费')}
-      <Num label="最高季度收入占比" unit="%" min={25} max={100} slider value={percentage(v.peakShare)} onChange={n => change({ peakShare: n / 100 })}/>
-      <Check label="达到起征点当季即征税（新法）" checked={!!v.taxAtThreshold} onChange={taxAtThreshold => change({ taxAtThreshold })}/>
-      <p className="rule-alert"><strong>起征点口径差异</strong>　基线按季度销售额不超过 {money(vat.quarterlyExemptionSales)} 免税。按
-        <a className="underline" href={vat.vatLawUrl} target="_blank" rel="noreferrer">《增值税法》第二十三条</a>及
-        <a className="underline" href={vat.transitionUrl} target="_blank" rel="noreferrer">衔接公告</a>，达到起征点即全额计税，临界值请勾选新法复核。</p>
-    </>}
+  return <Planner {...common}
     metrics={[
       ['个人净到手', money(personal.net)], [bestName + '最高净到手', money(best)],
       ['较个人增加', money(best - personal.net)], ['最优路径税负率', rate(bestTax, v.revenue)],
     ]}
-    basis={rules.individualBusiness.docNumber + ' · ' + vat.docNumber + ' · 《企业所得税法》'}
-    warning="雇佣工资不得伪装成经营所得。禁止虚开发票或拆分主体套用优惠。公司薪酬须与真实工作匹配，分红需满足法定条件。"
   >
-    {lawVat !== result.vat && <p className="rule-alert"><strong>正好达到起征点。</strong> 按新法应计增值税 {money(lawVat)}，与基线 {money(result.vat)} 有差异。请勾选新法以重算净到手。</p>}
     <Details rows={[
+      ['经营主体代收增值税', money(result.vat)], ['经营主体附加税费', money(result.surtax)],
       ['个人新增个税', money(personal.tax)], ['个体户净到手', money(sole.net)],
       ['公司最优净到手', money(optimal.net)], ['个体户首次胜过个人', breakEven === null ? '图示上限内未出现' : '年入 ' + money(breakEven)],
     ]}/>
+    {explanation}
+    <div className="table-shell" tabIndex={0} role="region" aria-label="分季增值税估算">
+      <table className="atlas-table">
+        <thead><tr><th>估算期</th><th>不含税销售额</th><th>代收增值税</th><th>附加税费</th></tr></thead>
+        <tbody>{result.periods.map((p, i) => <tr key={i}><th scope="row">{i ? '其余季 ' + i : '最高季'}</th>
+          <td>{money(p.sales)}</td><td>{money(p.vat)}</td><td>{money(p.surtax)}</td></tr>)}</tbody>
+      </table>
+    </div>
     <Chart title="年销售额与各路径净到手" data={curve} x="revenue" series={{ personal: '个人劳务', sole: '个体户', company: '一人公司' }}
-      marker={breakEven !== null && breakEven >= curve[0].revenue ? { x: breakEven, label: '拐点' } : undefined}/>
+      marker={breakEven !== null && curve.length > 0 && breakEven >= curve[0].revenue ? { x: breakEven, label: '拐点' } : undefined}/>
     <p>横轴为全年不含税销售额。转为个体户后，净到手首次超过个人的收入按整元计算。跨过增值税起征点后优势可能再次变化。</p>
     <Details rows={[
-      ['经营主体代收增值税', money(result.vat)], ['经营主体附加税费', money(result.surtax)],
       ['个体户经营所得税', money(sole.tax)], ['其中已减免', money(sole.relief)],
       ['公司不发薪时利润', money(result.profit)], ['不发薪时企业所得税', money(allDividend.cit.tax)],
       ['建议年薪', money(optimal.salary)], ['新增工资个税', money(optimal.salaryTax)],
@@ -277,8 +319,15 @@ function Equity({ rules }: Props) {
 
 function Rental({ rules }: Props) {
   const { v, num, set } = useForm({ rent: 6000, repairs: 1200 })
+  const [month, setMonth] = useState(1)
   const r = rules.propertyAndInvestment.housingRental
-  const result = housingRental(v.rent, v.repairs, rules)
+  const selector = <Num label={rules.taxYear + ' 年所属月份'} value={month} min={1} max={12} step={1} onChange={setMonth}/>
+  if (!vatPolicy({ year: rules.taxYear, frequency: 'monthly', index: month }, rules)) {
+    return <Planner inputs={selector} presets={null} metrics={[]} basis={<VatReferences rules={rules}/>} warning="请核对本地参数。">
+      <p role="alert">该月超出已核实或本地设定的适用期间，请复核住房租赁政策。</p>
+    </Planner>
+  }
+  const result = housingRental(v.rent, v.repairs, rules, month)
   return <Planner
     presets={<>
       <button onClick={() => set({ rent: 3500, repairs: 0 })}>月租 3500 元</button>
@@ -286,15 +335,16 @@ function Rental({ rules }: Props) {
       <button onClick={() => set({ rent: 120_000, repairs: 0 })}>高额月租</button>
     </>}
     inputs={<>
+      {selector}
       {num('rent', '月均不含税住房租金')}
       {num('repairs', '当月可扣修缮费（含结转）')}
-      <p>假设当月仅有这笔应税交易。月销售额达到 {money(r.monthlyVatThreshold)} 时，按 {pct(r.reducedVatRate)} 计增值税。</p>
+      <p>仅估算自然人出租住房，假设当月仅有这笔交易。一次收租按租赁期月均分摊。月销售额达到 {money(r.monthlyVatThreshold)} 时，按住房专门规则减按 {pct(r.reducedVatRate)} 计增值税。</p>
     </>}
     metrics={[
       ['查账三税合计', money(result.total)], ['核定综合参考', money(result.assessed)],
       ['当月修缮扣除', money(result.repairsDeducted)], ['查账税负率', rate(result.total, v.rent)],
     ]}
-    basis={<><a className="underline" href={rules.smallScaleVat.transitionUrl} target="_blank" rel="noreferrer">财政部 税务总局公告2026年第10号</a> · 财税〔2008〕24号</>}
+    basis={<><a className="underline" href={rules.smallScaleVat.transitionUrl} target="_blank" rel="noreferrer">财政部 税务总局公告2026年第10号第一条、第三条第（三）项第4点</a> · <a className="underline" href={rules.smallScaleVat.administrationUrl} target="_blank" rel="noreferrer">税务总局公告2026年第4号第二条</a> · 财税〔2008〕24号</>}
     warning="修缮费须有真实凭证。核定综合征收率仅作地区参考，适用条件与计税方式由主管税务机关确定。"
   >
     <Chart title="查账税费构成" kind="bar" x="name" series={{ tax: '当月税额' }}

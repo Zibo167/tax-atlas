@@ -20,6 +20,24 @@ afterEach(() => {
   window.sessionStorage.clear()
 })
 
+it('T06 · 旧快照与含租赁类型的新快照同存，恢复后仍排除普通交易税率', async () => {
+  const user = userEvent.setup()
+  const restore = vi.fn()
+  const rental = { ...business, transaction: 'real_estate_rental' as const }
+  const view = (input: typeof employee) => <SmartSnapshots input={input} rules={rules} onRestore={restore}/>
+  const { rerender, unmount } = render(view(business))
+  await user.click(pin())
+  rerender(view(rental))
+  await user.click(pin())
+  unmount()
+  render(view(employee))
+  await user.click(button('恢复快照 1'))
+  expect(restore).toHaveBeenLastCalledWith(business)
+  await user.click(button('恢复快照 2'))
+  expect(restore).toHaveBeenLastCalledWith(rental)
+  expect(smartDiagnostic(restore.mock.lastCall![0], rules).soleReason).toContain('出租不动产超出本工具范围')
+})
+
 it('compares up to three sets of assumptions, restores them and clears only tab snapshots', async () => {
   const user = userEvent.setup()
   const restore = vi.fn()

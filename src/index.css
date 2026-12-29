@@ -214,3 +214,19 @@ kbd{font-size:12px;color:var(--muted)}
  .hero .searchbar{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.policy-list{display:grid;gap:12px;padding:16px;background:var(--soft);border-radius:12px;margin:16px 0;font-size:.9rem;overflow-wrap:anywhere}
+.policy-list strong{color:var(--ink);margin-right:12px}
+.policy-list span{color:var(--amber)}
+.policy-list a{display:block;color:var(--green);text-decoration:underline;text-underline-offset:3px}
+.rule-changes,.ps-list article{overflow-wrap:anywhere}
+.source-filter{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.source-filter button[aria-pressed=true]{background:var(--brand);color:var(--card)}
+
+.search-group{font-size:14px;color:var(--green);padding:8px 12px}
+.search-detail,.atlas-hits a span{display:block;white-space:normal;overflow-wrap:anywhere;color:var(--muted)}
+.atlas-hits{padding:16px 20px;margin-block:12px}
+.atlas-hits h2{font-size:16px}
+.atlas-hits a{display:block;padding:10px 0;color:var(--green);border-top:1px solid var(--line);margin-top:6px;overflow-wrap:anywhere}
+.atlas-hits a:hover{text-decoration:underline}
+.atlas-hits span{font-size:14px}

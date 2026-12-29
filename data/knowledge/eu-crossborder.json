@@ -487,6 +487,12 @@
         "实务盲区"
       ],
       "sourceIds": [
+        "uk-dividends",
+        "uk-cgt",
+        "uk-sdlt",
+        "uk-fig",
+        "uk-badr",
+        "uk-long-iht",
         "uk-hmrc",
         "uk-hmrc-iht-sdlt"
       ],
@@ -873,6 +879,13 @@
         "个人筹划"
       ],
       "sourceIds": [
+        "uk-hmrc",
+        "uk-dividends",
+        "uk-cgt",
+        "uk-sdlt",
+        "uk-fig",
+        "uk-badr",
+        "uk-long-iht",
         "uk-hmrc-iht-sdlt",
         "fr-dgfip-personal-2026",
         "de-bmf-bzst",

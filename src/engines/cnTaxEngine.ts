@@ -1,4 +1,5 @@
 import type { CnRules } from '../data'
+import { estimatedQuarters, quarterlyVat, taxableAt, vatPolicy, type Transaction } from './cnVat'
 
 type Brackets = CnRules['comprehensiveIncome']['brackets']
 const positive = (n: number) => Math.max(0, n)
@@ -206,15 +207,10 @@ export function salaryDividendMix(profit: number, existingSalary: number, rules:
   return { allDividend, optimal, saving: allDividend.tax - optimal.tax }
 }
 
-export function smallScaleVat(quarters: number[], rules: CnRules, taxAtThreshold = false) {
-  const r = rules.smallScaleVat
-  // Fractional quarter weights can produce a few floating-point ulps of
-  // error at the exemption cliff. Compare monetary sales rounded to fen.
-  const taxableSales = quarters.map(cents).reduce((sum, sales) =>
-    (taxAtThreshold ? sales >= r.quarterlyExemptionSales : sales > r.quarterlyExemptionSales)
-      ? sum + sales : sum, 0)
-  const vat = taxableSales * r.reducedRate
-  const surtax = vat * r.surtaxCombinedRate * (r.sixTaxesTwoFeesHalfRelief ? 1 - r.sixTaxesTwoFeesReliefFactor : 1)
+export function smallScaleVat(quarters: number[], rules: CnRules, year = rules.taxYear) {
+  const assessed = quarterlyVat(quarters, year, rules, 'ordinary_taxable_goods')
+  if (!assessed.ok) throw new RangeError(assessed.reason)
+  const { vat, surtax, taxableSales } = assessed
   return { vat, surtax, taxableSales }
 }
 
@@ -225,7 +221,13 @@ export interface EntityInput {
   soleFees: number
   companyFees: number
   peakShare?: number
-  taxAtThreshold?: boolean
+  year?: number
+  transaction?: Transaction
+}
+
+export function entityVat(input: EntityInput, rules: CnRules) {
+  return quarterlyVat(estimatedQuarters(input.revenue, input.peakShare),
+    input.year ?? rules.taxYear, rules, input.transaction ?? 'ordinary_taxable_goods')
 }
 
 function quarterWeights(peakShare = 0.25) {
@@ -234,9 +236,10 @@ function quarterWeights(peakShare = 0.25) {
 }
 
 function compareIndividual(input: EntityInput, rules: CnRules) {
-  const { revenue, costRate, salary, soleFees, peakShare, taxAtThreshold } = input
-  const quarters = quarterWeights(peakShare).map(share => revenue * share)
-  const { vat, surtax } = smallScaleVat(quarters, rules, taxAtThreshold)
+  const { revenue, costRate, salary, soleFees } = input
+  const assessed = entityVat(input, rules)
+  if (!assessed.ok) throw new RangeError(assessed.reason)
+  const { vat, surtax, periods } = assessed
   // Sales exclude VAT. Output VAT is collected on top and remitted, so it is
   // not subtracted twice. The same underlying cash costs apply in every path.
   const cash = revenue * (1 - costRate)
@@ -248,7 +251,7 @@ function compareIndividual(input: EntityInput, rules: CnRules) {
   const taxable = positive(profit - (salary > 0 ? 0 : rules.individualBusiness.ownerBasicDeductionAnnual))
   const soleTax = businessTax(taxable, rules)
   const sole = { ...soleTax, taxable, net: profit - soleTax.tax }
-  return { personal, sole, vat, surtax, cash }
+  return { personal, sole, vat, surtax, cash, periods }
 }
 
 export function compareEntities(input: EntityInput, rules: CnRules) {
@@ -259,8 +262,9 @@ export function compareEntities(input: EntityInput, rules: CnRules) {
 }
 
 export function entityCurve(input: EntityInput, rules: CnRules) {
-  const max = 3_500_000
-  const step = 50_000
+  const max = Math.min(3_500_000, Math.floor(rules.smallScaleVat.annualSmallScaleLimit))
+  if (max < 1) return { curve: [], breakEven: null }
+  const step = Math.min(50_000, max)
   const weights = quarterWeights(input.peakShare)
   const { smallScaleVat: vat, individualBusiness: sole, comprehensiveIncome: inc } = rules
   // Find the first profitable whole yuan. The sign can change several times,
@@ -278,7 +282,9 @@ export function entityCurve(input: EntityInput, rules: CnRules) {
     addEdge((row.min + inc.basicDeductionAnnual - input.salary) / (1 - rules.laborRemunerationPrepayment.percentDeductionRate))
   }
   for (const sales of vatEdges) {
-    const { surtax } = smallScaleVat(weights.map(w => w * sales), rules, input.taxAtThreshold)
+    const estimated = entityVat({ ...input, revenue: sales }, rules)
+    if (!estimated.ok) throw new RangeError(estimated.reason)
+    const { surtax } = estimated
     const margin = 1 - input.costRate - surtax / sales
     const deductions = input.soleFees + (input.salary ? 0 : sole.ownerBasicDeductionAnnual)
     for (const threshold of [...sole.brackets.map(row => row.min), sole.halfReductionCap]) {
@@ -360,11 +366,14 @@ export function equityIncentive(taxableSalary: number, award: number, rules: CnR
   return { combined, separate, saving: combined - separate, salaryTax }
 }
 
-export function housingRental(monthlyRent: number, repairs: number, rules: CnRules) {
+export function housingRental(monthlyRent: number, repairs: number, rules: CnRules, month = 1) {
   const r = rules.propertyAndInvestment.housingRental
   // All inputs exclude VAT. The threshold applies to the aggregate monthly
   // sales of the landlord, assuming no other taxable activities here.
-  const vat = monthlyRent >= r.monthlyVatThreshold ? monthlyRent * r.reducedVatRate : 0
+  const period = vatPolicy({ year: rules.taxYear, frequency: 'monthly', index: month }, rules)
+  if (!period) throw new RangeError('请复核该月住房租赁增值税政策。')
+  const vat = taxableAt(Math.round(monthlyRent * 100), r.monthlyVatThreshold, period.taxableWhen)
+    ? cents(cents(monthlyRent) * r.reducedVatRate) : 0
   const propertyTax = monthlyRent * r.residentialPropertyTaxRate
   const repairsDeducted = Math.min(repairs, r.monthlyRepairCap)
   const afterCosts = positive(monthlyRent - propertyTax - repairsDeducted)

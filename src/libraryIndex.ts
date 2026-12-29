@@ -1,3 +1,4 @@
+import { plannerNames, wizardTab } from './catalog'
 import { sources, type Entry, type EntryRateTable } from './studioModel'
 
 // Keep offsets identical to the displayed text for highlighting full-width
@@ -7,13 +8,69 @@ function normalize(text: string) {
     .replace(/[〔【]/g, '[').replace(/[〕】]/g, ']')
 }
 
+const citation = /(财政部[\s、,]*(?:国家)?税务总局公告|(?:国家)?税务总局公告|财税|法释|财会|国发)?\s*(?:[[(]\s*(\d{4})\s*[\])]|(\d{4})\s*年)\s*第?\s*(\d+)\s*号/g
+
 function terms(query: string) {
-  return normalize(query.trim()).split(/\s+/).filter(Boolean).map(word => {
+  const compact = normalize(query.trim()).replace(citation,
+    (_, issuer, y, year, number) => ' ' + (issuer || '').replace(/[\s、,]/g, '') + (y || year) + '年' + number + '号 ')
+    .replace(/(10|30)\s+万/g, '$1万')
+  return compact.split(/\s+/).filter(Boolean).map(word => {
+    const ref = /^(\D*)(\d{4})年(\d+)号$/.exec(word)
+    if (ref) {
+      let issuer = ref[1]
+      if (issuer.startsWith('财政部')) issuer = '财政部[\\s、,]*(?:国家)?税务总局公告'
+      else if (issuer.endsWith('税务总局公告')) issuer = '(?:国家)?税务总局公告'
+      return (issuer ? issuer + '\\s*' : '') + '(?:[[(]\\s*' + ref[2] + '\\s*[\\])]|' + ref[2] + '\\s*年)\\s*第?\\s*' + ref[3] + '\\s*号'
+    }
     const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-    // Also find $40,400 with 40400, but never highlight 3% inside 13% or 0.3%.
-    const pattern = escaped.replace(/\d{4,}/g, digits => digits.replace(/\B(?=(?:\d{3})+$)/g, ',?'))
+    const pattern = escaped.replace(/季(?:度)?|(10|30)万|[13]00,?000|\d{4,}/g, part => {
+      if (part.startsWith('季')) return '季(?:度)?'
+      if (/^(10|30)(万|0,?000)$/.test(part)) {
+        const base = part.slice(0, 2)
+        return '(?<!\\d)(?:' + base + '\\s*万|' + base + '0,?000(?!\\d))'
+      }
+      return part.replace(/\B(?=(?:\d{3})+$)/g, ',?')
+    })
     return /^\d+(?:\.\d+)?%$/.test(word) ? '(?<!\\d|\\d\\.)' + pattern : pattern
   })
+}
+
+function issuerFilter(query: string) {
+  const issuer = normalize(query).matchAll(citation).next().value?.[1]
+  if (!issuer?.endsWith('税务总局公告')) return
+  const joint = issuer.includes('财政部')
+  return (s: typeof sources[number]) => s.authority.includes('税务总局') && s.authority.includes('财政部') === joint
+}
+
+function sourceFields(s: typeof sources[number]) {
+  return [s.docNumber, s.title, s.authority, s.keywords, s.clause, s.effectiveFrom, s.effectiveTo, s.id]
+}
+
+export function matchSources(query: string) {
+  const parts = terms(query).map(w => new RegExp(w, 'i'))
+  const issuer = issuerFilter(query)
+  return sources.filter(s => (!issuer || issuer(s)) && parts.every(part =>
+    sourceFields(s).some(field => field && part.test(normalize(field)))))
+}
+
+const toolTerms: Record<string, string> = {
+  'cn-entity-switch': '小规模纳税人 增值税 月10万 季度30万 起征点 个体户 公司',
+  'us-equity-comp': 'RSU ISO AMT ESPP 股权激励 补税 行权',
+  'cn-smart-diagnostic': '税负 现金流 养老金 年金 健康险',
+}
+const tools = [
+  { title: '合规风险预判', to: '/compliance', keywords: '稽查 红线 私卡 5472 fbar 720 3916 离境税 compliance radar 小规模纳税人 季度30万' },
+  ...Object.entries(plannerNames).map(([id, title]) => ({ title, to: '/planners?tool=' + id, keywords: toolTerms[id] || '' })),
+  { title: wizardTab.name, to: '/compare?tab=' + wizardTab.id, keywords: '税务居民 SPT F-1 FIG DTA WHT 预提税' },
+]
+
+export function searchAtlas(entries: Entry[], query: string) {
+  const parts = terms(query).map(w => new RegExp(w, 'i'))
+  return {
+    knowledge: searchLibrary(entries, query),
+    regulations: parts.length ? matchSources(query) : [],
+    tools: tools.filter(tool => parts.every(re => re.test(tool.title + ' ' + tool.to + ' ' + tool.keywords))),
+  }
 }
 
 export function highlightRanges(text: string, query: string) {
@@ -41,7 +98,7 @@ function fields(e: Entry) {
       ...e.journalEntries?.flatMap(j => [j.scenario, ...j.lines.flatMap(l => Object.values(l))]) ?? [],
       ...e.taxBookDiffs?.flatMap(d => Object.values(d)) ?? [],
     ],
-    sources.filter(s => e.sourceIds.includes(s.id)).flatMap(s => [s.docNumber, s.title, s.authority]),
+    sources.filter(s => e.sourceIds.includes(s.id)).flatMap(sourceFields),
   ]
   const result = groups.flatMap((group, rank) => group.flatMap(raw =>
     typeof raw === 'string' ? [{ raw, text: normalize(raw.replaceAll('**', '')), rank }] : []))
@@ -60,7 +117,10 @@ export function searchLibrary(entries: Entry[], query: string) {
   if (!words.length) return entries
   const phrase = new RegExp(words.join('\\s+'), 'i')
   const parts = words.map(w => new RegExp(w, 'i'))
+  const issuer = issuerFilter(query)
+  const applicable = issuer && matchSources(query)
   return entries.flatMap(entry => {
+    if (applicable && !applicable.some(s => entry.sourceIds.includes(s.id))) return []
     const all = fields(entry)
     const match = all.find(f => phrase.test(f.text))
     if (match) {

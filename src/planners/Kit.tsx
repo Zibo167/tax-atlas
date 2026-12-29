@@ -16,9 +16,9 @@ export function Planner({presets,inputs,metrics,basis,warning,children}:{
         {inputs}
       </section>
       <section className="tool-results">
-        <dl className="metrics surface" aria-live="polite">
+        {metrics.length > 0 && <dl className="metrics surface" aria-live="polite">
           {metrics.map(([label,value],i)=><div key={i}><dt>{label}</dt><dd>{value}</dd></div>)}
-        </dl>
+        </dl>}
         {children}
       </section>
     </div>

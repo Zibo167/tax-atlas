@@ -44,7 +44,7 @@ function readDrafts() {
     if (new Set(drafts.entries.map(e => e.id)).size !== drafts.entries.length) throw new Error('重复的词条 ID')
     return { drafts: { cn: drafts.cn, us: drafts.us, entries: drafts.entries }, storageError: null }
   } catch {
-    return { drafts: empty, storageError: '无法读取本地草稿，已加载官方基线。请在编辑前检查浏览器存储。' }
+    return { drafts: empty, storageError: '无法读取本地草稿，已加载本站整理版。请在编辑前检查浏览器存储。' }
   }
 }
 

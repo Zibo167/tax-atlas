@@ -4,6 +4,7 @@ import type { CnRules } from '../data'
 import { smartDefaults } from '../smartDefaults'
 import { companyCarReference, housingFundBase, type SmartDiagnosticInput } from '../engines/cnSmartDiagnosticEngine'
 import { Check, Choice, Num } from './Kit'
+import { transactions } from '../engines/cnVat'
 import { money, pct } from './format'
 
 type Input = SmartDiagnosticInput
@@ -62,7 +63,7 @@ export function SmartInputs({ rules, input: v, update, expanded }: Props) {
   function check(key: Key<boolean>, label: string) {
     return <Check label={label} checked={!!v[key]} onChange={checked => update({ [key]: checked })}/>
   }
-  function choice<K extends Key<string>>(key: K, label: string, options: Record<Input[K], string>) {
+  function choice<K extends Exclude<Key<string>, 'transaction'>>(key: K, label: string, options: Record<Input[K], string>) {
     return <Choice label={label} options={options} value={v[key]} onChange={value => update({ [key]: value })}/>
   }
   return <aside aria-label="测算参数" className="smart-inputs">
@@ -71,7 +72,9 @@ export function SmartInputs({ rules, input: v, update, expanded }: Props) {
       {num('annualBonus', '全年一次性奖金')}
       {num('sideBusinessIncome', '副业或独立经营年收入')}
       {check('hasIndependentBusiness', '有真实独立业务与多客户来源')}
-      {v.hasIndependentBusiness && <p>仅副业或经营收入参与身份比较，雇佣工资保持不变。请填写不含税销售额。</p>}
+      {v.hasIndependentBusiness && <Choice label="经营交易类型" value={v.transaction ?? 'ordinary_taxable_goods'}
+        options={transactions} onChange={transaction => update({ transaction: transaction as Input['transaction'] })}/>}
+      {v.hasIndependentBusiness && <p>仅估算小规模普通应税交易，按季度均分不含税销售额，假设仅开普票且满足减征条件。销售或出租不动产、转让土地使用权及其他特殊业务请另核。雇佣工资保持不变。</p>}
       {num('annualSocialSecurityPersonal', '个人三险一金实缴额')}
       {rate('currentHousingFundRate', '个人公积金缴存比例', s.housingFundMinRate, s.housingFundMaxRate)}
       {num('housingFundBaseMonthly', '公积金月缴存基数', {

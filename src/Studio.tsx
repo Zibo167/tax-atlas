@@ -1,3 +1,6 @@
+import { PolicyList } from './PolicyList'
+import { linkLabels, validity } from './policy'
+import { matchSources } from './libraryIndex'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowUpRight, ChevronRight, Download, RotateCcw, Search, Undo2 } from 'lucide-react'
@@ -6,6 +9,7 @@ import { plannerCount, plannerNames } from './catalog'
 import { tableEntries } from './libraryIndex'
 import { baseline, downloadFile, isFraction, parameters, type Region, type Scalar } from './studioModel'
 import { KnowledgeEditor } from './StudioKnowledge'
+import { VatReferences } from './VatReferences'
 import './studio.css'
 
 const groups: Record<string, string> = {
@@ -45,7 +49,8 @@ const names: Record<string, string> = {
   percentDeductionRate: '费用扣除比例', manuscriptDiscountFactor: '稿酬减计系数',
   manuscriptPrepayRate: '稿酬预扣率', royaltyPrepayRate: '特许权使用费预扣率',
   halfReductionCap: '减半征收应税所得上限', halfReductionFactor: '减征比例',
-  ownerBasicDeductionAnnual: '业主年度费用扣除', quarterlyExemptionSales: '季度免征销售额',
+  ownerBasicDeductionAnnual: '业主年度费用扣除', quarterlyExemptionSales: '季度起征点（不含税）',
+  monthlyExemptionSales: '月度起征点（不含税）', cityMaintenanceRate: '免两项教育附加时的城建税率',
   reducedRate: '优惠征收率', standardCollectionRate: '标准征收率',
   surtaxCombinedRate: '附加税费综合税率', sixTaxesTwoFeesHalfRelief: '六税两费减半',
   sixTaxesTwoFeesReliefFactor: '六税两费减征比例', annualSmallScaleLimit: '小规模年销售额上限',
@@ -160,10 +165,10 @@ function RulesPanel({ region }: { region: Region }) {
         {(['cn', 'us'] as const).map(r => <Link key={r} to={'?tab=rules&region=' + r}
           aria-current={r === region ? 'page' : undefined}>{baseline[r].id.toUpperCase()}</Link>)}
       </div>
-      <span className={draft ? 'ps-alert' : 'ps-good'}>{draft ? '本地草稿已生效' : '官方基线'} · v{rules.version}</span>
+      <span className={draft ? 'ps-alert' : 'ps-good'}>{draft ? '本地草稿已生效 · 已自定义' : '本站整理版'} · v{rules.version}</span>
       <div className="ps-actions">
         <button className="btn" disabled={!draft} onClick={() => { resetRules(region); setResetKey(k => k + 1) }}>
-          <RotateCcw size={15} />恢复官方基线</button>
+          <RotateCcw size={15} />恢复本站整理版</button>
         <button className="btn primary" onClick={() => downloadFile(rules.id + '.json', JSON.stringify(rules, null, 2))}>
           <Download size={15} />导出 JSON</button>
       </div>
@@ -187,6 +192,11 @@ function RulesPanel({ region }: { region: Region }) {
             {plannerNames['us-equity-comp']}<ChevronRight size={15} />
           </Link>}
         {!query && active === 'smartPlanning' && <p className="ps-muted">收入分层、公积金基数参考上限和个人购房契税区间为测算假设。海南优惠期限可在「政策到期日」调整。</p>}
+        {matching.some(path => path.startsWith('smallScaleVat.')) && <p className="ps-muted">
+          2026–2027 年月 10 万元、季 30 万元，未达免征，达到即全额计税。普通交易符合条件减按 1%，销售或出租不动产、转让土地使用权另核。
+          2023–2025 年不超过门槛免征。月、季按所属期独立比较，没有全年免征额。两项教育附加另按月不超过 10 万、季不超过 30 万免征，城建税默认按市区估算。
+          自定义起征点和优惠率用于本地试算，修改到期日不会延长法定适用期。<br/><VatReferences rules={baseline.cn} charges/>
+        </p>}
         {matching.map(path => <Parameter key={path} path={path} region={region} value={values[path]} original={defaults[path]} />)}
         {!matching.length && <p>未找到参数，请尝试中文名称或 JSON 字段名。</p>}
       </div>
@@ -201,12 +211,17 @@ function Expiry() {
   }))).sort((a, b) => a.days - b.days)
   return <section className="ps-box ps-list">
     <div className="ps-toolbar"><h2>政策到期雷达</h2><p className="ps-muted">距到期日不足 90 天或需要年度复核时提醒</p></div>
+    <h3 className="ps-pad">个人所得税 · 分项法定期限</h3>
+    <PolicyList />
+    <h3 className="ps-pad">测算参数提醒 · 自定义日期不改变法定期限</h3>
     {policies.map(p => <article key={p.id}>
       <div className={p.days < 0 ? 'ps-danger' : p.days < 90 || p.region === us.jurisdiction ? 'ps-alert' : 'ps-good'}>
         <strong>{p.days < 0 ? '已过期' : p.days === 0 ? '今日到期' : '剩 ' + p.days + ' 天'}</strong>
         <code>{p.effectiveTo}</code>
       </div>
-      <div><h3>{p.title}</h3><p>{p.impact}</p><code>{p.docNumber}</code></div>
+      <div><h3>{p.title}</h3><p>{p.impact}</p>{p.id === 'exp-cn-smallvat'
+        ? <a className="underline" href={cn.smallScaleVat.transitionUrl} target="_blank" rel="noreferrer">{p.docNumber}</a>
+        : <code>{p.docNumber}</code>}</div>
       <span>{p.region} · {p.region === us.jurisdiction ? '年度复核' : '阶段优惠'}</span>
     </article>)}
   </section>
@@ -214,17 +229,29 @@ function Expiry() {
 
 function Sources() {
   const [term, setTerm] = useState('')
-  const found = sources.filter(s => Object.values(s).join(' ').toLowerCase().includes(term.toLowerCase().trim()))
+  const [kind, setKind] = useState('')
+  const matches = matchSources(term)
+  const found = matches.filter(s => !kind || s.linkType === kind)
   return <section className="ps-box ps-list">
     <div className="ps-toolbar"><h2>官方来源 · {found.length}</h2>
       <label className="ps-search"><Search size={16} /><input type="search" placeholder="机构、文号或标题"
         aria-label="筛选官方来源" value={term} onChange={e => setTerm(e.target.value)} /></label>
     </div>
+    <div className="ps-pad source-filter" role="group" aria-label="来源分类">
+      {Object.entries({ '': '全部', ...linkLabels }).map(([key, name]) => <button key={key}
+        className="btn" aria-pressed={kind === key} onClick={() => setKind(key)}>
+        {name} {matches.filter(s => !key || s.linkType === key).length}
+      </button>)}
+      <p>已复核所列范围 {found.filter(s => s.contentReviewedAt).length} 条。链接检查仅记录访问结果，专题与检索入口不代表条文已核。</p>
+    </div>
     {found.map(s => <article key={s.id}>
-      <div><strong>{s.jurisdiction}</strong><code>{s.id}</code></div>
+      <div><strong>{s.jurisdiction} · {linkLabels[s.linkType]}</strong><code>{s.id}</code></div>
       <div><h3><a href={s.url} target="_blank" rel="noopener noreferrer">{s.title}<ArrowUpRight size={16} /></a></h3>
-        <p>{s.authority}</p><code>{s.docNumber}</code></div>
-      <span>核验于 {s.verifiedAt}</span>
+        <p>{s.authority}</p><code>{s.docNumber}</code>
+        <p>{s.clause && s.clause + ' · '}{s.auditNote}</p>
+        <p>成文 {s.issuedAt || '待核'} · 发布 {s.publicationUrl ? <a href={s.publicationUrl} target="_blank" rel="noreferrer">{s.publishedAt} ↗</a> : s.publishedAt || '待核'} · 适用 {validity(s)}</p></div>
+      <span>链接 {s.linkCheckedAt} · {s.linkStatus === 'opened' ? '已打开' : '未确认'}<br/>
+        内容复核 {s.contentReviewedAt || '待复核'}</span>
     </article>)}
     {!found.length && <p className="ps-pad">未找到匹配的来源</p>}
   </section>

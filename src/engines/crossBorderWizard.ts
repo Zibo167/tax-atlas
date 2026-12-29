@@ -16,13 +16,14 @@ export function assessResidency(input: ResidencyInput) {
   // Compare integer sixths before formatting. F-1 excludes qualifying days
   // from SPT, but §871(a)(2) separately counts actual current-year days.
   const sixths = 6 * usDays + 2 * usPrior + usPrior2
+  const chinaResident = chinaDomicile || chinaDays >= 183
+  const usResident = !f1Exempt && usDays >= 31 && sixths >= 183 * 6
   const ukAutomatic = ukDays >= 183
   return {
-    chinaResident: chinaDomicile || chinaDays >= 183,
+    chinaResident, usResident, reviewRequired: chinaResident && usResident,
     checkSixYears: !chinaDomicile && chinaDays >= 183,
     weightedDays: sixths / 6,
     sptDays: f1Exempt ? 0 : sixths / 6,
-    usResident: !f1Exempt && usDays >= 31 && sixths >= 183 * 6,
     capitalGainsWarning: f1Exempt && usDays >= 183,
     ukAutomatic,
     checkFig: ukAutomatic && ukArriver,

@@ -3,14 +3,16 @@ import { smartDefaults } from '../smartDefaults'
 import { calculateHouseLifecycle, type HouseLifecycleInput } from './cnHouseLifecycle'
 import {
   annualTax, businessTax, corporateTax, coupleAllocation, optimizeSalaryBonus, salaryEdges,
-  sideSettlement, smallScaleVat,
+  sideSettlement,
 } from './cnTaxEngine'
+import { estimatedQuarters, quarterlyVat, type Transaction } from './cnVat'
 import { buildPlaybook } from './cnSmartPlaybook'
 
 export interface SmartDiagnosticInput extends HouseLifecycleInput {
   annualSalary: number
   annualBonus: number
   sideBusinessIncome: number
+  transaction?: Transaction
   hasIndependentBusiness: boolean
   annualSocialSecurityPersonal: number
   currentHousingFundRate: number
@@ -212,7 +214,9 @@ function optimizeCompany(profit: number, v: SmartDiagnosticInput, cn: CnRules, d
   return { ...optimal, profit, mixSaving: cents(allDividend.tax - optimal.tax), cliff: profit > cit.taxableIncomeCap }
 }
 
-function assessPlans(v: SmartDiagnosticInput, cn: CnRules) {
+export type Priority = 'tax' | 'net' | 'original'
+
+function assessPlans(v: SmartDiagnosticInput, cn: CnRules, priority: Priority) {
   const s = { ...smartDefaults, ...cn.smartPlanning }
   const wages = v.annualSalary + v.annualBonus
   const revenue = v.sideBusinessIncome
@@ -244,16 +248,15 @@ function assessPlans(v: SmartDiagnosticInput, cn: CnRules) {
   const settlement = sideSettlement({ salary: wages, deductions: v.annualSocialSecurityPersonal,
     payments: [{ type: 'labor', amount: revenue, count: 1 }] }, cn)
   const prohibited = !v.hasIndependentBusiness || !revenue
-  const outOfScope = revenue > cn.smallScaleVat.annualSmallScaleLimit
+  const vatResult = quarterlyVat(estimatedQuarters(revenue), cn.taxYear, cn, v.transaction ?? 'ordinary_taxable_goods')
   const soleReason = prohibited ? '不适用：严禁把劳动关系伪装成个体户或公司。仅限另有真实独立业务收入。'
-    : outOfScope ? '超出小规模纳税人销售额范围，请按实际增值税身份复核。' : ''
+    : !vatResult.ok ? vatResult.reason : ''
   const companyReason = soleReason || (tier === 'high' || tier === 'ultra' ? '' : '仅在高收入且具备真实独立经营条件时评估公司。')
   const salesCost = cents(revenue * v.businessCostRate)
   const soleFees = v.annualSoleMaintenance ?? 3600
   const fees = v.annualCompanyMaintenance
-  const vatResult = smallScaleVat(Array(4).fill(revenue / 4), cn)
-  const vat = cents(vatResult.vat)
-  const surtax = cents(vatResult.surtax)
+  const vat = vatResult.ok ? vatResult.vat : 0
+  const surtax = vatResult.ok ? vatResult.surtax : 0
   const car = v.annualBusinessCarExpense
   const office = v.annualBusinessOfficeExpense
   const carCost = v.carStrategy === 'personal' ? 0 : car
@@ -264,7 +267,7 @@ function assessPlans(v: SmartDiagnosticInput, cn: CnRules) {
   const disposable = household - v.annualSocialSecurityPersonal - salesCost - car - office
     - v.monthlyHousingSpend * 12 - v.medicalOutOfPocket - v.charityDonation
   function plan(id: 'A' | 'B' | 'C' | 'D', name: string, tax: number, payments = 0, maintenance = 0) {
-    return { id, name, tax: cents(tax), net: cents(disposable - tax - payments - maintenance + (id === 'C' || id === 'D' ? vat : 0)),
+    return { id, name, tax: cents(tax), net: cents(disposable - tax - payments - maintenance),
       payments, maintenance, rate: household ? tax / household : 0 }
   }
   function solePlan() {
@@ -275,7 +278,7 @@ function assessPlans(v: SmartDiagnosticInput, cn: CnRules) {
     const base = wages ? positive(soleProfit) : owner.taxable
     const business = businessTax(base, cn)
     const iit = wages ? cents(Math.min(business.tax, hainan ? base * s.hainanCapRate : Infinity)) : owner.tax
-    const tax = (wages ? owner.total : owner.spouseTax) + iit + vat + surtax
+    const tax = (wages ? owner.total : owner.spouseTax) + iit + surtax
     return { taxable: base, relief: cents(business.relief), iit, personal: owner,
       plan: plan('C', '个体户组合', tax, owner.extraPayments, soleFees) }
   }
@@ -286,28 +289,44 @@ function assessPlans(v: SmartDiagnosticInput, cn: CnRules) {
     const neither = office ? optimizeCompany(profit + carCost + office, v, cn, d) : noCar
     return { ...mix, lease, leaseTax: carTax, carSaving: cents(noCar.tax - mix.tax - carTax),
       officeSaving: cents(neither.tax - noCar.tax),
-      plan: plan('D', '公司薪红组合', mix.tax + carTax + vat + surtax, mix.personal.extraPayments, fees) }
+      plan: plan('D', '公司薪红组合', mix.tax + carTax + surtax, mix.personal.extraPayments, fees) }
   }
   const baseline = plan('A', '现状基线', baselineTax)
   const optimized = plan('B', '个人法定抵扣', personal.total, personal.extraPayments)
   const sole = soleReason ? null : solePlan()
   const company = companyReason ? null : companyPlan()
   const plans = [baseline, optimized, sole?.plan ?? null, company?.plan ?? null]
-  const best = plans.reduce<typeof baseline>((winner, p) => p && p.tax < winner.tax ? p : winner, baseline)
+  // Keep stable A–D identities for old snapshots and programmatic consumers.
+  const ranking = plans.map((_, i) => i).sort((i, j) => {
+    const a = plans[i], b = plans[j]
+    if (!a || !b) return Number(!a) - Number(!b)
+    return priority === 'net' ? b.net - a.net : a.tax - b.tax
+  })
+  const order = priority === 'original' ? plans.map((_, i) => i) : ranking
+  const best = plans[ranking[0]]!
+  const owner = best.id === 'D' ? company?.personal : best.id === 'C' ? sole?.personal : best.id === 'B' ? personal : null
+  const flow = {
+    taxChange: cents(best.tax - baseline.tax), netChange: cents(best.net - baseline.net),
+    fund: owner ? d.fund : 0, health: owner ? d.health : 0, annuity: owner ? d.annuity : 0,
+    pension: owner?.pension ?? 0, pensionSaving: owner?.pensionSaving ?? 0,
+    withdrawalTax: owner?.withdrawalTax ?? 0, maintenance: best.maintenance,
+    businessExpenses: cents(salesCost + car + office),
+  }
   const house = v.companyBuyHousePrice > 0
     ? calculateHouseLifecycle(v, company?.citRate ?? cn.smallLowProfitEnterprise.effectiveCitRate, cn) : null
   const { family, options: _options, ...fixed } = d
   const allocation = family.allocationFor(personal.deductionA)
   return {
     gross, household, taxable, tier, baseline, optimized, personal, sole, company, soleReason, companyReason,
-    plans, best, saving: cents(baseline.tax - best.tax), rateDrop: baseline.rate - best.rate,
+    plans, best, flow, priority, order, saving: cents(baseline.tax - best.tax), rateDrop: baseline.rate - best.rate,
     deductions: { ...fixed, allocation }, effects, house, vat, surtax, settlement,
+    vatPeriods: vatResult.ok && !prohibited ? vatResult.periods : [],
   }
 }
 
 export type SmartAssessment = ReturnType<typeof assessPlans>
 
-export function smartDiagnostic(input: SmartDiagnosticInput, rules: CnRules) {
-  const result = assessPlans(input, rules)
+export function smartDiagnostic(input: SmartDiagnosticInput, rules: CnRules, priority: Priority = 'original') {
+  const result = assessPlans(input, rules, priority)
   return { ...result, playbook: buildPlaybook(input, rules, result) }
 }

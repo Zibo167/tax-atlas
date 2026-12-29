@@ -89,18 +89,20 @@ describe('个人、个体户与公司', () => {
   })
   it('applies VAT to entire non-exempt quarters and halves surtax only when enabled', () => {
     const quarters = [300_000, 200_000, 310_000, 0]
-    expect(smallScaleVat(quarters, rules)).toEqual({ vat: 3100, surtax: 186, taxableSales: 310_000 })
-    expect(smallScaleVat(quarters, rules, true).vat).toBe(6100)
+    expect(smallScaleVat(quarters, rules, 2025)).toEqual({ vat: 3100, surtax: 186, taxableSales: 310_000 })
+    expect(smallScaleVat(quarters, rules).vat).toBe(6100)
     const draft = structuredClone(rules)
     draft.smallScaleVat.sixTaxesTwoFeesHalfRelief = false
     draft.smallScaleVat.reducedRate = 0.02
-    expect(smallScaleVat(quarters, draft).surtax).toBe(744)
+    expect(smallScaleVat(quarters, draft, 2025).surtax).toBe(744)
+    expect(smallScaleVat(quarters, draft).surtax).toBe(1164)
     const seasonal = compareEntities({ ...base, revenue: 800_000, peakShare: 0.5 }, rules)
     expect(seasonal.vat).toBe(4000)
   })
   it('does not move an exact VAT threshold across the cliff through floating-point noise', () => {
-    expect(compareEntities({ ...base, revenue: 3_000_000, peakShare: 0.7 }, rules).vat).toBe(21_000)
-    expect(compareEntities({ ...base, revenue: 4_500_000, peakShare: 0.8, taxAtThreshold: true }, rules).vat).toBe(45_000)
+    expect(compareEntities({ ...base, year: 2025, revenue: 3_000_000, peakShare: 0.7 }, rules).vat).toBe(21_000)
+    expect(compareEntities({ ...base, revenue: 3_000_000, peakShare: 0.7 }, rules).vat).toBe(30_000)
+    expect(compareEntities({ ...base, revenue: 4_500_000, peakShare: 0.8 }, rules).vat).toBe(45_000)
   })
   it('does not duplicate the basic allowance or charge existing salary tax twice', () => {
     const sole = compareEntities(base, rules)

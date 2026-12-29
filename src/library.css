@@ -1,5 +1,14 @@
 /* Keep the work area on the same grid as the masthead. */
 .library-page{padding-top:26px;--tint:color-mix(in srgb,var(--brand) 7%,var(--card))}
+.equity-check{font-size:14px;line-height:1.75}
+.equity-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin:14px 0 10px}
+.equity-fields input{display:block;width:100%;border:1px solid var(--line);border-radius:7px;padding:9px 12px;background:var(--card);color:var(--text);margin-top:4px}
+.equity-check [role=status]{padding:10px 14px;border-radius:7px;background:var(--soft);margin-bottom:10px;font-weight:600}
+.equity-check [data-pass=true]{color:var(--green)}
+.equity-check [data-pass=false]{color:var(--amber);background:var(--pale)}
+.equity-item{display:flex;gap:10px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.equity-item input{flex:none;accent-color:var(--green)}
+.equity-item:last-of-type{margin-bottom:12px}
 .library-heading,.library-stats,.library-mode,.library-mode button,.library-tools,.filters,.filter-pill,
 .contents-head,.contents-head h2,.contents-head button,.contents summary,.back-to-stream,
 .breadcrumbs,.entry .meta,.entry-status,.entry-toc,.entry h3,.framework dt,.worked-case h4,

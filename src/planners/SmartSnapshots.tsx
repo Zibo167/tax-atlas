@@ -4,6 +4,7 @@ import type { CnRules } from '../data'
 import { smartDiagnostic, type SmartDiagnosticInput as Input } from '../engines/cnSmartDiagnosticEngine'
 import { fmt, housingLabels } from './smartReport'
 import { smartPresets } from './smartPresets'
+import { transactions } from '../engines/cnVat'
 import './snapshots.css'
 
 const storageKey = 'taxatlas:smart-snapshots:v1'
@@ -15,8 +16,8 @@ type Props = { input: Input, rules: CnRules, onRestore: (input: Input) => void }
 function isInput(value: unknown): value is Input {
   if (!value || typeof value !== 'object') return false
   const v = value as Input
-  const sample = { ...smartPresets[0].input, housingFundBaseMonthly: 0, annualPrivateCarLease: 0, personalHouseDeedRate: 0 }
-  const optional = ['infantsCount', 'annualSoleMaintenance', 'onlyResidence',
+  const sample = { ...smartPresets[0].input, transaction: 'ordinary_taxable_goods', housingFundBaseMonthly: 0, annualPrivateCarLease: 0, personalHouseDeedRate: 0 }
+  const optional = ['infantsCount', 'annualSoleMaintenance', 'onlyResidence', 'transaction',
     'housingFundBaseMonthly', 'annualPrivateCarLease', 'personalHouseDeedRate']
   return Object.keys(v).every(key => Object.hasOwn(sample, key)) && Object.entries(sample).every(([key, example]) => {
     const field = v[key as keyof Input]
@@ -29,6 +30,7 @@ function isInput(value: unknown): value is Input {
     && ['none', 'onlyChild', 'shared'].includes(v.elderlyMode)
     && ['none', 'degree', 'cert'].includes(v.continuingEduMode)
     && ['personal', 'privateCarForBusiness', 'companyCar'].includes(v.carStrategy)
+    && (v.transaction === undefined || Object.hasOwn(transactions, v.transaction))
 }
 
 function readSlots(): Slots {

@@ -59,6 +59,27 @@ it('requires a fresh click, keeps the entire notice at both ends and supports an
   expect(evaluate().hasAttribute('disabled')).toBe(false)
 })
 
+it('T03 · 合规页切换 2025、2026、2028，小规模季度风险及链接随所属期更新',async()=>{
+  const user = visit()
+  await user.selectOptions(identity(),'cn-small-llc')
+  await user.click(screen.getByRole('checkbox',{name:/小规模季度销售额/}))
+  for (const [period,expected,absent] of [
+    ['2025-12-31','含本数免征','达到则全额计税'],
+    ['2026-01-01','达到则全额计税','含本数免征'],
+    ['2028-01-01','30万元起征点和1%减征政策待核实','达到则全额计税'],
+  ]) {
+    fireEvent.change(date(),{target:{value:period}})
+    expect(document.querySelector('.cr-report')).toBeNull()
+    await user.click(evaluate())
+    expect(report().textContent).toContain(expected)
+    expect(report().textContent).not.toContain(absent)
+    if(period==='2026-01-01'){
+      expect(report().querySelector('a[href*="c5247434"]')).toBeTruthy()
+      expect(report().querySelector('a[href*="c5237365"]')).toBeTruthy()
+    }
+  }
+})
+
 it('matches identity, jurisdiction, day and relevant scenarios, and preserves intentional cross-border choices',async()=>{
   const user = visit()
   await user.selectOptions(identity(),'us-resident')

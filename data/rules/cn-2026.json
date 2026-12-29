@@ -5,7 +5,7 @@
   "taxYear": 2026,
   "currency": "CNY",
   "lastUpdated": "2026-12-29",
-  "sourceIds": ["cn-npc-vat-law-2026", "cn-2023-12", "cn-2023-19", "cn-2023-30", "cn-2023-25", "cn-gf-2023-13", "cn-2022-34", "cn-2015-101"],
+  "sourceIds": ["cn-npc-vat-law-2026", "cn-2023-12", "cn-2023-19", "cn-2023-30", "cn-2023-25", "cn-gf-2023-13", "cn-vat-826", "cn-2026-10", "cn-sta-2026-4", "cn-2023-1", "cn-sta-2023-1", "cn-2016-12", "cn-city-tax", "cn-2024-21", "cn-2018-164", "cn-sta-2016-62", "cn-2016-101", "cn-2006-10", "cn-caishui-2013-103", "cn-caishui-2017-39", "cn-iit-law", "cn-2015-101"],
   "comprehensiveIncome": {
     "basicDeductionAnnual": 60000,
     "brackets": [
@@ -54,7 +54,7 @@
   "personalPension": {
     "annualCap": 12000,
     "withdrawalTaxRate": 0.03,
-    "docNumber": "财政部 税务总局公告2022年第34号"
+    "docNumber": "财政部 税务总局公告2024年第21号"
   },
   "laborRemunerationPrepayment": {
     "flatDeductionThreshold": 4000,
@@ -85,19 +85,34 @@
     ]
   },
   "smallScaleVat": {
+    "monthlyExemptionSales": 100000,
     "quarterlyExemptionSales": 300000,
-    "annualExemptionSalesApprox": 1200000,
     "reducedRate": 0.01,
     "standardCollectionRate": 0.03,
     "surtaxCombinedRate": 0.12,
+    "cityMaintenanceRate": 0.07,
     "sixTaxesTwoFeesHalfRelief": true,
     "sixTaxesTwoFeesReliefFactor": 0.50,
     "annualSmallScaleLimit": 5000000,
     "vatLawUrl": "https://fgk.chinatax.gov.cn/zcfgk/c100009/c5237365/content.html",
     "transitionUrl": "https://fgk.chinatax.gov.cn/zcfgk/c102416/c5247434/content.html",
-    "effectiveFrom": "2023-01-01",
+    "administrationUrl": "https://fgk.chinatax.gov.cn/zcfgk/c100012/c5247426/content.html",
+    "educationUrl": "https://www.mof.gov.cn/gp/xxgkml/szs/201601/t20160129_2510571.htm",
+    "cityTaxUrl": "https://fgk.chinatax.gov.cn/zcfgk/c100009/c5193055/content.html",
+    "reliefUrl": "https://fgk.chinatax.gov.cn/zcfgk/c102416/c5210453/content.html",
+    "historical": {
+      "effectiveFrom": "2023-01-01",
+      "effectiveTo": "2025-12-31",
+      "taxableWhen": ">",
+      "docNumber": "财政部 税务总局公告2023年第1号、第19号及国家税务总局公告2023年第1号",
+      "initialUrl": "https://fgk.chinatax.gov.cn/zcfgk/c102416/c5201984/content.html",
+      "extensionUrl": "https://fgk.chinatax.gov.cn/zcfgk/c102416/c5210457/content.html",
+      "quarterlyUrl": "https://fgk.chinatax.gov.cn/zcfgk/c100012/c5196798/content.html"
+    },
+    "taxableWhen": ">=",
+    "effectiveFrom": "2026-01-01",
     "effectiveTo": "2027-12-31",
-    "docNumber": "财政部 税务总局公告2023年第19号 / 2023年第12号"
+    "docNumber": "增值税法第23、38条及财政部 税务总局公告2026年第10号第一条、第三条第（三）项第6点、第六条"
   },
   "smallLowProfitEnterprise": {
     "taxableIncomeCap": 3000000,
@@ -192,10 +207,10 @@
     },
     {
       "id": "exp-cn-smallvat",
-      "title": "增值税小规模纳税人月10万/季30万免征及3%减按1%征收率",
-      "docNumber": "财政部 税务总局公告2023年第19号",
+      "title": "小规模纳税人月10万/季30万元起征点（达到即全额计税）及符合条件的3%减按1%",
+      "docNumber": "财政部 税务总局公告2026年第10号",
       "effectiveTo": "2027-12-31",
-      "impact": "影响个体户与小微企业流转税测算"
+      "impact": "2026–2027年按期判断，未达免征。销售或出租不动产、转让土地使用权不适用普通1%减征。期满复核，不自动续期。"
     },
     {
       "id": "exp-cn-slpe",

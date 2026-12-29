@@ -1106,10 +1106,12 @@
       "severity": "moderate",
       "category": "增值税起征点",
       "title": "旧法期按季免税门槛包含30万元本数",
-      "whyItApplies": "按季申报的小规模纳税人季度销售额未超过30万元的，按规定免征增值税。销售不动产等特殊事项需单独核对。",
+      "whyItApplies": "2023至2025年，小规模纳税人按季不含税销售额未超过30万元或按月未超过10万元，含本数免征。销售不动产等特殊事项需单独核对。",
       "legalConsequence": "超过免税门槛时，应核实全部应税销售额。适用3%征收率且符合减免条件的收入可减按1%征收。",
-      "legalBasis": "财政部、税务总局公告2023年第19号，国家税务总局公告2023年第1号第1条",
+      "legalBasis": "财政部、税务总局公告2023年第1号、第19号第一、二条及国家税务总局公告2023年第1号第一条。自2026年起按衔接公告第六条切换。",
       "sourceIds": [
+        "cn-2026-10",
+        "cn-sta-2026-4",
         "cn-2023-19",
         "cn-sta-fgk"
       ],
@@ -1119,7 +1121,8 @@
       ],
       "officialUrls": [
         "https://fgk.chinatax.gov.cn/zcfgk/c102416/c5210457/content.html",
-        "https://www.chinatax.gov.cn/chinatax/n810341/n810765/c102408/202211/c5200838/content.html"
+        "https://fgk.chinatax.gov.cn/zcfgk/c100012/c5196798/content.html",
+        "https://fgk.chinatax.gov.cn/zcfgk/c102416/c5201984/content.html"
       ],
       "actionChecklist": [
         "核对季度交易、发票及未开票收入。",
@@ -1145,10 +1148,12 @@
       "severity": "moderate",
       "category": "增值税起征点",
       "title": "季度达到30万元须核对全额计税",
-      "whyItApplies": "2026至2027年，小规模纳税人按季起征点为30万元，按月为10万元。按《增值税法》第23条，未达起征点免税，达到则全额计税。",
-      "legalConsequence": "一般按3%减按1%征收，销售、出租不动产或转让土地使用权等除外。误将门槛内金额全部扣除可能导致少缴。",
-      "legalBasis": "《增值税法》第23条，财政部、税务总局公告2026年第10号",
+      "whyItApplies": "2026至2027年，小规模纳税人按季起征点为30万元，按月为10万元。逐期比较不含税销售额，未达起征点免税，达到则全额计税。",
+      "legalConsequence": "符合条件的普通交易按3%减按1%征收，销售或出租不动产、转让土地使用权除外。仅开普票且无其他优惠时，单季恰好30万元按1%计3,000元，附加另核。",
+      "legalBasis": "《增值税法》第23、38条，财政部、税务总局公告2026年第10号第一条、第三条第（三）项第6点及第六条",
       "sourceIds": [
+        "cn-2026-10",
+        "cn-sta-2026-4",
         "cn-npc-vat-law-2026",
         "cn-sta-fgk"
       ],
@@ -1158,7 +1163,7 @@
       ],
       "officialUrls": [
         "https://fgk.chinatax.gov.cn/zcfgk/c102416/c5247434/content.html",
-        "https://shanghai.chinatax.gov.cn/bstax/ztzl/yshj/ldjj/202512/t478641.html"
+        "https://fgk.chinatax.gov.cn/zcfgk/c100009/c5237365/content.html"
       ],
       "actionChecklist": [
         "核清计税期间、销售额、差额扣除依据及开票情况。",
@@ -1185,8 +1190,10 @@
       "title": "30万元起征点和1%减征政策待核实",
       "whyItApplies": "季30万元起征点和符合条件的减按1%政策在本库的依据仅覆盖至2027年底。",
       "legalConsequence": "未经核实继续免税或减征可能少缴，应按所属期公布的起征点及征收率核算。",
-      "legalBasis": "《增值税法》第23条，财政部、税务总局公告2026年第10号",
+      "legalBasis": "《增值税法》第23、38条，财政部、税务总局公告2026年第10号第一条及第三条第（三）项第6点仅覆盖至2027年底",
       "sourceIds": [
+        "cn-2026-10",
+        "cn-sta-2026-4",
         "cn-npc-vat-law-2026",
         "cn-sta-fgk"
       ],
@@ -1195,7 +1202,7 @@
       ],
       "officialUrls": [
         "https://fgk.chinatax.gov.cn/zcfgk/c102416/c5247434/content.html",
-        "https://shanghai.chinatax.gov.cn/bstax/ztzl/yshj/ldjj/202512/t478641.html"
+        "https://fgk.chinatax.gov.cn/zcfgk/c100009/c5237365/content.html"
       ],
       "actionChecklist": [
         "保存季度销售台账和主管机关最新文件。",
@@ -1436,8 +1443,8 @@
       "legalConsequence": "没有有效 FIG 申领的境外所得或利得可能应税。长期居民（LTR）的境外遗产也可能纳税，离境后影响通常延续 3 至 10 个税年。",
       "legalBasis": "Finance Act 2025、HMRC HS266、Inheritance Tax Act 1984 ss.6, 6A",
       "sourceIds": [
-        "uk-hmrc",
-        "uk-hmrc-iht-sdlt"
+        "uk-fig",
+        "uk-long-iht"
       ],
       "relatedEntryIds": [
         "eu-uk-system"
@@ -1466,7 +1473,7 @@
       "legalConsequence": "股息占用所得税税档，适用个人免税额及 £500 股息零税率额度后，剩余部分按对应档次计税。",
       "legalBasis": "Income Tax Act 2007 ss.8, 13A（2025/26 年度）",
       "sourceIds": [
-        "uk-hmrc"
+        "uk-dividends"
       ],
       "relatedEntryIds": [
         "eu-uk-system"
@@ -1495,8 +1502,7 @@
       "legalConsequence": "£500 股息零税率额度仍占用税档。另有符合 BADR 的处置收益按 18% 计，终身限额仍为 £1,000,000，须减去历次已用额度。",
       "legalBasis": "Income Tax Act 2007 ss.8, 13A、Finance Act 2026 s.4、TCGA 1992 s.169N",
       "sourceIds": [
-        "uk-hmrc",
-        "uk-hmrc-iht-sdlt"
+        "uk-dividends"
       ],
       "relatedEntryIds": [
         "eu-uk-system"
@@ -1526,8 +1532,7 @@
       "legalConsequence": "按已公布方案，历史使用额占用新限额。超额部分不能沿用 18% 优惠，高税档通常适用 24% 资本利得税。",
       "legalBasis": "Taxation of Chargeable Gains Act 1992 s.169N、Finance Bill 2026–27 cl.8（预算方案）",
       "sourceIds": [
-        "uk-hmrc",
-        "uk-hmrc-iht-sdlt"
+        "uk-badr"
       ],
       "relatedEntryIds": [
         "eu-uk-system"
@@ -1609,7 +1614,7 @@
       "legalConsequence": "第 5 个税年起通常须就全球所得与利得申报，境外留存也可能补税、计息并受罚。窗口内申领也可能丧失个人免税额和资本利得年度豁免。",
       "legalBasis": "Finance Act 2025、HMRC RFIG42100 / RFIG44000、HS266",
       "sourceIds": [
-        "uk-hmrc"
+        "uk-fig"
       ],
       "relatedEntryIds": [
         "eu-uk-system"
@@ -1650,6 +1655,7 @@
       "legalConsequence": "影响期内的境外遗产或部分生前转移可能纳入 IHT。扣除适用豁免和免税额后，遗产通常按 40% 计税。",
       "legalBasis": "Inheritance Tax Act 1984 ss.6, 6A, 7 及 Sch. 1",
       "sourceIds": [
+        "uk-long-iht",
         "uk-hmrc-iht-sdlt"
       ],
       "relatedEntryIds": [
@@ -1691,8 +1697,7 @@
       "legalConsequence": "重复使用额度可能导致少缴资本利得税。签约与完成跨越政策切换日时须核查特别规则。",
       "legalBasis": "TCGA 1992 ss.169H–169N",
       "sourceIds": [
-        "uk-hmrc",
-        "uk-hmrc-iht-sdlt"
+        "uk-badr"
       ],
       "relatedEntryIds": [
         "eu-uk-system"
@@ -1733,8 +1738,7 @@
       "legalConsequence": "超额收益可能按通常税率补缴资本利得税。未完成合同、股份重组与换股须特别检查适用日期。",
       "legalBasis": "TCGA 1992 s.169N、Finance Bill 2026–27 cl.8（须核实最终立法）",
       "sourceIds": [
-        "uk-hmrc",
-        "uk-hmrc-iht-sdlt"
+        "uk-badr"
       ],
       "relatedEntryIds": [
         "eu-uk-system"

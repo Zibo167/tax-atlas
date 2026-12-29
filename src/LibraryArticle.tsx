@@ -1,3 +1,5 @@
+import { PolicyList } from './PolicyList'
+import { linkLabels, validity } from './policy'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -11,6 +13,8 @@ import { BookmarkButton } from './Bookmarks'
 import type { Bookmarks } from './useBookmarks'
 import RateTable from './RateTable'
 import { Rich } from './Search'
+import { EquityChecklist } from './EquityChecklist'
+import { VatReferences } from './VatReferences'
 
 const toolParams: Record<string, string> = {
   'cn-iit-foreign-ftc': '&section=ftc', 'cn-property-tax': '&section=rental',
@@ -34,6 +38,7 @@ export default function LibraryArticle({ entry, bookmarks, query, previous, next
   const linkedCalculator = entry.linkedCalculator ?? (entry.id === 'us-state-de' ? 'us-invest-tax' : null)
   const module = libraryModules.find(m => m.id === moduleId(entry))!
   const text = (value: string) => <Rich value={value} q={query} />
+  const mixed = entry.id === 'cn-iit-bonus-equity'
   const citations = sources.filter(s => entry.sourceIds.includes(s.id))
   const related = entry.relatedIds.map(id => entries.find(e => e.id === id) ??
     (id === 'cn-vat-timing-diff' ? entries.find(e => e.id === 'cn-acc-cas14-revenue') : undefined))
@@ -47,6 +52,9 @@ export default function LibraryArticle({ entry, bookmarks, query, previous, next
       <div><dt><Calculator />计税依据与公式</dt><dd>{text(legalFramework.taxBaseAndFormula)}</dd></div>
       <div><dt><CalendarClock />时间与申报</dt><dd>{text(legalFramework.timingAndFiling)}</dd></div>
     </dl>,
+  })
+  if (entry.id === 'cn-iit-bonus-equity') sections.push({
+    id: 'equity-check', label: '非上市股权激励分项自查', content: <EquityChecklist/>,
   })
   if (rateTable) sections.push({
     id: 'rates', label: '税率速查表',
@@ -67,9 +75,8 @@ export default function LibraryArticle({ entry, bookmarks, query, previous, next
         </div>
       })}
       {entry.id === 'cn-vat-2026-core' && <p className="small">
-        复核起征点及按次纳税口径，请参阅
-        <a className="underline" href={cn.smallScaleVat.vatLawUrl} target="_blank" rel="noreferrer">《增值税法》第二十三条</a>和
-        <a className="underline" href={cn.smallScaleVat.transitionUrl} target="_blank" rel="noreferrer">财政部、税务总局衔接公告第一条</a>。
+        <VatReferences rules={cn} charges/><br/>
+        <a className="underline" href="https://shanghai.chinatax.gov.cn/zcfw/zcfgk/zzs/202601/t478908.html" target="_blank" rel="noreferrer">《增值税法实施条例》国务院令第826号</a>
       </p>}
     </>,
   })
@@ -115,7 +122,7 @@ export default function LibraryArticle({ entry, bookmarks, query, previous, next
     id: 'sources', label: '官方来源',
     content: citations.map(s => <a key={s.id} className="source-link" href={s.url} target="_blank" rel="noopener noreferrer">
       <FileText size={18} />
-      <span>{text(s.title)}<small>{text(s.authority + ' · ' + s.docNumber)}</small></span>
+      <span>{text(s.title)}<small>{text(linkLabels[s.linkType] + ' · ' + s.authority + ' · ' + s.docNumber + ' · ' + validity(s))}</small></span>
       <ExternalLink size={16} />
     </a>),
   })
@@ -135,11 +142,13 @@ export default function LibraryArticle({ entry, bookmarks, query, previous, next
       {!!entry.englishTerms.length && <p className="entry-terms">{text(entry.englishTerms.join('  ·  '))}</p>}
       <div className="meta">
         {entry.docNumber && <code>{text(entry.docNumber)}</code>}
-        <span className={'entry-status' + (entry.effectiveTo ? ' caution' : '')}>{text(entry.status)}</span>
-        <span>{text(entry.effectiveFrom)} 生效</span>
-        {entry.effectiveTo && <span>{text(entry.effectiveTo)} 到期</span>}
+        <span className={'entry-status' + (entry.effectiveTo ? ' caution' : '')}>{text(mixed ? "部分政策将到期" : entry.status)}</span>
+        {!mixed && <span>{text(entry.effectiveFrom)} 生效</span>}
+        {!mixed && entry.effectiveTo && <span>{text(entry.effectiveTo)} 到期</span>}
       </div>
       <p className="summary">{text(entry.summary)}</p>
+      {mixed && <PolicyList />}
+      {entry.id === 'cn-vat-2026-core' && <PolicyList vat />}
       {!!sections.length && <nav className="entry-toc" aria-label="本篇目录">
         <List size={17} />{sections.map(({ id, label }) => <a key={id} href={'#' + id}>{label}</a>)}
       </nav>}

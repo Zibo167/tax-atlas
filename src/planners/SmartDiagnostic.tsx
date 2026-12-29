@@ -7,7 +7,7 @@ import { smartDiagnostic, type SmartAssessment, type SmartDiagnosticInput } from
 import { money, pct } from './format'
 import { smartPresets } from './smartPresets'
 import { SmartInputs } from './SmartInputs'
-import { cashBasis, effect, fmt, risks, tiers, type SmartReport as Report } from './smartReport'
+import { businessVatSummary, comparisonSummary, cashBasis, effect, fmt, risks, tiers, type SmartReport as Report } from './smartReport'
 import { ReportFooter, ReportHeader, ReportTable, ReportTools } from './SmartReportTools'
 import './smart.css'
 import './smartReport.css'
@@ -20,24 +20,24 @@ function Summary({ r }: { r: SmartAssessment }) {
   const { baseline, best, saving, rateDrop } = r
   return <section className="surface smart-summary" aria-live="polite">
     <div className="smart-banner">
-      <h3>{tiers[r.tier]}<span>{best.maintenance > r.optimized.tax - best.tax ? '最低税负' : '建议方案'} {best.id} · {best.name}</span></h3>
-      <p>{r.household > r.gross ? '家庭' : '个人'}综合税率{saving
+      <h3>{tiers[r.tier]}<span>{r.priority === 'net' ? '现金优先' : '最低税负'} {best.id} · {best.name}</span></h3>
+      <p>{r.household > r.gross ? '家庭' : '个人'}综合税率{saving > 0
         ? <>从 {pct(baseline.rate)} 降至 {pct(best.rate)}，全年预计节省 {fmt(saving)}。</>
-        : <>为 {pct(baseline.rate)}，现状已达到可选方案的最低税负。</>}</p>
+        : <>为 {pct(best.rate)}，按当前优先项排序。</>}</p>
       <div className="smart-tier" aria-hidden="true">{Object.keys(tiers).map((key, i, keys) =>
         <i key={key} data-active={i <= keys.indexOf(r.tier)}/>)}</div>
     </div>
     <dl className="metrics">
       <div><dt>现状税负</dt><dd>{fmt(baseline.tax)}</dd></div>
-      <div><dt>最优税负</dt><dd>{fmt(best.tax)}</dd></div>
-      <div><dt>预计合法节税</dt><dd>{fmt(saving)}</dd></div>
-      <div><dt>综合税率降幅</dt><dd>{pct(rateDrop).slice(0, -1)}<small> 个百分点</small></dd></div>
+      <div><dt>方案税负</dt><dd>{fmt(best.tax)}</dd></div>
+      <div><dt>{saving < 0 ? '税负增加' : '预计合法节税'}</dt><dd>{fmt(Math.abs(saving))}</dd></div>
+      <div><dt>{rateDrop < 0 ? '综合税率升幅' : '综合税率降幅'}</dt><dd>{pct(Math.abs(rateDrop)).slice(0, -1)}<small> 个百分点</small></dd></div>
     </dl>
   </section>
 }
 
 function Measure({ r, metric }: { r: SmartAssessment, metric: 'tax' | 'net' }) {
-  const data = r.plans.map((plan, i) => ({ value: plan?.[metric] ?? null, id: 'ABCD'[i] }))
+  const data = r.order.map(i => ({ value: r.plans[i]?.[metric] ?? null, id: 'ABCD'[i] }))
   const values = data.map(row => row.value ?? 0)
   return <div className={'smart-measure ' + metric}>
     <h4>{metric === 'tax' ? '总税负' : '净可支配现金'}</h4>
@@ -67,14 +67,15 @@ function Comparison({ r, rules }: SummaryProps) {
     <ReportTable r={r}/>
     <div className="smart-plot">
       <div className="smart-names"><h4>方案</h4>
-        {[r.baseline.name, r.optimized.name, '个体户组合', '公司薪红组合'].map((name, i) =>
-          <div key={name} data-best={best.id === 'ABCD'[i]}><b>{'ABCD'[i]}</b>{name}</div>)}
+        {r.order.map(i => <div key={i} data-best={best.id === 'ABCD'[i]}>
+            <b>{'ABCD'[i]}</b>{r.plans[i]?.name ?? (i === 2 ? '个体户组合' : '公司薪红组合')}
+          </div>)}
       </div>
       <Measure r={r} metric="tax"/><Measure r={r} metric="net"/>
     </div>
     {r.companyReason && <p className="smart-ineligible">{r.soleReason ? 'C / D ' : 'D '}{r.companyReason}</p>}
     {best.net < r.baseline.net && <p className="smart-cash">缴存、保费或维护费会占用现金。最低税负方案比现状少 {fmt(r.baseline.net - best.net)} 可支配现金。</p>}
-    {best.maintenance > r.optimized.tax - best.tax && <p className="smart-ineligible">与 B 相比，节税额不足以覆盖年维护费，不建议仅为节税改变经营身份。</p>}
+    {best.maintenance > 0 && best.maintenance > r.optimized.tax - best.tax && <p className="smart-ineligible">与 B 相比，节税额不足以覆盖年维护费，不建议仅为节税改变经营身份。</p>}
     {r.tier === 'low' && personal.marginalRate <= rules.personalPension.withdrawalTaxRate &&
       <p className="smart-ineligible">个人养老金没有净税收收益，建议优先核对专项附加扣除。</p>}
     <div className="smart-notes">
@@ -91,8 +92,9 @@ function Comparison({ r, rules }: SummaryProps) {
           应税利润 {fmt(company.remaining)}，企税 {fmt(company.citTax)}，分红税 {fmt(company.dividendTax)}，车租个税 {fmt(company.leaseTax)}。
           利润部分综合税率 {pct(company.combinedRate)}（企税 {pct(company.citRate)}，税后分红税 {pct(cit.dividendIitRate)}），较公司全分红少缴 {fmt(company.mixSaving)}。
           小微优惠另须符合行业、资产和人数条件。薪酬须合理且对应实际任职。</p>}
-        {sole && <p>按季度均匀销售、每季不超过 {fmt(vat.quarterlyExemptionSales)} 免征测算。经营方案含增值税 {fmt(r.vat)}、附加 {fmt(r.surtax)}。价外增值税代收代缴，不重复减少现金。
-          临界值按<a href={vat.vatLawUrl} target="_blank" rel="noreferrer">增值税法第二十三条</a>及适用政策复核。</p>}
+        {sole && <p>{businessVatSummary(r, rules)}
+          <a href={vat.vatLawUrl} target="_blank" rel="noreferrer">增值税法第二十三条</a> ·
+          <a href={vat.transitionUrl} target="_blank" rel="noreferrer">2026年第10号公告</a></p>}
         <p><span className="smart-scale">各列独立刻度。</span>{cashBasis}</p>
       </div>
     </div>
@@ -188,10 +190,25 @@ export function SmartDiagnostic({ rules, draft = false }: { rules: CnRules, draf
     setFormKey(prev => prev + 1)
     setInput(value)
   }
-  const r = useMemo(() => smartDiagnostic(input, rules), [input, rules])
+  const [priority, setPriority] = useState<'tax' | 'net'>('tax')
+  const r = useMemo(() => smartDiagnostic(input, rules, priority), [input, rules, priority])
+  const summary = comparisonSummary(r, rules)
   const expanded = input.hasIndependentBusiness || r.tier === 'high' || r.tier === 'ultra'
   return <div className="smart">
     <ReportHeader input={input} rules={rules} draft={draft}/>
+    <section className="surface cash-overview" aria-label="税负与现金变化">
+      <div className="smart-heading">
+        <h3>{summary.label}</h3>
+        <div role="group" aria-label="方案排序">
+          <button aria-pressed={priority === 'tax'} onClick={() => setPriority('tax')}>当期税负优先</button>
+          <button aria-pressed={priority === 'net'} onClick={() => setPriority('net')}>可支配现金优先</button>
+        </div>
+      </div>
+      <div className="cash-pair" aria-live="polite">
+        {summary.metrics.map(m => <div key={m.title}><strong>{m.title}</strong><span>{m.values}</span></div>)}
+      </div>
+      <div className="cash-details">{summary.details.map(line => <p key={line}>{line}</p>)}</div>
+    </section>
     <div className="presets smart-presets" role="group" aria-label="典型场景">
       {smartPresets.map(({ label, input: values }) =>
         <button key={label} aria-pressed={values === input} onClick={() => loadInput(values)}>{label}</button>)}

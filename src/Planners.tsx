@@ -1,3 +1,4 @@
+import { ruleVersion } from './studioModel'
 import { Link, useSearchParams } from 'react-router-dom'
 import { lazy } from 'react'
 import { LockKeyhole } from 'lucide-react'
@@ -53,6 +54,7 @@ export default function Planners() {
       </select>
       <Link className={'tag '+(draft?'caution':'')} to={studio}>{draft?'本地草稿':'规则版本'} · {rules.jurisdiction} {rules.version}</Link>
     </div>
+    <p className="small rule-changes">{ruleVersion(isCN ? 'cn' : 'us', rules, draft)}</p>
     <Currency.Provider value={isCN?'¥':'$'}>
       {tool===defaultCnPlanner ? <SmartDiagnostic rules={cn} draft={cnDraft}/> :
         isCN ? <China key={tool} tool={tool} rules={cn}/> : <USA key={tool} tool={tool} rules={us}/>}

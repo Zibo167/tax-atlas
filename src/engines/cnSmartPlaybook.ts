@@ -57,7 +57,7 @@ export function buildPlaybook(v: SmartDiagnosticInput, cn: CnRules, result: Smar
       p.pension ? '缴存 ' + amount(p.pension) + '，当期省税 ' + amount(p.pensionSaving)
         + '，扣除本金预计领取税 ' + amount(p.withdrawalTax) + ' 后列示净额。未计收益、锁定期及时间价值。'
         : '当前边际税率 ' + pct(p.marginalRate) + '，领取时按 ' + pct(pension.withdrawalTaxRate)
-          + ' 计税。当前档位存入倒亏或无利差，不建议盲存。', pension.docNumber + '、2024年第21号')
+          + ' 计税。当前档位存入倒亏或无利差，不建议盲存。', pension.docNumber)
   }
   if (d.fund) add('fund', '核对住房公积金提缴空间', e.fund,
     '如当地限额与单位政策允许，提高至 ' + pct(s.housingFundMaxRate) + ' 可增加个人缴存 '

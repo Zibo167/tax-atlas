@@ -1,3 +1,4 @@
+import { linkLabels, validity } from './policy'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import {
@@ -11,7 +12,7 @@ import { sources, useData, type Entry } from './data'
 import FlashReview from './FlashReview'
 import LibraryArticle from './LibraryArticle'
 import TablesHub from './TablesHub'
-import { entryGroup, excerpt, groups, searchLibrary, tableEntries } from './libraryIndex'
+import { entryGroup, excerpt, groups, searchAtlas, tableEntries } from './libraryIndex'
 import { chinaTaxCoverage, libraryModules, moduleId } from './libraryModules'
 import { Badge, Overlay, Rich } from './Search'
 import './library.css'
@@ -162,7 +163,7 @@ export default function Library() {
   const requested = entries.find(e => e.id === value('entry'))
   const selected = requested && ordered.includes(requested) ? requested : undefined
   const current = selected ?? ordered[0]
-  const results = searchLibrary(ordered, query)
+  const { knowledge: results, regulations, tools } = searchAtlas(ordered, query)
   const tables = tableEntries(results)
   const position = ordered.indexOf(current)
   const hasFilters = onlyBookmarks || tier || facets.some(f => value(f.key))
@@ -251,6 +252,24 @@ export default function Library() {
           <button className="btn mt-4" onClick={() => reset()}>查看全部词条</button>
         </>}
       </div>
+    }
+    if (mode === 'stream' && query && !hasFilters && (regulations.length || tools.length || results.length)) {
+      return <>
+        {!!regulations.length && <section className="surface atlas-hits">
+          <h2>法规</h2>
+          {regulations.map(s => <a key={s.id} href={s.url} target="_blank" rel="noreferrer">
+            <strong>{s.docNumber} · {linkLabels[s.linkType]} ↗</strong>
+            <span>{s.authority} · {validity(s)}</span>
+            <span>{s.title} {s.clause}</span>
+          </a>)}
+        </section>}
+        {!!tools.length && <section className="surface atlas-hits">
+          <h2>工具</h2>
+          {tools.map(t => <Link key={t.to} to={t.to}>{t.title} →</Link>)}
+        </section>}
+        {!!results.length && <><h2 className="search-group">解读</h2>
+          <ResultCards results={results} query={query} open={open} bookmarks={bookmarks} /></>}
+      </>
     }
     if (!current || (mode === 'stream' && !results.length) || (mode === 'tables' && !tables.length)) {
       const item = mode === 'tables' ? '速查表' : '词条'

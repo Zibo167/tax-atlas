@@ -47,7 +47,14 @@ function Residency() {
   const bind=<T extends keyof typeof input,>(key:T)=>(value:typeof input[T])=>setInput(prev=>({...prev,[key]:value}))
   return <section className="surface wizard-panel" aria-labelledby="residency-title">
     <h2 id="residency-title"><Globe2 size={21}/>多国税务居民速判</h2>
-    <p className="small">中美按自然年，英国按 4 月 6 日至次年 4 月 5 日填报。</p>
+    <p className="small">国内法初判 · 中美按自然年，英国按 4 月 6 日至次年 4 月 5 日填报。美国仅按实质居留测试（SPT）初判。</p>
+    {result.reviewRequired && <div className="wizard-warning" role="alert">
+      <TriangleAlert size={18}/><div><strong>中美居民身份冲突 · 协定居民身份待复核</strong>
+        <p>中国{input.chinaDomicile ? '有住所' : '境内居住 ' + input.chinaDays + ' 天，已满 183 天'}。美国当年 {input.usDays} 天，已满 31 天，三年加权 {dayFormat.format(result.sptDays)} 天，已满 183 天。两国国内法均初判为居民。</p>
+        <p>核对美国公民或绿卡身份、可排除天数和其他例外。若按协定第四条第一款仍属双方居民，依中美税收协定第四条第二款，由双方主管当局协商确定协定居民身份。</p>
+        <p>还需核实所得性质与受益所有人资格。冲突未解决前，暂停个人 W-8BEN 表格和股息预提税率建议。</p>
+      </div>
+    </div>}
     <section className="wizard-country">
       <div className="wizard-row">
         <h3 aria-live="polite"><span>CN</span>{result.chinaResident?'中国居民':'中国非居民'}</h3>
@@ -97,7 +104,13 @@ function Residency() {
         </p>
       </div>
     </section>
-    <p className="small">美国仅按实质居留测试（SPT）初判，未计入绿卡及其他例外。若多国同时认定为居民，请复核适用协定的双重居民条款。</p>
+    {!result.reviewRequired && <p role="status" className="small">协定居民身份 · 当前未同时触发中美居民初判。仍需核实公民、绿卡及例外情形，天数不能确定协定归属。</p>}
+    <p className="small mt-3">
+      <a className="underline" target="_blank" rel="noreferrer" href="https://fgk.chinatax.gov.cn/zcfgk/c100009/c5193028/content.html">个人所得税法第一条</a> ·
+      <a className="underline" target="_blank" rel="noreferrer" href="https://www.irs.gov/individuals/international-taxpayers/substantial-presence-test">IRS 实质居留测试</a> ·
+      <a className="underline" target="_blank" rel="noreferrer" href="https://www.irs.gov/pub/irs-trty/china.pdf#page=5">中美协定第四、九条</a> ·
+      <a className="underline" target="_blank" rel="noreferrer" href="https://www.irs.gov/instructions/iw8ben">IRS 表格适用说明</a>
+    </p>
   </section>
 }
 
@@ -122,7 +135,7 @@ function RateTable({treaty,ownership}:{treaty:Treaty,ownership:Ownership}) {
 // taxpayer status or the ownership structure. Keep the original rates.
 function complianceText(item:string,tier:Ownership) {
   if(item.includes('W-8BEN')) return tier==='individual'
-    ? '个人作为受益所有人，向扣缴义务人提交有效的 Form W-8BEN 申请协定待遇。'
+    ? 'W-8BEN 适用前提核查 · 外国个人、受益所有人及协定资格。美国公民或美国税务居民通常不适用，特殊情形另核。'
     : '企业作为受益所有人，通常需提交 Form W-8BEN-E 并证明符合协定条件。'
   if(item.includes('Article 20(c)')) return '中美协定 Article 20(c) 仅适用于符合条件的学生等人员，每年最多减免 $5,000 劳务报酬。'
   if(item.includes('重罚30%')) return '核查荷兰实体是否满足 LOB。若协定待遇被拒，股息通常回到 30% 法定预提税率。'
@@ -139,7 +152,7 @@ function TreatyLookup() {
   const treaty=choices.find(t=>t.recipient===recipient)!
   return <section className="surface wizard-panel" aria-labelledby="treaty-title">
     <h2 id="treaty-title"><Landmark size={21}/>双边协定预提税速查</h2>
-    <p className="small">选择所得流向和持股比例，查看双边税收协定（DTA）的税率上限。</p>
+    <p className="small">按假设的所得流向、主体和持股比例查询协定上限。请另核协定居民身份和受益所有人资格。</p>
     <div className="wizard-route">
       <label>所得来源国<select value={source} onChange={e=>{
         if(e.target.value===recipient) setRecipient(source)
@@ -153,8 +166,10 @@ function TreatyLookup() {
         {Object.entries(tiers).map(([key,label])=><option key={key} value={key}>{label}</option>)}
       </select></label>
     </div>
+    <p className="wizard-warning mb-3"><strong>独立查表示例，未带入上方身份</strong></p>
     <RateTable treaty={treaty} ownership={tier}/>
     <h3 className="wizard-check-title"><ShieldCheck size={18}/>反滥用合规清单</h3>
+    <p className="wizard-warning mb-3"><strong>独立查表示例，未带入上方身份</strong></p>
     <ul className="wizard-checks" key={[source,recipient,tier].join('-')}>
       {treaty.requirements.map(item=><li key={item}>
         <label><input type="checkbox"/>{complianceText(item,tier)}</label>

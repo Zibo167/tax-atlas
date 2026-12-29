@@ -219,7 +219,7 @@ export function parameters(source: unknown, parent = ''): Patch {
   const fields: Patch = {}
   if (!isObject(source) && !Array.isArray(source)) return fields
   for (const [k, v] of Object.entries(source)) {
-    if (['min', 'quickDeduction', 'cliffThresholds', 'taxYear', 'annualExemptionSalesApprox',
+    if (['min', 'quickDeduction', 'cliffThresholds', 'taxYear',
       'sourceIds', 'ltcgTreatedAsOrdinary', 'nraEstateTaxTopRate', 'vatLevyRate2026'].includes(k)) continue
     const path = parent ? parent + '.' + k : k
     if (typeof v === 'number' || typeof v === 'boolean' || (k === 'effectiveTo' && parent.startsWith('expiringPolicies.'))) {
@@ -230,6 +230,13 @@ export function parameters(source: unknown, parent = ''): Patch {
 }
 
 const originals = { cn: parameters(cn), us: parameters(us) }
+
+export function ruleVersion(region: Region, rules: CnRules | UsRules, draft: boolean) {
+  const actual = parameters(rules)
+  const changes = Object.entries(originals[region]).filter(([key, value]) => actual[key] !== value)
+    .map(([key, value]) => key + ' ' + value + ' → ' + actual[key])
+  return changes.length ? '已自定义 · ' + changes.join('、') : draft ? '本地草稿 · 参数与本站整理版一致' : '本站整理版'
+}
 
 export function isFraction(path: string) {
   return /\.amt\.rate(26|28)$/.test(path) ||
@@ -299,12 +306,13 @@ export function activeRules<K extends Region>(region: K, patch: Patch): (typeof 
     }
     if (holding.shortHoldingMonths >= holding.mediumHoldingMonths) throw new Error('中期持股月数须大于短期持股月数')
     bonus.cliffThresholds = bonus.monthlyBrackets.flatMap(b => b.max === null ? [] : [b.max * 12])
-    rules.smallScaleVat.annualExemptionSalesApprox = rules.smallScaleVat.quarterlyExemptionSales * 4
     for (const policy of rules.expiringPolicies) {
       const key = expiryLinks[policy.id] as keyof CnRules
       const section = rules[key]
       if (typeof section === 'object' && 'effectiveTo' in section) {
-        if (section.effectiveFrom > policy.effectiveTo) throw new Error('到期日不得早于生效日')
+        // Old drafts could end the small-scale regime during its historical window.
+        const start = key === 'smallScaleVat' ? rules.smallScaleVat.historical.effectiveFrom : section.effectiveFrom
+        if (start > policy.effectiveTo) throw new Error('到期日不得早于生效日')
         section.effectiveTo = policy.effectiveTo
       } else if (policy.id === 'exp-cn-equity') {
         rules.propertyAndInvestment.equityIncentiveEffectiveTo = policy.effectiveTo

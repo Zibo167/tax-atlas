@@ -53,8 +53,9 @@ kbd{font-size:12px;color:var(--muted)}
 .btn.primary,.search-go{background:var(--brand);border-color:var(--brand);color:var(--card)}
 .btn.primary:hover,.search-go:hover{background:var(--green);border-color:var(--green)}
 .surface,.table-shell{background:var(--card);border:1px solid var(--line);border-radius:13px}
-.site-end{display:flex;gap:24px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding:25px 0 36px;margin-top:62px;font-size:13px;color:var(--muted)}
-.site-end span:nth-child(2){margin-right:auto}
+.site-end{display:flex;gap:10px 24px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding:25px 0 36px;margin-top:62px;font-size:13px;color:var(--muted)}
+.site-end span{margin-right:auto;color:var(--brand)}
+.site-end p{flex-basis:100%;text-wrap:pretty}
 .page{padding-top:46px}
 .page-title{margin-bottom:28px}
 .page-title h1{font-size:clamp(30px,3vw,40px);color:var(--brand)}
@@ -90,8 +91,8 @@ kbd{font-size:12px;color:var(--muted)}
 .portal h2{display:flex;align-items:center;gap:11px;letter-spacing:.025em;color:var(--brand);font-size:23px;font-family:var(--serif);font-weight:750}
 .portal h2 svg{stroke-width:1.8}
 .portal p{color:var(--muted);font-size:14px;margin:10px 0 24px}
-.portal p span:before{content:' · '}
-.portal img{position:absolute;right:3.6%;width:31%;max-width:182px;transition:transform .3s}
+.portal p span{display:block}
+.portal img{position:absolute;right:3.6%;width:31%;max-width:182px;transition:transform .3s;pointer-events:none}
 .cta{gap:6px;color:var(--brand);font-size:14px;font-weight:600}
 .cta svg{transition:transform .2s}
 .portal:hover,.coverage a:hover,.entry-card:hover{border-color:color-mix(in srgb,var(--line) 60%,var(--brand));box-shadow:0 7px 23px #162a4c0c}
@@ -114,6 +115,7 @@ kbd{font-size:12px;color:var(--muted)}
 .coverage a{padding:21px 24px}
 .coverage h3{margin:15px 0 5px;font-size:17px}
 .coverage p,.small{color:var(--muted);font-size:13px}
+.coverage p{text-wrap:balance}
 .T1{color:var(--red)}.T2,.T3{color:var(--brand)}.T4{color:var(--violet)}.ACC{color:var(--green)}
 .coverage strong{letter-spacing:.09em;font-size:12px}
 .tag{display:inline-flex;gap:5px;background:color-mix(in srgb,currentColor 8%,var(--card))}
@@ -137,13 +139,22 @@ kbd{font-size:12px;color:var(--muted)}
  .hero-art{width:50%}
  .portal img{width:29%;right:2%;top:28px}
  .portal p{max-width:206px;line-height:1.8;margin:8px 0 16px}
- .portal p span{display:block}
- .portal p span:before{content:none}
  .portal h2{font-size:20px}
  .radar{display:grid;grid-template-columns:1fr auto;gap:10px}
  .radar .cta{grid-area:1/2}
  .radar a:first-of-type,.countdown{grid-column:1/-1}
  .radar h2:after,.countdown:before{display:none}
+}
+@media(min-width:768px) and (max-width:1100px){
+ .portal h2{font-size:clamp(17px,1.95vw,21px);gap:6px}
+ .portal img{width:24%;top:auto;bottom:8%;right:3%}
+ .portal p{font-size:12px;margin-bottom:18px}
+ .portal{padding:18px 5%}
+ .controls .backlink{display:none}
+}
+@media(min-width:1101px) and (max-width:1250px){
+ .nav{gap:17px}
+ .controls .backlink{display:none}
 }
 @media(max-width:767px){
  .controls .backlink{display:none}

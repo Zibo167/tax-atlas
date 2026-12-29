@@ -17,10 +17,18 @@ export const statutoryTaxes = [
   '城镇土地使用税', '耕地占用税', '资源税', '环境保护税', '城市维护建设税', '车辆购置税', '车船税', '船舶吨税', '烟叶税',
 ] as const
 
+function standaloneTaxCount(entries: readonly Entry[]) {
+  const chapters = entries.filter(e => moduleId(e) === 'T1' && !/[／/]/.test(e.taxType))
+  return statutoryTaxes.filter(tax => chapters.some(e => e.taxType.startsWith(tax))).length
+}
+
 export function chinaTaxCoverage(entries: readonly Entry[]) {
-  // A chapter may cover multiple taxes. Match each label from the start so
-  // that 土地增值税 alone cannot give credit for 增值税.
-  const labels = entries.filter(e => moduleId(e) === 'T1').flatMap(e => e.taxType.split(/\s*[／/]\s*/))
-  const covered = statutoryTaxes.filter(tax => labels.some(label => label.startsWith(tax)))
-  return `${covered.length}/${statutoryTaxes.length}`
+  return `${standaloneTaxCount(entries)}/${statutoryTaxes.length}`
+}
+
+export function chinaTaxHint(entries: readonly Entry[]) {
+  const count = standaloneTaxCount(entries)
+  return count === statutoryTaxes.length
+    ? `法定 ${count} 税种 100% 独立成章`
+    : `法定 ${statutoryTaxes.length} 税种中 ${count} 种独立成章`
 }

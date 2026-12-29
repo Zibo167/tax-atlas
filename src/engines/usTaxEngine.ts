@@ -89,18 +89,20 @@ export function federalTax(rules: UsRules, input: Investment) {
 export function stateTax(rules: UsRules, state: State, status: FilingStatus,
   agi: number, longGain: number, hsaAddback = 0) {
   const { CA, NY, NYC, WA } = rules.states
+  const stateRules = rules.states[state === 'NYC' ? 'NY' : state]
   const addback = rules.states[state].hsaStateTaxConformity ? 0 : hsaAddback
   let taxable = 0, base = 0, surcharge = 0, local = 0, recapture = 0
+  // CA, DE and NY include long gains in AGI. NYC adds a local tax on the NY base.
+  if ('brackets' in stateRules) {
+    taxable = positive(agi + addback - stateRules.standardDeduction[status])
+    base = progressive(stateRules.brackets[status], taxable)
+  }
   switch (state) {
     case 'CA':
-      taxable = positive(agi + addback - CA.standardDeduction[status])
-      base = progressive(CA.brackets[status], taxable)
       surcharge = positive(taxable - CA.surchargeThreshold) * CA.surchargeRate
       break
     case 'NY':
     case 'NYC':
-      taxable = positive(agi + addback - NY.standardDeduction[status])
-      base = progressive(NY.brackets[status], taxable)
       recapture = nyRecapture(NY, status, agi + addback, taxable, base)
       surcharge = recapture
       if (state === 'NYC') local = progressive(NYC.localBrackets[status], taxable)
@@ -110,7 +112,6 @@ export function stateTax(rules: UsRules, state: State, status: FilingStatus,
       base = taxable * WA.ltcgBaseRate
       surcharge = positive(taxable - WA.ltcgSurtaxThreshold) * WA.ltcgSurtaxRate
       break
-    // FL and TX do not impose this tax.
   }
   return { state, taxable, base, surcharge, local, recapture, total: base + surcharge + local }
 }

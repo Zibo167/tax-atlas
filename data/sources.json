@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "2.0.0",
-  "lastVerified": "2026-12-28",
+  "schemaVersion": "3.0.0",
+  "lastVerified": "2026-12-29",
   "sources": [
     {
       "id": "cn-npc-vat-law-2026",
@@ -421,6 +421,256 @@
       "url": "https://www.oecd.org/en/topics/sub-issues/global-minimum-tax.html",
       "verifiedAt": "2026-12-28",
       "category": "treaty"
+    },
+    {
+      "id": "cn-tax-admin-law",
+      "jurisdiction": "CN",
+      "authority": "全国人民代表大会常务委员会 / 国务院",
+      "title": "《中华人民共和国税收征收管理法》及《中华人民共和国发票管理办法》（追征期、滞纳金、偷税与虚开行政处罚）",
+      "docNumber": "税收征收管理法 / 国务院令第764号",
+      "url": "https://fgk.chinatax.gov.cn/",
+      "verifiedAt": "2026-12-29",
+      "category": "legislation"
+    },
+    {
+      "id": "cn-npc-farmland-law",
+      "jurisdiction": "CN",
+      "authority": "全国人民代表大会常务委员会 / 国务院",
+      "title": "《中华人民共和国耕地占用税法》与《中华人民共和国城镇土地使用税暂行条例》",
+      "docNumber": "主席令第十八号 / 国务院令第483号",
+      "url": "https://fgk.chinatax.gov.cn/",
+      "verifiedAt": "2026-12-29",
+      "category": "legislation"
+    },
+    {
+      "id": "cn-mof-2023-10",
+      "jurisdiction": "CN",
+      "authority": "财政部、税务总局、工业和信息化部",
+      "title": "《中华人民共和国车辆购置税法》及关于延续和优化新能源汽车车辆购置税减免政策的公告（2026–2027 减半征收上限 1.5 万元）",
+      "docNumber": "主席令第十九号 / 公告2023年第10号",
+      "url": "https://fgk.chinatax.gov.cn/",
+      "verifiedAt": "2026-12-29",
+      "category": "announcement"
+    },
+    {
+      "id": "cn-npc-vehicle-vessel-law",
+      "jurisdiction": "CN",
+      "authority": "全国人民代表大会常务委员会",
+      "title": "《中华人民共和国车船税法》及实施条例（含新能源免征与节能车减半目录）",
+      "docNumber": "主席令第四十三号 / 财税〔2018〕74号",
+      "url": "https://fgk.chinatax.gov.cn/",
+      "verifiedAt": "2026-12-29",
+      "category": "legislation"
+    },
+    {
+      "id": "cn-npc-tonnage-law",
+      "jurisdiction": "CN",
+      "authority": "全国人民代表大会常务委员会 / 海关总署",
+      "title": "《中华人民共和国船舶吨税法》（普通税率与优惠税率及执照期限管理）",
+      "docNumber": "主席令第八十五号",
+      "url": "https://www.customs.gov.cn/",
+      "verifiedAt": "2026-12-29",
+      "category": "legislation"
+    },
+    {
+      "id": "cn-npc-tobacco-law",
+      "jurisdiction": "CN",
+      "authority": "全国人民代表大会常务委员会",
+      "title": "《中华人民共和国烟叶税法》（20% 固定税率及 10% 价外补贴统一口径）",
+      "docNumber": "主席令第八十四号",
+      "url": "https://fgk.chinatax.gov.cn/",
+      "verifiedAt": "2026-12-29",
+      "category": "legislation"
+    },
+    {
+      "id": "cn-social-security-law",
+      "jurisdiction": "CN",
+      "authority": "全国人大常委会 / 人社部 / 国家税务总局",
+      "title": "《中华人民共和国社会保险法》及社会保险费税务全责征收改革规范",
+      "docNumber": "主席令第三十五号 / 社保费征管职责划转方案",
+      "url": "https://www.mohrss.gov.cn/",
+      "verifiedAt": "2026-12-29",
+      "category": "legislation"
+    },
+    {
+      "id": "cn-sta-2017-37",
+      "jurisdiction": "CN",
+      "authority": "国家税务总局",
+      "title": "关于非居民企业所得税源泉扣缴有关问题的公告（实际支付日扣缴与股权转让净值）及 7 号公告（间接转让）",
+      "docNumber": "国家税务总局公告2017年第37号 / 2015年第7号",
+      "url": "https://fgk.chinatax.gov.cn/",
+      "verifiedAt": "2026-12-29",
+      "category": "announcement"
+    },
+    {
+      "id": "us-irs-payroll-fica",
+      "jurisdiction": "US-FED",
+      "authority": "IRS & Social Security Administration (SSA)",
+      "title": "IRS Publication 15 (Circular E), 2026 OASDI Wage Base ($184,500), FICA/SECA/FUTA & Trust Fund Recovery Penalty (§6672)",
+      "docNumber": "IRC §3101, §1401, §3301, §6672 / SSA 2026 Fact Sheet",
+      "url": "https://www.irs.gov/publications/p15",
+      "verifiedAt": "2026-12-29",
+      "category": "legislation"
+    },
+    {
+      "id": "us-irs-corp-1120",
+      "jurisdiction": "US-FED",
+      "authority": "Internal Revenue Service (IRS)",
+      "title": "U.S. Corporate Income Tax (Form 1120): 21% Flat Rate, CAMT 15%, 1% Buyback Excise, GILTI/FDII/BEAT, PHC & AET",
+      "docNumber": "IRC §11, §55, §163(j), §531, §541, §951A, §4501",
+      "url": "https://www.irs.gov/forms-pubs/about-form-1120",
+      "verifiedAt": "2026-12-29",
+      "category": "legislation"
+    },
+    {
+      "id": "us-irs-estate-gift",
+      "jurisdiction": "US-FED",
+      "authority": "Internal Revenue Service (IRS)",
+      "title": "Federal Estate, Gift & GST Tax (2026: $15M Lifetime / $19,000 Annual / NRA $60,000 U.S. Situs Threshold)",
+      "docNumber": "IRC §2001–§2664 / Form 706, 709 & 706-NA",
+      "url": "https://www.irs.gov/businesses/small-businesses-self-employed/estate-and-gift-taxes",
+      "verifiedAt": "2026-12-29",
+      "category": "legislation"
+    },
+    {
+      "id": "us-irs-excise-cbp",
+      "jurisdiction": "US-FED",
+      "authority": "IRS & U.S. Customs and Border Protection (CBP)",
+      "title": "Federal Excise Taxes (IRS Pub 510 / Form 720) & U.S. Import Tariffs (HTSUS, Section 301 & Customs Valuation)",
+      "docNumber": "IRS Pub 510 / 19 U.S.C. §1202 (HTSUS)",
+      "url": "https://www.irs.gov/publications/p510",
+      "verifiedAt": "2026-12-29",
+      "category": "guidance"
+    },
+    {
+      "id": "us-fincen-fbar",
+      "jurisdiction": "US-FED",
+      "authority": "Financial Crimes Enforcement Network (FinCEN)",
+      "title": "Report of Foreign Bank and Financial Accounts (FBAR / FinCEN Form 114 — $10,000 Aggregate Threshold & Penalties)",
+      "docNumber": "31 U.S.C. §5314 & §5321 / 31 CFR §1010.350",
+      "url": "https://www.fincen.gov/report-foreign-bank-and-financial-accounts",
+      "verifiedAt": "2026-12-29",
+      "category": "regulation"
+    },
+    {
+      "id": "us-irs-83b-519",
+      "jurisdiction": "US-FED",
+      "authority": "Internal Revenue Service (IRS)",
+      "title": "IRS Publication 519 (U.S. Tax Guide for Aliens / Form 8843 / 1040-NR) & IRC §83(b) 30-Day Strict Election Rules",
+      "docNumber": "IRS Pub 519 / IRC §83(b) & §871(a)(2)",
+      "url": "https://www.irs.gov/publications/p519",
+      "verifiedAt": "2026-12-29",
+      "category": "guidance"
+    },
+    {
+      "id": "us-ca-cdtfa-edd",
+      "jurisdiction": "US-STATE",
+      "authority": "California CDTFA & Employment Development Department (EDD)",
+      "title": "California Sales & Use Tax, 2026 Uncapped 1.3% SDI Payroll Tax & Proposition 13 Property Tax Rules",
+      "docNumber": "CA EDD 2026 SDI (1.3%) / CA Const. Art. XIIIA (Prop 13)",
+      "url": "https://edd.ca.gov/en/payroll_taxes/rates_and_withholding",
+      "verifiedAt": "2026-12-29",
+      "category": "state"
+    },
+    {
+      "id": "us-ny-estate-mctmt",
+      "jurisdiction": "US-STATE",
+      "authority": "New York State Department of Taxation and Finance / NYC DOF",
+      "title": "New York 2026 Estate Tax ($7.35M Exclusion & 105% Cliff), MCTMT, Sales Tax & NYC UBT / Mansion Tax",
+      "docNumber": "NY Tax Law Art. 26 (Estate) & Art. 23 (MCTMT) / NYC UBT",
+      "url": "https://www.tax.ny.gov/pit/estate/etidx.htm",
+      "verifiedAt": "2026-12-29",
+      "category": "state"
+    },
+    {
+      "id": "us-tx-comptroller",
+      "jurisdiction": "US-STATE",
+      "authority": "Texas Comptroller of Public Accounts",
+      "title": "Texas Franchise Tax (2026–2027 $2.65M No Tax Due Threshold, 0.375%/0.75%/0.331% E-Z), Sales Tax & Property Tax",
+      "docNumber": "TX Tax Code Ch. 171 (Franchise) & Ch. 151 (Sales)",
+      "url": "https://comptroller.texas.gov/taxes/franchise/",
+      "verifiedAt": "2026-12-29",
+      "category": "state"
+    },
+    {
+      "id": "us-fl-docstamp",
+      "jurisdiction": "US-STATE",
+      "authority": "Florida Department of Revenue",
+      "title": "Florida Documentary Stamp Tax ($0.70/$100 Deeds, $0.35/$100 Notes), HB 7031 Commercial Rent Tax Repeal & Homestead",
+      "docNumber": "FL Stat. Ch. 201 (Doc Stamp) / HB 7031 (Eff. Oct 1, 2025)",
+      "url": "https://floridarevenue.com/taxes/taxesfees/Pages/doc_stamp.aspx",
+      "verifiedAt": "2026-12-29",
+      "category": "state"
+    },
+    {
+      "id": "us-wa-dor-bo-estate",
+      "jurisdiction": "US-STATE",
+      "authority": "Washington State Department of Revenue",
+      "title": "Washington B&O Gross Receipts Tax, REET, WA Cares/PFML & 2026 Estate Tax (SB 5813 / SB 6347 Transition)",
+      "docNumber": "RCW 82.04 (B&O) / RCW 83.100 (Estate) / SB 5813 & SB 6347",
+      "url": "https://dor.wa.gov/taxes-rates/business-occupation-tax",
+      "verifiedAt": "2026-12-29",
+      "category": "state"
+    },
+    {
+      "id": "us-de-rev",
+      "jurisdiction": "US-STATE",
+      "authority": "Delaware Division of Revenue",
+      "title": "Delaware Personal & Corporate Income Tax (§1902(b)(8) Holding Co.), Gross Receipts Tax, Zero Sales Tax & 4% Transfer Tax",
+      "docNumber": "30 Del. C. Ch. 11, 19, 21 & 54",
+      "url": "https://revenue.delaware.gov/",
+      "verifiedAt": "2026-12-29",
+      "category": "state"
+    },
+    {
+      "id": "us-nv-tax",
+      "jurisdiction": "US-STATE",
+      "authority": "Nevada Department of Taxation",
+      "title": "Nevada Tax System: No Personal/Corporate Income Tax, Commerce Tax ($4M Threshold), MBT (1.17%/1.554%) & Sales Tax",
+      "docNumber": "NV Const. Art. 10 §1 / NRS Ch. 363A, 363B & 363C",
+      "url": "https://tax.nv.gov/",
+      "verifiedAt": "2026-12-29",
+      "category": "state"
+    },
+    {
+      "id": "uk-hmrc-iht-sdlt",
+      "jurisdiction": "CN-EU",
+      "authority": "HM Revenue & Customs (UK)",
+      "title": "UK 2026/27 Dividend Tax (10.75%/35.75%/39.35%), CGT (18%/24%), BADR, SDLT & 10-Year Residence-Based IHT Tail",
+      "docNumber": "Finance Act 2025 / HMRC 2026/27 Rates & Allowances",
+      "url": "https://www.gov.uk/inheritance-tax",
+      "verifiedAt": "2026-12-29",
+      "category": "legislation"
+    },
+    {
+      "id": "fr-dgfip-personal-2026",
+      "jurisdiction": "CN-EU",
+      "authority": "Direction générale des Finances publiques (France)",
+      "title": "France 2026 Personal Taxes: PFU 31.4% (12.8% IR + 18.6% Social Charges), IFI, Succession, Exit Tax & Form 3916",
+      "docNumber": "CGI Art. 200 A, 167 bis, 1649 A / LFSS 2026",
+      "url": "https://www.impots.gouv.fr/particulier",
+      "verifiedAt": "2026-12-29",
+      "category": "legislation"
+    },
+    {
+      "id": "de-bmf-bzst",
+      "jurisdiction": "CN-EU",
+      "authority": "Bundesministerium der Finanzen (BMF) & BZSt (Germany)",
+      "title": "Germany 2026 Personal Taxes: EStG (Grundfreibetrag €12,348), Abgeltungsteuer 26.375%, ErbStG & §6 AStG Wegzugsteuer",
+      "docNumber": "EStG 2026 / InvStG (Vorabpauschale) / §6 AStG / ErbStG",
+      "url": "https://www.bundesfinanzministerium.de/",
+      "verifiedAt": "2026-12-29",
+      "category": "legislation"
+    },
+    {
+      "id": "es-aeat",
+      "jurisdiction": "CN-EU",
+      "authority": "Agencia Estatal de Administración Tributaria (AEAT, Spain)",
+      "title": "Spain 2026 Personal Taxes: IRPF (Savings up to 30%), Beckham Law (Art. 93), Patrimonio, ITSGF (>€3M) & Modelo 720",
+      "docNumber": "Ley 35/2006 (LIRPF) / Ley 38/2022 (ITSGF) / Modelo 720",
+      "url": "https://sede.agenciatributaria.gob.es/",
+      "verifiedAt": "2026-12-29",
+      "category": "legislation"
     }
   ]
 }

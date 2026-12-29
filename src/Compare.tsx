@@ -31,8 +31,8 @@ function ComparisonTable({index}:{index:number}) {
       <ArrowRight size={17}/><span>爱尔兰 UCITS ETF</span><ArrowRight size={17}/><span>非美居民投资者</span>
       <b className="cta">测算税负{usDraft?'（本地草稿）':''} <ArrowRight size={16}/></b>
     </Link>}
-    <div className="table-shell" tabIndex={0} aria-label={tab.name}>
-      <table className={'atlas-table matrix '+tab.id}>
+    <div key={tab.id} className="table-shell" tabIndex={0} role="region" aria-label={tab.name}>
+      <table className={'atlas-table matrix '+tab.id} aria-label={tab.name}>
         <thead><tr>{fields.map(([k,v])=><th key={k} scope="col">{v}</th>)}</tr></thead>
         <tbody>{rows.map((row,i)=><tr key={i}>{fields.map(([key],j)=>j===0?
           <th key={key} scope="row">{row.corridor&&<small>{row.corridor}</small>}{row[key]}</th>:

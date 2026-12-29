@@ -30,9 +30,9 @@ function Investments({ rules }: Props) {
     state: 'CA', status: 'single', income: 100_000, shortGain: 20_000, longGain: 180_000,
     ordinaryDividends: 0, qualifiedDividends: 0, hsaAddback: 0, magiAdjustment: 0,
   }
-  const [params]=useSearchParams()
-  const state=params.get('state') ?? ''
-  const { p, set, edit } = useScenario({...sample, state:Object.hasOwn(rules.states,state)?state as State:sample.state})
+  const [params] = useSearchParams()
+  const state = params.get('state') ?? ''
+  const { p, set, edit } = useScenario({ ...sample, state: Object.hasOwn(rules.states, state) ? state as State : sample.state })
   const { federal: f, comparisons } = investmentTax(rules, p)
   const s = comparisons.find(row => row.state === p.state)!
   const florida = comparisons.find(row => row.state === 'FL')!
@@ -63,7 +63,9 @@ function Investments({ rules }: Props) {
     ]}
     basis={<>
       <Authority id="us-irs-2026" label="IRC §1(h) · §1411"/> · <Authority id="us-ca-ftb" label="CA RTC §17041"/> ·{' '}
-      <Authority id="us-ny-dtf" label="NY Tax Law §601 · NYC §11-1701"/> · <Authority id="us-wa-dor" label="RCW 82.87"/>
+      <Authority id="us-ny-dtf" label="NY Tax Law §601 · NYC §11-1701"/> · <Authority id="us-wa-dor" label="RCW 82.87"/> ·{' '}
+      <Authority id="us-de-rev" label="30 Del. C. §§1102, 1108"/> · <Authority id="us-fl-dor" label="Florida DOR"/> ·{' '}
+      <Authority id="us-tx-comptroller" label="Texas Comptroller"/> · <Authority id="us-nv-tax" label="Nevada Department of Taxation"/>
       {p.status === 'hoh' && <HouseholdSources />}
     </>}
     warning="按全年居民和标准扣除估算。请先核实股息资格与实际居住事实，不能仅凭邮寄地址选择低税州。未计入抵免、替代性最低税或跨州收入分摊。"
@@ -81,6 +83,9 @@ function Investments({ rules }: Props) {
     <p>MAGI 为 {usd(f.magi)}，NIIT 对净投资收益与超出 {usd(federal.niit.thresholds[p.status])} 的金额取较小者，
       本次按 {usd(f.niitBase)} × {pct(federal.niit.rate)} 计算。</p>
     {p.state === 'CA' && <p>加州对长期利得按普通所得计税。超额附加税 {usd(s.surcharge)} 已计入州税。</p>}
+    {p.state === 'DE' && <p>扣除特拉华州标准扣除额 {usd(states.DE.standardDeduction[p.status])} 后，
+      州应税所得为 {usd(s.taxable)}。{states.DE.notes}</p>}
+    {p.state === 'NV' && <p>{states.NV.notes}</p>}
     {p.state === 'WA' && <p>华州只对符合条件的长期利得征税。扣除 {usd(states.WA.ltcgStandardDeduction)} 后，
       应税额为 {usd(s.taxable)}，其中超过 {usd(states.WA.ltcgSurtaxThreshold)} 的部分适用
       {pct(states.WA.ltcgBaseRate + states.WA.ltcgSurtaxRate)}。</p>}

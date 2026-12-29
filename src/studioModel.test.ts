@@ -127,13 +127,13 @@ describe('Policy Studio · rule drafts', () => {
 
 describe('Policy Studio · batch knowledge updates', () => {
   it('round trips all encyclopedia chapters and their source references in JSON and Markdown', () => {
-    expect(library).toHaveLength(83)
+    expect(library).toHaveLength(98)
     expect(new Set(library.map(e => e.id)).size).toBe(library.length)
     expect(library.every(e => e.chapter && e.subChapter && e.sourceIds.length)).toBe(true)
-    expect(sources).toHaveLength(42)
+    expect(sources).toHaveLength(67)
     expect(new Set(sources.map(source => source.id)).size).toBe(sources.length)
-    expect(library.filter(e => e.rateTable)).toHaveLength(53)
-    expect(library.flatMap(e => [...e.nuancesAndPitfalls, ...e.complianceRedlines ?? []])).toHaveLength(175)
+    expect(library.filter(e => e.rateTable)).toHaveLength(71)
+    expect(library.flatMap(e => [...e.nuancesAndPitfalls, ...e.complianceRedlines ?? []])).toHaveLength(218)
     expect(parseEntries(JSON.stringify({ entries: library }))).toEqual(library)
     expect(parseEntries(toMarkdown(library).replaceAll('\n', '\r\n'))).toEqual(library)
   })

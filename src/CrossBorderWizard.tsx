@@ -6,7 +6,7 @@ import { assessResidency, withholdingRates, type Ownership, type Treaty } from '
 import './crossBorderWizard.css'
 
 const countries: Record<string, string> = {
-  CN:'中国', US:'美国', UK:'英国', FR:'法国', DE:'德国', NL:'荷兰', IE:'爱尔兰',
+  CN:'中国', US:'美国', UK:'英国', FR:'法国', DE:'德国', ES:'西班牙', NL:'荷兰', IE:'爱尔兰',
 }
 const tiers: Record<Ownership, string> = {
   individual:'个人', corpUnder10:'企业 <10%', corp10To24:'企业 10%–24%', corp25Plus:'企业 ≥25%', corp80Plus:'企业 ≥80%',

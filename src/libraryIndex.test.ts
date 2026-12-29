@@ -1,19 +1,59 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { Rich } from './Search'
 import { excerpt, searchLibrary, tableEntries } from './libraryIndex'
-import { libraryModules, moduleId, statutoryTaxes } from './libraryModules'
-import { library } from './studioModel'
+import { chinaTaxCoverage, chinaTaxHint, libraryModules, moduleId, statutoryTaxes } from './libraryModules'
+import { baseline, library, officialById, sources, validateEntry } from './studioModel'
 
-it('indexes all 83 chapters and their 53 complete tables in handbook order', () => {
+describe('v3.0 corpus integrity', () => {
+  const sourceIds = new Set(sources.map(source => source.id))
+
+  it.each(library)('validates $id and resolves its sources and related chapters', entry => {
+    for (const id of entry.sourceIds) expect(sourceIds.has(id), id).toBe(true)
+    for (const id of entry.relatedIds) expect(officialById.has(id), id).toBe(true)
+    expect(() => validateEntry(entry)).not.toThrow()
+  })
+
+  it('resolves all calculator sources, including the new US state authorities', () => {
+    expect(baseline.us.sourceIds).toEqual(expect.arrayContaining(['us-tx-comptroller', 'us-de-rev', 'us-nv-tax']))
+    for (const rules of Object.values(baseline)) {
+      for (const id of rules.sourceIds) expect(sourceIds.has(id), id).toBe(true)
+    }
+  })
+
+  it('covers all 18 statutory taxes in standalone China tax chapters', () => {
+    expect(new Set(statutoryTaxes).size).toBe(18)
+    const standalone = library.filter(e => moduleId(e) === 'T1' && !/[／/]/.test(e.taxType))
+    for (const tax of statutoryTaxes) {
+      expect(standalone.some(e => e.taxType.startsWith(tax)), tax).toBe(true)
+    }
+  })
+
+  it('does not count merged local chapters as standalone coverage', () => {
+    const entries = library.map(entry => entry.id === 'cn-urban-land-tax'
+      ? { ...entry, taxType: '城镇土地使用税 / 耕地占用税' } : entry)
+    expect(chinaTaxCoverage(entries)).toBe('17/18')
+    expect(chinaTaxHint(entries)).toBe('法定 18 税种中 17 种独立成章')
+  })
+
+  it.each([
+    'us-state-ca', 'us-state-ny-nyc', 'us-state-tx', 'us-state-fl', 'us-state-wa', 'us-state-de', 'us-state-nv',
+    'eu-uk-system', 'eu-fr-system', 'eu-de-personal-tax', 'eu-es-personal-tax',
+  ])('includes a populated rate table in %s', id => {
+    expect(officialById.get(id)?.rateTable?.rows.length).toBeGreaterThan(0)
+  })
+})
+
+it('indexes the v3.0 chapters, official sources and complete tables in handbook order', () => {
   const tables = tableEntries(library)
-  expect(library).toHaveLength(83)
-  expect(tables).toHaveLength(53)
+  expect(library).toHaveLength(98)
+  expect(tables).toHaveLength(71)
+  expect(sources).toHaveLength(67)
   expect(libraryModules.map(({ id }) => [
     library.filter(e => moduleId(e) === id).length,
     tables.filter(e => moduleId(e) === id).length,
-  ])).toEqual([[39, 25], [19, 9], [15, 11], [10, 8]])
+  ])).toEqual([[45, 32], [19, 9], [21, 19], [13, 11]])
   expect(tables.map(e => e.id)).toEqual(library.filter(e => e.rateTable).map(e => e.id))
   for (const entry of tables) {
     const { caption, columns, rows } = entry.rateTable

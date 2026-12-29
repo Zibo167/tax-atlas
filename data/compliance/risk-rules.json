@@ -1,0 +1,3755 @@
+{
+  "version": "3.0.0",
+  "rules": [
+    {
+      "id": "cross-cn-us",
+      "kind": "baseline",
+      "region": "CN-US",
+      "severity": "moderate",
+      "category": "跨境双重管辖",
+      "title": "中美双重管辖与协定适用待核实",
+      "whyItApplies": "身份与所在地跨境，须分别查明居民地与收入来源地。个人需核对住所、居住天数和利益中心，企业需核对实际管理地及常设机构。美国州税未必承认联邦协定待遇。",
+      "legalConsequence": "两地可能均有申报或扣缴义务。误用协定或缺少凭证可能导致抵免被拒、重复纳税、补税及利息。",
+      "legalBasis": "《中美所得税协定》第4、5、22条及议定书，州税须另查当地规定。",
+      "sourceIds": [
+        "cn-sta-dta",
+        "us-treasury-treaties"
+      ],
+      "relatedEntryIds": [
+        "cn-iit-foreign-ftc",
+        "us-nra-investment"
+      ],
+      "officialUrls": [
+        "https://www.irs.gov/businesses/international-businesses/china-tax-treaty-documents"
+      ],
+      "actionChecklist": [
+        "按国家和纳税年度保存出入境、经营地点、合同履行、税收居民证明及完税凭证。",
+        "请两地执业税务师或跨境税法律师复核适用协定、抵免限额及申报期限。"
+      ]
+    },
+    {
+      "id": "cross-cn-eu",
+      "kind": "baseline",
+      "region": "CN-EU",
+      "severity": "moderate",
+      "category": "跨境双重管辖",
+      "title": "中国与欧洲双重管辖与协定适用待核实",
+      "whyItApplies": "身份与所在地跨境，须分别查明居民地与收入来源地。个人需核对住所、居住天数和利益中心，企业需核对实际管理地及常设机构。欧洲各国的双边协定需逐国查阅。",
+      "legalConsequence": "两地可能均有申报或扣缴义务。误用协定或缺少凭证可能导致抵免被拒、重复纳税、补税及利息。",
+      "legalBasis": "中国与所在国现行所得税协定第4条（居民）、第5条（常设机构）及消除双重征税条款，结合适用议定书及 MLI。",
+      "sourceIds": [
+        "cn-sta-dta"
+      ],
+      "relatedEntryIds": [
+        "eu-cn-dta-framework",
+        "eu-cn-bo-ppt-mli"
+      ],
+      "officialUrls": [
+        "https://www.chinatax.gov.cn/chinatax/n810219/n810744/n1671176/n1705734/c1705791/content.html"
+      ],
+      "actionChecklist": [
+        "按国家和纳税年度保存出入境、经营地点、合同履行、税收居民证明及完税凭证。",
+        "请两地执业税务师或跨境税法律师复核适用协定、抵免限额及申报期限。"
+      ]
+    },
+    {
+      "id": "cross-eu-us",
+      "kind": "baseline",
+      "region": "EU-US",
+      "severity": "moderate",
+      "category": "跨境双重管辖",
+      "title": "美国与欧洲双重管辖与协定适用待核实",
+      "whyItApplies": "身份与所在地跨境，须分别查明居民地与收入来源地。个人需核对住所、居住天数和利益中心，企业需核对实际管理地及常设机构。美国州税未必承认联邦协定待遇。",
+      "legalConsequence": "两地可能均有申报或扣缴义务。误用协定或缺少凭证可能导致抵免被拒、重复纳税、补税及利息。",
+      "legalBasis": "IRC §§ 894、901、6114 及美方与具体国家协定的居民、常设机构、利益限制与双重征税救济条款。",
+      "sourceIds": [
+        "us-treasury-treaties"
+      ],
+      "relatedEntryIds": [
+        "eu-us-dta-lob",
+        "eu-personal-tax-compare"
+      ],
+      "officialUrls": [
+        "https://www.irs.gov/businesses/tax-treaties-can-affect-your-income-tax"
+      ],
+      "actionChecklist": [
+        "按国家和纳税年度保存出入境、经营地点、合同履行、税收居民证明及完税凭证。",
+        "请两地执业税务师或跨境税法律师复核适用协定、抵免限额及申报期限。"
+      ]
+    },
+    {
+      "id": "cn-employee",
+      "region": "CN",
+      "kind": "baseline",
+      "identities": [
+        "cn-employee"
+      ],
+      "severity": "low",
+      "category": "综合所得",
+      "title": "核对工资、奖金与股权激励的扣缴记录",
+      "whyItApplies": "居民个人取得工资薪金应核对全年预扣额。年终奖单独计税、股权激励优惠各有适用条件和期限。",
+      "legalConsequence": "符合汇算条件的，应在次年3月1日至6月30日办理。逾期缴税一般按日加收0.05%滞纳金。",
+      "legalBasis": "《个人所得税法》第2、11条，《税收征管法》第32条，财政部、税务总局公告2023年第30号、第25号",
+      "sourceIds": [
+        "cn-sta-fgk",
+        "cn-2023-30",
+        "cn-2023-25"
+      ],
+      "relatedEntryIds": [
+        "cn-iit-bonus-equity",
+        "cn-prac-iit-annual-filing"
+      ],
+      "officialUrls": [
+        "https://www.chinatax.gov.cn/n810219/n810744/n3752930/n3752974/c3970366/content.html",
+        "https://fgk.chinatax.gov.cn/zcfgk/c102416/c5211524/content.html"
+      ],
+      "actionChecklist": [
+        "逐月比对工资单、奖金决议及行权凭证。",
+        "请执业税务师核实所属期优惠与汇算义务。"
+      ]
+    },
+    {
+      "id": "cn-freelancer",
+      "region": "CN",
+      "kind": "baseline",
+      "identities": [
+        "cn-freelancer"
+      ],
+      "severity": "low",
+      "category": "所得定性",
+      "title": "独立服务收入需按实际履约方式分类",
+      "whyItApplies": "咨询收入可能属于劳务报酬或经营所得。受雇并受统一管理的，还需核查工资薪金性质。",
+      "legalConsequence": "居民个人劳务报酬并入综合所得，按3%至45%累进计税。经营所得适用5%至35%税率，通常次年3月31日前汇算。",
+      "legalBasis": "《个人所得税法》第2、3、11、12条及其实施条例第6条",
+      "sourceIds": [
+        "cn-sta-fgk"
+      ],
+      "relatedEntryIds": [
+        "cn-iit-comprehensive",
+        "cn-iit-individual-biz"
+      ],
+      "officialUrls": [
+        "https://www.chinatax.gov.cn/n810219/n810744/n3752930/n3752974/c3970366/content.html",
+        "https://www.chinatax.gov.cn/n810219/n810744/n3752930/n3752974/c3963364/content.html"
+      ],
+      "actionChecklist": [
+        "保留服务协议、交付成果和结算单。",
+        "请执业税务师核对所得分类、预缴及汇算时间。"
+      ]
+    },
+    {
+      "id": "cn-investor",
+      "region": "CN",
+      "kind": "baseline",
+      "identities": [
+        "cn-investor"
+      ],
+      "severity": "low",
+      "category": "投资所得",
+      "title": "按资产和交易渠道确认投资所得",
+      "whyItApplies": "居民个人应区分股息、股权转让及房产转让，核实是否满足专项免税条件。境外券商账户还需确认所得来源地。",
+      "legalConsequence": "一般财产转让所得按收入减原值与合理费用后的余额适用20%税率。缺少原值凭证可能触发核定。",
+      "legalBasis": "《个人所得税法》第1至3、6条及其实施条例第16条",
+      "sourceIds": [
+        "cn-sta-fgk",
+        "cn-2020-3"
+      ],
+      "relatedEntryIds": [
+        "cn-iit-property-equity-transfer",
+        "cn-iit-foreign-ftc"
+      ],
+      "officialUrls": [
+        "https://www.chinatax.gov.cn/n810219/n810744/n3752930/n3752974/c3970366/content.html",
+        "https://www.chinatax.gov.cn/n810219/n810744/n3752930/n3752974/c3963364/content.html"
+      ],
+      "actionChecklist": [
+        "留存交易确认书、购买成本及完税证明。",
+        "请注册会计师逐笔复核税基、豁免与抵免。"
+      ]
+    },
+    {
+      "id": "cn-sole",
+      "region": "CN",
+      "kind": "baseline",
+      "identities": [
+        "cn-sole-prop"
+      ],
+      "severity": "low",
+      "category": "经营所得",
+      "title": "个体户需核对征收方式和实际经营额",
+      "whyItApplies": "查账、核定与定期定额均需以真实交易为基础。定额户实际经营额变动应按主管机关要求报告。",
+      "legalConsequence": "按查账方式，经营所得一般按月或季度终了后15日内预缴，次年3月31日前汇算。逾期缴税通常按日加收0.05%。",
+      "legalBasis": "《个人所得税法》第12条，《税收征管法》第25、32、35条，《个体工商户税收定期定额征收管理办法》第17、18条",
+      "sourceIds": [
+        "cn-tax-admin-law",
+        "cn-sta-fgk"
+      ],
+      "relatedEntryIds": [
+        "cn-iit-individual-biz",
+        "cn-acc-small-enterprise-indbiz"
+      ],
+      "officialUrls": [
+        "https://www.chinatax.gov.cn/n810219/n810744/n3752930/n3752974/c3970366/content.html",
+        "https://12366.chinatax.gov.cn/bzds/120/120-1-4.html",
+        "https://www.chinatax.gov.cn/chinatax/n810214/n810641/c102061/c102062/c5171535/content.html"
+      ],
+      "actionChecklist": [
+        "核对核定通知、收款流水和购销台账。",
+        "请执业税务师确认申报周期和超定额补报要求。"
+      ]
+    },
+    {
+      "id": "cn-partner",
+      "region": "CN",
+      "kind": "baseline",
+      "identities": [
+        "cn-partnership"
+      ],
+      "severity": "low",
+      "category": "穿透计税",
+      "title": "独资投资人和合伙人应分清各自纳税义务",
+      "whyItApplies": "个人独资企业由投资人缴纳个人所得税。合伙企业按先分后税划分所得，留存利润也需纳入判断。",
+      "legalConsequence": "自然人经营所得适用5%至35%累进税率，法人合伙人通常缴纳企业所得税。仅以实际分现金额申报可能少缴。",
+      "legalBasis": "《企业所得税法》第1条，《个人所得税法》第3、12条，财税〔2000〕91号、财税〔2008〕159号",
+      "sourceIds": [
+        "cn-sta-fgk"
+      ],
+      "relatedEntryIds": [
+        "cn-iit-individual-biz",
+        "cn-cit-core-income"
+      ],
+      "officialUrls": [
+        "https://fgk.chinatax.gov.cn/zcfgk/c102416/c5203416/content.html",
+        "https://www.chinatax.gov.cn/n810219/n810744/n3752930/n3752974/c3970366/content.html"
+      ],
+      "actionChecklist": [
+        "整理出资协议、利润分配条款和留存收益明细。",
+        "请执业税务师按各投资人身份复核所得和申报。"
+      ]
+    },
+    {
+      "id": "cn-small-company",
+      "region": "CN",
+      "kind": "baseline",
+      "identities": [
+        "cn-small-llc"
+      ],
+      "severity": "low",
+      "category": "企业申报",
+      "title": "分别核实小规模纳税人和小型微利企业资格",
+      "whyItApplies": "增值税小规模身份与企业所得税优惠资格分别认定。有限公司需单独核算销售额和应纳税所得额。",
+      "legalConsequence": "企业所得税一般税率为25%，通常按月或季预缴，年度终了后5个月内汇算。错用优惠可能补税。",
+      "legalBasis": "《企业所得税法》第4、28、54条，财政部、税务总局公告2023年第12号",
+      "sourceIds": [
+        "cn-sta-fgk",
+        "cn-2023-12"
+      ],
+      "relatedEntryIds": [
+        "cn-vat-2026-core",
+        "cn-cit-deduction-caps"
+      ],
+      "officialUrls": [
+        "https://12366.chinatax.gov.cn/bzds/024/024-5-1.html",
+        "https://fgk.chinatax.gov.cn/zcfgk/c102416/c5210453/content.html"
+      ],
+      "actionChecklist": [
+        "分别建账跟踪销售额、所得额、人数与资产。",
+        "请注册会计师复核申报表及优惠期限。"
+      ]
+    },
+    {
+      "id": "cn-general-company",
+      "region": "CN",
+      "kind": "baseline",
+      "identities": [
+        "cn-general-llc"
+      ],
+      "severity": "low",
+      "category": "企业申报",
+      "title": "核对增值税计税项目与企业所得税预缴",
+      "whyItApplies": "一般纳税人应按交易区分适用税率，核实销项确认、进项用途及抵扣凭证。企业所得税需单独申报。",
+      "legalConsequence": "企业所得税一般为25%，适用优惠须符合相应条件。预缴一般在月或季终了后15日内办理，年度终了后5个月内汇算。",
+      "legalBasis": "《企业所得税法》第4、28、54条，《税收征管法》第25条",
+      "sourceIds": [
+        "cn-sta-fgk",
+        "cn-tax-admin-law"
+      ],
+      "relatedEntryIds": [
+        "cn-vat-input-disallow",
+        "cn-prac-cit-37-forms"
+      ],
+      "officialUrls": [
+        "https://12366.chinatax.gov.cn/bzds/024/024-5-1.html",
+        "https://12366.chinatax.gov.cn/bzds/120/120-1-4.html"
+      ],
+      "actionChecklist": [
+        "逐期核对销售合同、发票、进项用途和纳税调整。",
+        "请注册会计师复核申报表及优惠资格。"
+      ]
+    },
+    {
+      "id": "cn-tech-company",
+      "region": "CN",
+      "kind": "baseline",
+      "identities": [
+        "cn-tech-cbec"
+      ],
+      "severity": "low",
+      "category": "高新与出口",
+      "title": "分开审查高新资格、研发费用和出口退税",
+      "whyItApplies": "高新认定、研发加计扣除和跨境出口退免税各有条件。应按实际业务分别核验。",
+      "legalConsequence": "高新技术企业15%企业所得税率以符合条件为前提。错误享受可能补税，出口凭证缺失还可能影响退税。",
+      "legalBasis": "《企业所得税法》第28、30条，国科发火〔2016〕32号，财政部、税务总局公告2023年第7号",
+      "sourceIds": [
+        "cn-sta-fgk",
+        "cn-2023-7"
+      ],
+      "relatedEntryIds": [
+        "cn-cit-assets-rd",
+        "cn-ind-export-cbec"
+      ],
+      "officialUrls": [
+        "https://12366.chinatax.gov.cn/bzds/024/024-5-1.html"
+      ],
+      "actionChecklist": [
+        "留存研发项目、工时、费用辅助账或出口报关与收汇资料。",
+        "请注册会计师复核对应资质、归集范围和申报期限。"
+      ]
+    },
+    {
+      "id": "cn-mainland",
+      "region": "CN",
+      "kind": "baseline",
+      "jurisdictions": [
+        "CN-MAINLAND"
+      ],
+      "severity": "low",
+      "category": "属地申报",
+      "title": "按实际经营及所得来源确认主管机关",
+      "whyItApplies": "内地申报须核对住所或机构所在地、实际经营地和所得来源地。跨地区或跨境业务可能另有扣缴义务。",
+      "legalConsequence": "逾期申报可被责令改正并处2,000元以下罚款，情节严重的可处2,000至10,000元罚款。",
+      "legalBasis": "《税收征管法》第25、62条，《个人所得税法》第1条，《企业所得税法》第2、3条",
+      "sourceIds": [
+        "cn-tax-admin-law",
+        "cn-sta-fgk"
+      ],
+      "relatedEntryIds": [
+        "cn-tax-admin-procedure"
+      ],
+      "officialUrls": [
+        "https://12366.chinatax.gov.cn/bzds/120/120-1-4.html"
+      ],
+      "actionChecklist": [
+        "整理纳税识别信息、合同和各地完税凭证。",
+        "请执业税务师核实申报地点与期限。"
+      ]
+    },
+    {
+      "id": "cn-park",
+      "region": "CN",
+      "kind": "baseline",
+      "jurisdictions": [
+        "CN-PARK"
+      ],
+      "severity": "low",
+      "category": "属地申报",
+      "title": "园区登记与核定征收条件须分别核实",
+      "whyItApplies": "园区招商承诺不能代替法定核定程序。持有股权等权益性投资的独资、合伙企业自2022年起按规定查账征收个人所得税。",
+      "legalConsequence": "该类企业取得权益性投资通常须在持有之日起30日内报告。错用核定导致少缴可能补税及加收滞纳金。",
+      "legalBasis": "《税收征管法》第32、35条，财政部、税务总局公告2021年第41号",
+      "sourceIds": [
+        "cn-tax-admin-law",
+        "cn-sta-fgk"
+      ],
+      "relatedEntryIds": [
+        "cn-iit-individual-biz",
+        "cn-tax-admin-procedure"
+      ],
+      "officialUrls": [
+        "https://fgk.chinatax.gov.cn/zcfgk/c102416/c5202060/content.html",
+        "https://12366.chinatax.gov.cn/bzds/120/120-1-4.html"
+      ],
+      "actionChecklist": [
+        "保存核定文书、实际经营记录和投资清单。",
+        "请执业税务师确认征收方式和报告义务。"
+      ]
+    },
+    {
+      "id": "cn-hainan",
+      "region": "CN",
+      "kind": "baseline",
+      "jurisdictions": [
+        "CN-HAINAN"
+      ],
+      "severity": "low",
+      "category": "属地申报",
+      "title": "海南人才与企业优惠须分别审查",
+      "whyItApplies": "截至2027年底，符合清单条件的高端紧缺人才可就规定所得享受实际税负超过15%部分免征。鼓励类企业15%企业所得税率另有实质性运营、主营收入占比至少60%等条件。",
+      "legalConsequence": "仅凭注册地址享受优惠可能被追缴税款，逾期通常按日加收0.05%滞纳金。到期后须另核有效文件。",
+      "legalBasis": "财税〔2020〕31号，财税〔2025〕3号、4号，《税收征管法》第32条",
+      "sourceIds": [
+        "cn-caishui-2025-4",
+        "cn-sta-fgk"
+      ],
+      "relatedEntryIds": [
+        "cn-iit-company-car-house-planning",
+        "cn-cit-core-income"
+      ],
+      "officialUrls": [
+        "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=103252",
+        "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=103253",
+        "https://fgk.chinatax.gov.cn/zcfgk/c102416/c5202204/content.html"
+      ],
+      "actionChecklist": [
+        "分别保留在琼工作、居住和管理运营证据。",
+        "请执业税务师核对当地清单、目录与所属期。"
+      ]
+    },
+    {
+      "id": "cn-gba",
+      "region": "CN",
+      "kind": "baseline",
+      "jurisdictions": [
+        "CN-GBA"
+      ],
+      "severity": "low",
+      "category": "属地申报",
+      "title": "大湾区人才补贴需按工作城市核验",
+      "whyItApplies": "内地珠三角九市的境外高端及紧缺人才补贴受当地认定和申请期限限制。企业所在地不能单独证明雇员符合条件。",
+      "legalConsequence": "财税〔2023〕34号执行至2027年底，符合条件的补贴免个人所得税。擅自减少工资扣缴可能触发应扣未扣责任。",
+      "legalBasis": "财税〔2023〕34号，《税收征管法》第69条",
+      "sourceIds": [
+        "cn-sta-fgk",
+        "cn-tax-admin-law"
+      ],
+      "relatedEntryIds": [
+        "cn-iit-comprehensive"
+      ],
+      "officialUrls": [
+        "https://www.mof.gov.cn/jrttts/202308/t20230825_3904210.htm",
+        "https://12366.chinatax.gov.cn/bzds/120/120-1-4.html"
+      ],
+      "actionChecklist": [
+        "留存人才认定、工作地点和补贴批复材料。",
+        "请执业税务师核实本市申请窗口及税务处理。"
+      ]
+    },
+    {
+      "id": "cn-historical-vat",
+      "region": "CN",
+      "kind": "time",
+      "until": "2025-12-31",
+      "severity": "moderate",
+      "category": "历史追溯",
+      "title": "2026年前旧法期 · 区分3年、5年与无限期追征",
+      "whyItApplies": "2025年按《增值税暂行条例》及营改增规定核算。更早交易须查当期版本，按纳税义务发生时间区分适用规则。",
+      "legalConsequence": "税务机关责任造成少缴，3年内补缴且不加滞纳金。计算错误等失误一般追征3年，累计达10万元可至5年，适用时按日加收0.05%滞纳金。偷税、抗税、骗税的追征无期限限制。",
+      "legalBasis": "《增值税法》第38条，财税〔2016〕36号，《税收征管法》第32、52条及实施细则第80至83条",
+      "sourceIds": [
+        "cn-tax-admin-law",
+        "cn-sta-fgk"
+      ],
+      "relatedEntryIds": [
+        "cn-tax-admin-procedure",
+        "cn-vat-timing-invoice"
+      ],
+      "officialUrls": [
+        "https://12366.chinatax.gov.cn/bzds/120/120-1-4.html",
+        "https://www.chinatax.gov.cn/chinatax/n810214/c102374/c102377/c102378/c3575330/content.html",
+        "https://shanghai.chinatax.gov.cn/bstax/ztzl/yshj/ldjj/202512/t478641.html"
+      ],
+      "actionChecklist": [
+        "按所属期保存申报表、计税底稿、缴款记录和往来文书。",
+        "请专业税法律师核定追征原因、起算日与更正程序。"
+      ]
+    },
+    {
+      "id": "cn-vat-law",
+      "region": "CN",
+      "kind": "time",
+      "from": "2026-01-01",
+      "severity": "low",
+      "category": "新法施行",
+      "title": "2026-01-01起《增值税法》施行 · 3类视同应税交易",
+      "whyItApplies": "核查3类视同销售。单位和个体户将自产或委托加工货物用于集体福利、个人消费，单位和个体户无偿转让货物，以及单位和个人无偿转让无形资产、不动产或金融商品。",
+      "legalConsequence": "视同交易按市场价确认销售额。一般税率为13%、9%、6%。非经营活动不适用条例第22条针对取得经济利益的特定经营活动的抵扣限制，仍须核实其他限制。专用于集体福利或个人消费的购进项目不得抵扣。",
+      "legalBasis": "《增值税法》第5、10、19、22、38条，《增值税法实施条例》（国务院令第826号）第22、23条",
+      "sourceIds": [
+        "cn-npc-vat-law-2026"
+      ],
+      "relatedEntryIds": [
+        "cn-vat-deemed-exempt",
+        "cn-vat-input-disallow"
+      ],
+      "officialUrls": [
+        "https://shanghai.chinatax.gov.cn/bstax/ztzl/yshj/ldjj/202512/t478641.html",
+        "https://shanghai.chinatax.gov.cn/zcfw/zcfgk/zzs/202601/t478908.html"
+      ],
+      "actionChecklist": [
+        "按交易类别保存交付、用途和公允价格证据。",
+        "请执业税务师核查销项确认及进项转出。"
+      ]
+    },
+    {
+      "id": "cn-nev-exempt",
+      "region": "CN",
+      "kind": "time",
+      "from": "2024-01-01",
+      "until": "2025-12-31",
+      "severity": "low",
+      "category": "车辆购置税",
+      "title": "2024至2025年新能源乘用车免税额每辆上限3万元",
+      "whyItApplies": "如有购车，以发票等有效凭证开具日期核对车型资格及减免所属期。",
+      "legalConsequence": "符合条件的新能源汽车免征车辆购置税，新能源乘用车每辆免税额超过3万元的部分仍需缴税。",
+      "legalBasis": "财政部、税务总局、工业和信息化部公告2023年第10号第1条",
+      "sourceIds": [
+        "cn-mof-2023-10"
+      ],
+      "relatedEntryIds": [
+        "cn-vehicle-purchase-tax"
+      ],
+      "officialUrls": [
+        "https://fgk.chinatax.gov.cn/zcfgk/c102416/c5207352/content.html"
+      ],
+      "actionChecklist": [
+        "留存购车发票和车辆合格证。",
+        "请执业税务师核实目录与实际申报税额。"
+      ]
+    },
+    {
+      "id": "cn-nev-half",
+      "region": "CN",
+      "kind": "time",
+      "from": "2026-01-01",
+      "until": "2027-12-31",
+      "severity": "low",
+      "category": "车辆购置税",
+      "title": "2026至2027年新能源汽车购置税减半 · 乘用车上限1.5万元",
+      "whyItApplies": "如有购车，符合条件的新能源汽车自2026-01-01由免征转为减半。购置日期以发票等有效凭证开具日期确定。",
+      "legalConsequence": "每辆新能源乘用车减税额最多15,000元。沿用此前免税政策或超限扣减可能需要补税。",
+      "legalBasis": "财政部、税务总局、工业和信息化部公告2023年第10号第1条",
+      "sourceIds": [
+        "cn-mof-2023-10"
+      ],
+      "relatedEntryIds": [
+        "cn-vehicle-purchase-tax"
+      ],
+      "officialUrls": [
+        "https://fgk.chinatax.gov.cn/zcfgk/c102416/c5207352/content.html"
+      ],
+      "actionChecklist": [
+        "核对车辆目录、发票日期与计税价格。",
+        "请执业税务师复核减免限额及申报记录。"
+      ]
+    },
+    {
+      "id": "cn-sunset-2027",
+      "region": "CN",
+      "kind": "time",
+      "from": "2027-01-01",
+      "until": "2027-12-31",
+      "severity": "moderate",
+      "category": "优惠到期",
+      "title": "2027-12-31集中到期 · 6项主要优惠及新能源车减税",
+      "whyItApplies": "请对照适用资格核查年终奖单独计税、个体户年应纳税所得额200万元以内部分减半、小型微利企业实际税负5%、小规模季30万元起征点及符合条件的1%征收率、六税两费减半、海南高端紧缺人才个税超15%部分免征。",
+      "legalConsequence": "新能源车购置税减半也在该日届期。跨年继续按旧优惠申报可能导致少缴，需按各税种所属期确认。",
+      "legalBasis": "财政部、税务总局公告2023年第30号、第12号及2026年第10号，财税〔2025〕4号，财政部等三部门公告2023年第10号",
+      "sourceIds": [
+        "cn-2023-30",
+        "cn-2023-12",
+        "cn-sta-fgk",
+        "cn-caishui-2025-4",
+        "cn-mof-2023-10"
+      ],
+      "relatedEntryIds": [
+        "cn-iit-bonus-equity",
+        "cn-iit-individual-biz",
+        "cn-cit-deduction-caps",
+        "cn-vat-2026-core",
+        "cn-city-maintenance-surtax",
+        "cn-iit-company-car-house-planning",
+        "cn-vehicle-purchase-tax"
+      ],
+      "officialUrls": [
+        "https://fgk.chinatax.gov.cn/zcfgk/c102416/c5211524/content.html",
+        "https://fgk.chinatax.gov.cn/zcfgk/c102416/c5210453/content.html",
+        "https://fgk.chinatax.gov.cn/zcfgk/c102416/c5247434/content.html",
+        "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=103252",
+        "https://fgk.chinatax.gov.cn/zcfgk/c102416/c5207352/content.html"
+      ],
+      "actionChecklist": [
+        "分项标明所属期、资格材料及截止日，保存申报底稿。",
+        "请执业税务师在跨年申报前复核财政部、税务总局续期公告。"
+      ]
+    },
+    {
+      "id": "cn-sunset-2028",
+      "region": "CN",
+      "kind": "time",
+      "from": "2028-01-01",
+      "severity": "high",
+      "category": "政策不确定性",
+      "title": "2028年起优惠延续情况高度不确定 · 须先核实新公告",
+      "whyItApplies": "本规则库所据文件的期限为2027-12-31。年终奖、个体户、小型微利企业、小规模增值税、六税两费、海南人才及新能源车优惠，均不得假定自动延续。",
+      "legalConsequence": "如未续期或条件已变，继续套用原优惠会产生补税及滞纳金风险。此提示仅反映政策适用的不确定性，不认定已发生违法行为。",
+      "legalBasis": "财政部、税务总局公告2023年第30号、第12号及2026年第10号，财税〔2025〕4号，财政部等三部门公告2023年第10号",
+      "sourceIds": [
+        "cn-2023-30",
+        "cn-2023-12",
+        "cn-sta-fgk",
+        "cn-caishui-2025-4",
+        "cn-mof-2023-10"
+      ],
+      "relatedEntryIds": [
+        "cn-iit-bonus-equity",
+        "cn-iit-individual-biz",
+        "cn-cit-deduction-caps",
+        "cn-vat-2026-core",
+        "cn-city-maintenance-surtax",
+        "cn-iit-company-car-house-planning",
+        "cn-vehicle-purchase-tax"
+      ],
+      "officialUrls": [
+        "https://fgk.chinatax.gov.cn/zcfgk/c102416/c5211524/content.html",
+        "https://fgk.chinatax.gov.cn/zcfgk/c102416/c5210453/content.html",
+        "https://fgk.chinatax.gov.cn/zcfgk/c102416/c5247434/content.html",
+        "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=103252",
+        "https://fgk.chinatax.gov.cn/zcfgk/c102416/c5207352/content.html"
+      ],
+      "actionChecklist": [
+        "先查财政部、国家税务总局最新续期或替代公告，留存有效版本。",
+        "任何申报或决策前请执业税务师逐项书面复核适用期间。"
+      ]
+    },
+    {
+      "id": "cn-private-card",
+      "region": "CN",
+      "kind": "scenario",
+      "identities": [
+        "cn-freelancer",
+        "cn-sole-prop",
+        "cn-partnership",
+        "cn-small-llc",
+        "cn-general-llc",
+        "cn-tech-cbec"
+      ],
+      "scenario": {
+        "id": "cn-private-card",
+        "label": "私卡收款，部分收入未入账"
+      },
+      "severity": "critical",
+      "category": "收入与征管",
+      "title": "私卡收款漏报可能涉及隐匿收入",
+      "whyItApplies": "个人账户代收交易款需与合同、订单和申报额核对。即使未开票，已发生纳税义务的收入仍须入账申报。",
+      "legalConsequence": "构成偷税时追缴税款、滞纳金并处少缴税款50%至5倍罚款。纳税人欺骗、隐瞒逃税达10万元且占应纳税额10%以上，须核查刑事责任及法定追缴处理条件。",
+      "legalBasis": "《税收征管法》第25、32、63条，《刑法》第201条，法释〔2024〕4号第1至4条",
+      "sourceIds": [
+        "cn-tax-admin-law",
+        "cn-spc-spp-2024-4"
+      ],
+      "relatedEntryIds": [
+        "cn-tax-dispute-criminal",
+        "cn-prac-fs-tax-audit"
+      ],
+      "officialUrls": [
+        "https://12366.chinatax.gov.cn/bzds/120/120-1-4.html",
+        "https://www.court.gov.cn/zixun/xiangqing/428482.html",
+        "https://jiangsu.chinatax.gov.cn/art/2023/12/29/art_23636_976.html"
+      ],
+      "actionChecklist": [
+        "停止漏报，保全原始流水、平台订单、合同和发货记录。",
+        "立即请专业税法律师与注册会计师核对所属期并依法更正、补缴。"
+      ]
+    },
+    {
+      "id": "cn-salary-split",
+      "region": "CN",
+      "kind": "scenario",
+      "identities": [
+        "cn-employee",
+        "cn-freelancer",
+        "cn-investor",
+        "cn-sole-prop",
+        "cn-partnership",
+        "cn-small-llc",
+        "cn-general-llc",
+        "cn-tech-cbec"
+      ],
+      "scenario": {
+        "id": "cn-salary-split",
+        "label": "工资拆分至多家个体户、个独或园区空壳"
+      },
+      "severity": "critical",
+      "category": "所得定性",
+      "title": "工资拆分可能被还原为受雇所得",
+      "whyItApplies": "若工作仍由原单位指挥、考核并支付，缺少独立经营事实，将工资拆分后开具经营发票可能导致虚假申报。",
+      "legalConsequence": "可按工资薪金重算个税。应扣未扣可对扣缴义务人处应扣未扣税款50%至3倍罚款。故意虚假申报少缴且符合刑法条件还可能涉刑。",
+      "legalBasis": "《个人所得税法》第2、9条及其实施条例第6条，《税收征管法》第63、69条，《刑法》第201条",
+      "sourceIds": [
+        "cn-tax-admin-law",
+        "cn-sta-fgk",
+        "cn-spc-spp-2024-4"
+      ],
+      "relatedEntryIds": [
+        "cn-iit-individual-biz",
+        "cn-iit-comprehensive"
+      ],
+      "officialUrls": [
+        "https://www.chinatax.gov.cn/n810219/n810744/n3752930/n3752974/c3963364/content.html",
+        "https://12366.chinatax.gov.cn/bzds/120/120-1-4.html",
+        "https://jiangsu.chinatax.gov.cn/art/2023/12/29/art_23636_976.html"
+      ],
+      "actionChecklist": [
+        "停止虚假拆分，保全劳动合同、考勤、付款与实际交付凭证。",
+        "请专业税法律师核实用工关系，按真实所得更正扣缴和申报。"
+      ]
+    },
+    {
+      "id": "cn-shareholder-loan",
+      "region": "CN",
+      "kind": "scenario",
+      "identities": [
+        "cn-small-llc",
+        "cn-general-llc",
+        "cn-tech-cbec",
+        "cn-investor"
+      ],
+      "scenario": {
+        "id": "cn-shareholder-loan",
+        "label": "个人股东借款跨年未还且与经营无关"
+      },
+      "severity": "high",
+      "category": "股东往来",
+      "title": "股东跨年借款可能视同分红征收20%个税",
+      "whyItApplies": "个人股东从所投公司借款，纳税年度结束后仍未归还且未用于公司生产经营，未还款项可能按红利处理。此规则排除个人独资、合伙企业。",
+      "legalConsequence": "适用时按未还余额计征20%个人所得税。公司应扣未扣可能被处应扣未扣税款50%至3倍罚款。",
+      "legalBasis": "财税〔2003〕158号第2条，《个人所得税法》第3、9条，《税收征管法》第69条",
+      "sourceIds": [
+        "cn-sta-fgk",
+        "cn-tax-admin-law"
+      ],
+      "relatedEntryIds": [
+        "cn-iit-dividend-capital",
+        "cn-prac-fs-tax-audit"
+      ],
+      "officialUrls": [
+        "https://fgk.chinatax.gov.cn/zcfgk/c102416/c5202842/content.html",
+        "https://www.chinatax.gov.cn/n810219/n810744/n3752930/n3752974/c3970366/content.html",
+        "https://12366.chinatax.gov.cn/bzds/120/120-1-4.html"
+      ],
+      "actionChecklist": [
+        "保留借款协议、原始用途凭证、年末余额和还款流水。",
+        "请执业税务师确认所属期、扣缴义务与补报手续。"
+      ]
+    },
+    {
+      "id": "cn-personal-assets",
+      "region": "CN",
+      "kind": "scenario",
+      "identities": [
+        "cn-small-llc",
+        "cn-general-llc",
+        "cn-tech-cbec",
+        "cn-investor",
+        "cn-employee",
+        "cn-partnership"
+      ],
+      "scenario": {
+        "id": "cn-personal-assets",
+        "label": "公司买车买房登记个人名下或仅供私用"
+      },
+      "severity": "high",
+      "category": "公私支出",
+      "title": "企业出资购置的私人资产需核实受益人",
+      "whyItApplies": "登记个人名下的房产、车辆可能构成实物分配。登记公司名下但纯私人使用的，应核查实际利益、费用负担与业务关联。",
+      "legalConsequence": "一般公司为个人投资者承担私人购置支出可按红利征20%个税。独资、合伙投资者及其他员工分别核查经营或工资所得，与经营无关的支出不得税前扣除。",
+      "legalBasis": "财税〔2008〕83号，财税〔2003〕158号第1条，《企业所得税法》第8条，《个人所得税法》第3条",
+      "sourceIds": [
+        "cn-caishui-2008-83",
+        "cn-sta-fgk"
+      ],
+      "relatedEntryIds": [
+        "cn-iit-company-car-house-planning",
+        "cn-cit-deduction-caps"
+      ],
+      "officialUrls": [
+        "https://fgk.chinatax.gov.cn/zcfgk/c102416/c5203326/content.html",
+        "https://fgk.chinatax.gov.cn/zcfgk/c102416/c5202842/content.html",
+        "https://12366.chinatax.gov.cn/bzds/024/024-5-1.html"
+      ],
+      "actionChecklist": [
+        "核对权属、购置付款、使用台账和费用报销凭证。",
+        "请注册会计师按实际受益人和用途复核扣缴及纳税调整。"
+      ]
+    },
+    {
+      "id": "cn-fake-invoice",
+      "region": "CN",
+      "kind": "scenario",
+      "identities": [
+        "cn-freelancer",
+        "cn-sole-prop",
+        "cn-partnership",
+        "cn-small-llc",
+        "cn-general-llc",
+        "cn-tech-cbec"
+      ],
+      "scenario": {
+        "id": "cn-fake-invoice",
+        "label": "虚开、购买发票或无真实业务抵扣"
+      },
+      "severity": "critical",
+      "category": "发票与刑事",
+      "title": "虚开、非法购买发票可能触及刑事红线",
+      "whyItApplies": "发票涉及虚构交易、金额不符或购买抵扣凭证时，需区分发票种类、虚开税额、主观目的和税款损失。",
+      "legalConsequence": "虚开金额超过1万元，没收违法所得并处5万至50万元罚款。符合刑法第205条要件且虚开税款达10万元可能入罪。非法购买专票另按第208条审查。",
+      "legalBasis": "《发票管理办法》第21、35条，《刑法》第205条、第205条之一及第208条，法释〔2024〕4号第10至13、16条",
+      "sourceIds": [
+        "cn-tax-admin-law",
+        "cn-spc-spp-2024-4"
+      ],
+      "relatedEntryIds": [
+        "cn-tax-dispute-criminal",
+        "cn-prac-invoice-28-notice"
+      ],
+      "officialUrls": [
+        "https://fgk.chinatax.gov.cn/zcfgk/c100010/c5195084/content.html",
+        "https://www.court.gov.cn/zixun/xiangqing/428482.html"
+      ],
+      "actionChecklist": [
+        "立即停止虚开和不实抵扣，保全原票、交易、物流与资金原始记录。",
+        "立即请专业税法律师核查责任并依法更正抵扣、扣除和申报。"
+      ]
+    },
+    {
+      "id": "cn-fake-labor",
+      "region": "CN",
+      "kind": "scenario",
+      "identities": [
+        "cn-sole-prop",
+        "cn-partnership",
+        "cn-small-llc",
+        "cn-general-llc",
+        "cn-tech-cbec",
+        "cn-freelancer",
+        "cn-employee"
+      ],
+      "scenario": {
+        "id": "cn-fake-labor",
+        "label": "虚构灵活用工、代发工资或劳务开票"
+      },
+      "severity": "critical",
+      "category": "用工与发票",
+      "title": "虚构服务结算可能同时涉及虚开和少扣个税",
+      "whyItApplies": "平台代发不能证明劳务真实发生。人员、工作内容或报酬不实，需核查是否虚列成本、隐瞒雇佣关系或取得虚假发票。",
+      "legalConsequence": "虚假成本可能被调增所得。虚开普通发票票面金额达50万元等严重情节，可能触及《刑法》第205条之一。应扣未扣另有50%至3倍罚款风险。",
+      "legalBasis": "《发票管理办法》第21、35条，《税收征管法》第69条，《刑法》第205条之一，法释〔2024〕4号第12、13条",
+      "sourceIds": [
+        "cn-tax-admin-law",
+        "cn-spc-spp-2024-4"
+      ],
+      "relatedEntryIds": [
+        "cn-ind-ecommerce-livestream",
+        "cn-social-security-housing-fund"
+      ],
+      "officialUrls": [
+        "https://fgk.chinatax.gov.cn/zcfgk/c100010/c5195084/content.html",
+        "https://www.court.gov.cn/zixun/xiangqing/428482.html",
+        "https://12366.chinatax.gov.cn/bzds/120/120-1-4.html"
+      ],
+      "actionChecklist": [
+        "停止虚构结算，保存人员清单、工作成果、工资单和平台支付凭证。",
+        "请专业税法律师核查交易真实性，依法纠正申报及用工记录。"
+      ]
+    },
+    {
+      "id": "cn-social-security",
+      "region": "CN",
+      "kind": "scenario",
+      "identities": [
+        "cn-sole-prop",
+        "cn-partnership",
+        "cn-small-llc",
+        "cn-general-llc",
+        "cn-tech-cbec",
+        "cn-employee",
+        "cn-freelancer"
+      ],
+      "scenario": {
+        "id": "cn-social-security",
+        "label": "少缴社保或签订自愿放弃社保协议"
+      },
+      "severity": "high",
+      "category": "社会保险",
+      "title": "放弃社保承诺不能免除法定缴费义务",
+      "whyItApplies": "成立劳动关系时，用人单位应按当地基数和期限足额缴费。自2025-09-01施行的司法解释明确免缴约定或承诺无效。",
+      "legalConsequence": "限期补缴并自欠缴日起按日加收0.05%滞纳金，逾期仍不缴纳可处欠缴额1至3倍罚款。还可能产生解除劳动合同经济补偿。",
+      "legalBasis": "《社会保险法》第60、86条，法释〔2025〕12号第19条",
+      "sourceIds": [
+        "cn-social-security-law"
+      ],
+      "relatedEntryIds": [
+        "cn-social-security-housing-fund"
+      ],
+      "officialUrls": [
+        "https://www.court.gov.cn/fabu/xiangqing/472691.html"
+      ],
+      "actionChecklist": [
+        "保全劳动合同、工资、社保缴费明细及相关书面约定。",
+        "请专业税法律师与注册会计师核实劳动关系、基数及补缴程序。"
+      ]
+    },
+    {
+      "id": "cn-overseas-stocks",
+      "region": "CN",
+      "kind": "scenario",
+      "identities": [
+        "cn-employee",
+        "cn-freelancer",
+        "cn-investor"
+      ],
+      "scenario": {
+        "id": "cn-overseas-stocks",
+        "label": "美股、港股等境外证券收益未申报"
+      },
+      "severity": "high",
+      "category": "境外所得",
+      "title": "境外证券转让收益与股息可能漏报",
+      "whyItApplies": "居民个人的境外应税所得一般在次年3月1日至6月30日申报。应区分直接境外交易与符合沪深港通等专项优惠的交易。",
+      "legalConsequence": "应税转让净所得及应税股息通常适用20%税率，境外已缴所得税按规定限额抵免。逾期缴税一般按日加收0.05%滞纳金。",
+      "legalBasis": "《个人所得税法》第3、6、7、13条，财政部、税务总局公告2020年第3号，财政部等三部门公告2023年第23号，《税收征管法》第32条",
+      "sourceIds": [
+        "cn-2020-3",
+        "cn-sta-fgk",
+        "cn-tax-admin-law"
+      ],
+      "relatedEntryIds": [
+        "cn-iit-foreign-ftc",
+        "cn-iit-dividend-capital"
+      ],
+      "officialUrls": [
+        "https://fgk.chinatax.gov.cn/zcfgk/c102416/c5207136/content.html",
+        "https://fgk.chinatax.gov.cn/zcfgk/c102416/c5211076/content.html",
+        "https://www.chinatax.gov.cn/n810219/n810744/n3752930/n3752974/c3970366/content.html"
+      ],
+      "actionChecklist": [
+        "保存券商成交、结算、成本、股息及境外完税凭证。",
+        "请跨境执业税务师核实居民身份、来源地、交易渠道和抵免，依法补报。"
+      ]
+    },
+    {
+      "id": "cn-vat-500-old",
+      "region": "CN",
+      "kind": "scenario",
+      "identities": [
+        "cn-sole-prop",
+        "cn-partnership",
+        "cn-small-llc",
+        "cn-tech-cbec"
+      ],
+      "scenario": {
+        "id": "cn-vat-500",
+        "label": "滚动销售额超过500万元，仍按小规模申报"
+      },
+      "until": "2025-12-31",
+      "from": "2018-05-01",
+      "severity": "high",
+      "category": "增值税登记",
+      "title": "旧法期超过500万元需核查登记时限",
+      "whyItApplies": "连续不超过12个月或4个季度的年应税销售额超过500万元，除例外外须办理一般纳税人登记。",
+      "legalConsequence": "旧规一般在超标所属申报期结束后15日内办理。收到通知后仍逾期可按适用税率计税且不得抵扣进项。2025年末超标另核2026年衔接。",
+      "legalBasis": "财税〔2018〕33号，国家税务总局令第43号第2、4、8条，国家税务总局公告2026年第2号第11条",
+      "sourceIds": [
+        "cn-sta-fgk"
+      ],
+      "relatedEntryIds": [
+        "cn-vat-2026-core"
+      ],
+      "officialUrls": [
+        "https://fgk.chinatax.gov.cn/zcfgk/c102416/c5202462/content.html",
+        "https://www.chinatax.gov.cn/chinatax/n810214/n810641/c102061/c102062/c3022137/content.html",
+        "https://fgk.chinatax.gov.cn/zcfgk/c100012/c5246538/content.html"
+      ],
+      "actionChecklist": [
+        "按所属期还原滚动销售台账，保存通知和登记回执。",
+        "请执业税务师确认当期适用规则及补报范围。"
+      ]
+    },
+    {
+      "id": "cn-vat-500",
+      "region": "CN",
+      "kind": "scenario",
+      "identities": [
+        "cn-sole-prop",
+        "cn-partnership",
+        "cn-small-llc",
+        "cn-tech-cbec"
+      ],
+      "scenario": {
+        "id": "cn-vat-500",
+        "label": "滚动销售额超过500万元，仍按小规模申报"
+      },
+      "from": "2026-01-01",
+      "severity": "high",
+      "category": "增值税登记",
+      "title": "超过500万元需核定一般纳税人生效日期",
+      "whyItApplies": "连续不超过12个月或4个季度的应征增值税销售额超过500万元，通常须办理登记。偶然销售无形资产和转让不动产等按规定排除。",
+      "legalConsequence": "通常自超标当期1日起按一般纳税人管理，次月申报期限内办理。因补报或稽查等调整超标的，自调整日起10个工作日内办理，并核查逐期更正。",
+      "legalBasis": "《增值税法》第9条，国家税务总局公告2026年第2号第1、3、5至8、11条",
+      "sourceIds": [
+        "cn-npc-vat-law-2026",
+        "cn-sta-fgk"
+      ],
+      "relatedEntryIds": [
+        "cn-vat-2026-core",
+        "cn-vat-input-disallow"
+      ],
+      "officialUrls": [
+        "https://fgk.chinatax.gov.cn/zcfgk/c100012/c5246538/content.html",
+        "https://shanghai.chinatax.gov.cn/bstax/ztzl/yshj/ldjj/202512/t478641.html"
+      ],
+      "actionChecklist": [
+        "按纳税义务发生时间核对销售记录和调整通知。",
+        "请执业税务师复核例外、登记时点并依法更正错报。"
+      ]
+    },
+    {
+      "id": "cn-cit-300",
+      "region": "CN",
+      "kind": "scenario",
+      "identities": [
+        "cn-small-llc",
+        "cn-general-llc",
+        "cn-tech-cbec"
+      ],
+      "scenario": {
+        "id": "cn-cit-300",
+        "label": "年应纳税所得额接近或超过300万元"
+      },
+      "from": "2023-01-01",
+      "until": "2027-12-31",
+      "severity": "moderate",
+      "category": "企业所得税",
+      "title": "300万元小型微利企业门槛影响全年税负",
+      "whyItApplies": "非限制和禁止行业企业须同时满足年度应纳税所得额不超过300万元、从业人数不超过300人及资产总额不超过5,000万元。后两项按全年季度平均值计算。",
+      "legalConsequence": "符合条件时按25%计入所得、适用20%税率，实际负担5%。超标则全年不享受该优惠，无其他优惠时一般按25%计税。",
+      "legalBasis": "《企业所得税法》第4、28条，财政部、税务总局公告2023年第12号第3、5条",
+      "sourceIds": [
+        "cn-2023-12",
+        "cn-sta-fgk"
+      ],
+      "relatedEntryIds": [
+        "cn-cit-deduction-caps",
+        "cn-prac-cit-37-forms"
+      ],
+      "officialUrls": [
+        "https://fgk.chinatax.gov.cn/zcfgk/c102416/c5210453/content.html",
+        "https://12366.chinatax.gov.cn/bzds/024/024-5-1.html"
+      ],
+      "actionChecklist": [
+        "核对纳税调整、季初季末资产和含劳务派遣的用工人数。",
+        "请注册会计师在预缴和汇算时核实全年资格与税额。"
+      ]
+    },
+    {
+      "id": "cn-cit-300-future",
+      "region": "CN",
+      "kind": "scenario",
+      "identities": [
+        "cn-small-llc",
+        "cn-general-llc",
+        "cn-tech-cbec"
+      ],
+      "scenario": {
+        "id": "cn-cit-300",
+        "label": "年应纳税所得额接近或超过300万元"
+      },
+      "from": "2028-01-01",
+      "severity": "high",
+      "category": "企业所得税",
+      "title": "300万元旧门槛和5%优惠须重新确认",
+      "whyItApplies": "2023年第12号公告的优惠执行至2027年底。此后的门槛、人数和资产条件需查新文件。",
+      "legalConsequence": "如无适用优惠，继续按5%申报可能少缴企业所得税，通常税率为25%。",
+      "legalBasis": "《企业所得税法》第4、28条，财政部、税务总局公告2023年第12号",
+      "sourceIds": [
+        "cn-sta-fgk",
+        "cn-2023-12"
+      ],
+      "relatedEntryIds": [
+        "cn-cit-deduction-caps"
+      ],
+      "officialUrls": [
+        "https://12366.chinatax.gov.cn/bzds/024/024-5-1.html",
+        "https://fgk.chinatax.gov.cn/zcfgk/c102416/c5210453/content.html"
+      ],
+      "actionChecklist": [
+        "保存有效期内政策原文与资格测算依据。",
+        "请注册会计师在申报前核实最新适用条件。"
+      ]
+    },
+    {
+      "id": "cn-vat-30-old",
+      "region": "CN",
+      "kind": "scenario",
+      "identities": [
+        "cn-sole-prop",
+        "cn-partnership",
+        "cn-small-llc",
+        "cn-tech-cbec"
+      ],
+      "scenario": {
+        "id": "cn-vat-30",
+        "label": "小规模季度销售额接近或达到30万元"
+      },
+      "until": "2025-12-31",
+      "from": "2023-01-01",
+      "severity": "moderate",
+      "category": "增值税起征点",
+      "title": "旧法期按季免税门槛包含30万元本数",
+      "whyItApplies": "按季申报的小规模纳税人季度销售额未超过30万元的，按规定免征增值税。销售不动产等特殊事项需单独核对。",
+      "legalConsequence": "超过免税门槛时，应核实全部应税销售额。适用3%征收率且符合减免条件的收入可减按1%征收。",
+      "legalBasis": "财政部、税务总局公告2023年第19号，国家税务总局公告2023年第1号第1条",
+      "sourceIds": [
+        "cn-2023-19",
+        "cn-sta-fgk"
+      ],
+      "relatedEntryIds": [
+        "cn-vat-2026-core",
+        "cn-vat-timing-invoice"
+      ],
+      "officialUrls": [
+        "https://fgk.chinatax.gov.cn/zcfgk/c102416/c5210457/content.html",
+        "https://www.chinatax.gov.cn/chinatax/n810341/n810765/c102408/202211/c5200838/content.html"
+      ],
+      "actionChecklist": [
+        "核对季度交易、发票及未开票收入。",
+        "请执业税务师复核旧法免税及减征条件。"
+      ]
+    },
+    {
+      "id": "cn-vat-30",
+      "region": "CN",
+      "kind": "scenario",
+      "identities": [
+        "cn-sole-prop",
+        "cn-partnership",
+        "cn-small-llc",
+        "cn-tech-cbec"
+      ],
+      "scenario": {
+        "id": "cn-vat-30",
+        "label": "小规模季度销售额接近或达到30万元"
+      },
+      "from": "2026-01-01",
+      "until": "2027-12-31",
+      "severity": "moderate",
+      "category": "增值税起征点",
+      "title": "季度达到30万元须核对全额计税",
+      "whyItApplies": "2026至2027年，小规模纳税人按季起征点为30万元，按月为10万元。按《增值税法》第23条，未达起征点免税，达到则全额计税。",
+      "legalConsequence": "一般按3%减按1%征收，销售、出租不动产或转让土地使用权等除外。误将门槛内金额全部扣除可能导致少缴。",
+      "legalBasis": "《增值税法》第23条，财政部、税务总局公告2026年第10号",
+      "sourceIds": [
+        "cn-npc-vat-law-2026",
+        "cn-sta-fgk"
+      ],
+      "relatedEntryIds": [
+        "cn-vat-2026-core",
+        "cn-vat-timing-invoice"
+      ],
+      "officialUrls": [
+        "https://fgk.chinatax.gov.cn/zcfgk/c102416/c5247434/content.html",
+        "https://shanghai.chinatax.gov.cn/bstax/ztzl/yshj/ldjj/202512/t478641.html"
+      ],
+      "actionChecklist": [
+        "核清计税期间、销售额、差额扣除依据及开票情况。",
+        "请执业税务师复核减征资格和申报口径。"
+      ]
+    },
+    {
+      "id": "cn-vat-30-future",
+      "region": "CN",
+      "kind": "scenario",
+      "identities": [
+        "cn-sole-prop",
+        "cn-partnership",
+        "cn-small-llc",
+        "cn-tech-cbec"
+      ],
+      "scenario": {
+        "id": "cn-vat-30",
+        "label": "小规模季度销售额接近或达到30万元"
+      },
+      "from": "2028-01-01",
+      "severity": "high",
+      "category": "增值税起征点",
+      "title": "30万元起征点和1%减征政策待核实",
+      "whyItApplies": "季30万元起征点和符合条件的减按1%政策在本库的依据仅覆盖至2027年底。",
+      "legalConsequence": "未经核实继续免税或减征可能少缴，应按所属期公布的起征点及征收率核算。",
+      "legalBasis": "《增值税法》第23条，财政部、税务总局公告2026年第10号",
+      "sourceIds": [
+        "cn-npc-vat-law-2026",
+        "cn-sta-fgk"
+      ],
+      "relatedEntryIds": [
+        "cn-vat-2026-core"
+      ],
+      "officialUrls": [
+        "https://fgk.chinatax.gov.cn/zcfgk/c102416/c5247434/content.html",
+        "https://shanghai.chinatax.gov.cn/bstax/ztzl/yshj/ldjj/202512/t478641.html"
+      ],
+      "actionChecklist": [
+        "保存季度销售台账和主管机关最新文件。",
+        "请执业税务师在申报前确认有效起征点与税率。"
+      ]
+    },
+    {
+      "id": "cn-equity-transfer",
+      "region": "CN",
+      "kind": "scenario",
+      "identities": [
+        "cn-employee",
+        "cn-freelancer",
+        "cn-investor",
+        "cn-small-llc",
+        "cn-general-llc",
+        "cn-tech-cbec"
+      ],
+      "scenario": {
+        "id": "cn-equity-transfer",
+        "label": "自然人0元或明显低价转让境内非上市股权"
+      },
+      "severity": "high",
+      "category": "股权转让",
+      "title": "低价转让缺少正当理由可能被核定收入",
+      "whyItApplies": "个人转让境内非上市公司股权，价格明显偏低且无正当理由时，税务机关可按净资产等方法核定。法定亲属转让等情形需有有效证据。",
+      "legalConsequence": "转让所得一般按20%计税。受让人为扣缴义务人，达到法定申报条件时通常须在次月15日内申报。",
+      "legalBasis": "国家税务总局公告2014年第67号第5、11至14、20条，《个人所得税法》第3、6条",
+      "sourceIds": [
+        "cn-sta-2014-67",
+        "cn-sta-fgk"
+      ],
+      "relatedEntryIds": [
+        "cn-iit-property-equity-transfer"
+      ],
+      "officialUrls": [
+        "https://fgk.chinatax.gov.cn/zcfgk/c100012/c5194500/content.html",
+        "https://www.chinatax.gov.cn/n810219/n810744/n3752930/n3752974/c3970366/content.html"
+      ],
+      "actionChecklist": [
+        "保留股权原值、评估资料、交易协议及定价依据。",
+        "请专业税法律师复核正当理由、扣缴及股东变更资料。"
+      ]
+    },
+    {
+      "id": "cn-foreign-payment",
+      "region": "CN",
+      "kind": "scenario",
+      "identities": [
+        "cn-sole-prop",
+        "cn-partnership",
+        "cn-small-llc",
+        "cn-general-llc",
+        "cn-tech-cbec"
+      ],
+      "scenario": {
+        "id": "cn-foreign-payment",
+        "label": "向非居民企业单笔付汇超过5万美元，未核查备案与扣缴"
+      },
+      "severity": "high",
+      "category": "对外支付",
+      "title": "超过5万美元的付汇备案与7日扣缴须分开核查",
+      "whyItApplies": "服务贸易等指定项目单笔超过等值5万美元通常需事前备案，符合法定例外除外。同一合同多次付款按首次付汇规定办理。扣缴义务另看所得性质、来源及协定。",
+      "legalConsequence": "属于非居民企业所得税源泉扣缴的，应自扣缴义务发生之日起7日内申报解缴。应扣未扣可处应扣未扣税款50%至3倍罚款。",
+      "legalBasis": "《企业所得税法》第37、40条，国家税务总局公告2017年第37号第7条，税务总局、外汇局公告2013年第40号及2021年第19号，《税收征管法》第69条",
+      "sourceIds": [
+        "cn-sta-2017-37",
+        "cn-tax-admin-law"
+      ],
+      "relatedEntryIds": [
+        "cn-cit-nonresident-wht"
+      ],
+      "officialUrls": [
+        "https://12366.chinatax.gov.cn/bzds/036/036-5-6.html",
+        "https://fgk.chinatax.gov.cn/zcfgk/c100012/c5194375/content.html",
+        "https://tianjin.chinatax.gov.cn/11200000000/0300/030005/20230313165703616.shtml"
+      ],
+      "actionChecklist": [
+        "保全协议、付款安排、服务履行地和税收居民证明。",
+        "请跨境执业税务师核定备案例外、扣缴时点及协定待遇，及时申报。"
+      ]
+    },
+    {
+      "id": "cn-export",
+      "region": "CN",
+      "kind": "scenario",
+      "identities": [
+        "cn-sole-prop",
+        "cn-partnership",
+        "cn-small-llc",
+        "cn-general-llc",
+        "cn-tech-cbec"
+      ],
+      "scenario": {
+        "id": "cn-export",
+        "label": "跨境买单出口、借名报关或低报货值"
+      },
+      "severity": "critical",
+      "category": "海关与出口",
+      "title": "出口申报不实及骗取出口退税风险",
+      "whyItApplies": "实际出口主体、品名、金额或物流与申报不符时，须查明是否存在借用他人名义、虚假单证或骗税。合法委托出口应有真实委托资料。",
+      "legalConsequence": "申报不实可被罚款、没收违法所得。骗取出口退税的，追缴并处骗取额1至5倍罚款，骗税达10万元等情形可能涉刑。",
+      "legalBasis": "《海关法》第24、86条，《税收征管法》第66条，《刑法》第204条，法释〔2024〕4号第7、8条",
+      "sourceIds": [
+        "cn-customs-law-2024",
+        "cn-tax-admin-law",
+        "cn-spc-spp-2024-4"
+      ],
+      "relatedEntryIds": [
+        "cn-ind-export-cbec",
+        "cn-vat-refund-export"
+      ],
+      "officialUrls": [
+        "https://jiangsu.chinatax.gov.cn/art/2021/4/29/art_23636_1306.html",
+        "https://www.court.gov.cn/zixun/xiangqing/428482.html",
+        "https://12366.chinatax.gov.cn/bzds/120/120-1-4.html"
+      ],
+      "actionChecklist": [
+        "停止不实申报，保全采购、报关、物流、委托及收汇原始凭证。",
+        "立即请专业税法律师核对出口主体，依法办理更正及退税纠错。"
+      ]
+    },
+    {
+      "id": "cn-shell",
+      "region": "CN",
+      "kind": "scenario",
+      "identities": [
+        "cn-employee",
+        "cn-freelancer",
+        "cn-investor",
+        "cn-sole-prop",
+        "cn-partnership",
+        "cn-small-llc",
+        "cn-general-llc",
+        "cn-tech-cbec"
+      ],
+      "scenario": {
+        "id": "cn-shell",
+        "label": "海南或园区仅有注册地址，缺少实际经营"
+      },
+      "severity": "high",
+      "category": "实质经营",
+      "title": "空壳注册无法证明优惠与核定资格",
+      "whyItApplies": "仅有注册地址且缺少真实人员、经营、财务或管理活动时，应核实是否错享海南优惠或擅用园区核定征收。",
+      "legalConsequence": "不符合条件取得的优惠可能被追回。虚假申报构成偷税的，追缴税款和滞纳金，并处少缴税款50%至5倍罚款。",
+      "legalBasis": "《税收征管法》第35、63条，财税〔2020〕31号、财税〔2025〕3号及4号",
+      "sourceIds": [
+        "cn-tax-admin-law",
+        "cn-caishui-2025-4",
+        "cn-sta-fgk"
+      ],
+      "relatedEntryIds": [
+        "cn-cit-core-income",
+        "cn-iit-company-car-house-planning"
+      ],
+      "officialUrls": [
+        "https://12366.chinatax.gov.cn/bzds/120/120-1-4.html",
+        "https://fgk.chinatax.gov.cn/zcfgk/c102416/c5202204/content.html",
+        "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=103252"
+      ],
+      "actionChecklist": [
+        "停止不实申报，保留当期运营、用工、账簿和资产管理原始记录。",
+        "请专业税法律师逐项核查优惠资格并依法更正、补缴。"
+      ]
+    },
+    {
+      "id": "eu-individual",
+      "kind": "baseline",
+      "region": "EU",
+      "severity": "low",
+      "category": "跨境居民身份",
+      "title": "按税年分别确认居住国与所得来源国",
+      "whyItApplies": "外派、移居或多地居住可能在两国同时触发居民认定。所在地不能单独证明已迁出原居住国。",
+      "legalConsequence": "两个国家可能分别要求申报。适用协定时还需逐项核对征税权、境外已缴税额与抵免上限，漏报可能补税并计息。",
+      "legalBasis": "英国 Finance Act 2013 Sch. 45、法国 CGI art. 4 B、德国 EStG §1、西班牙 Ley 35/2006 art. 9 及适用双边税收协定的居民条款",
+      "sourceIds": [
+        "uk-hmrc",
+        "fr-dgfip",
+        "de-bmf-bzst",
+        "es-aeat"
+      ],
+      "relatedEntryIds": [
+        "eu-personal-tax-compare"
+      ],
+      "actionChecklist": [
+        "按各国税年记录出入境、可用住所、家庭所在地与工作地点，保留居民证明及完税凭证。",
+        "请执业跨境税法律师逐国确认居民资格、申报截止日及协定待遇。"
+      ],
+      "officialUrls": [
+        "https://www.legislation.gov.uk/ukpga/2013/29/schedule/45",
+        "https://www.impots.gouv.fr/particulier/suis-je-bien-non-resident",
+        "https://www.gesetze-im-internet.de/estg/__1.html",
+        "https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764#a9"
+      ],
+      "identities": [
+        "eu-individual"
+      ]
+    },
+    {
+      "id": "eu-uk-filing",
+      "kind": "baseline",
+      "region": "EU",
+      "jurisdictions": [
+        "EU-UK"
+      ],
+      "severity": "low",
+      "category": "英国个人申报",
+      "title": "英国个人税年从 4 月 6 日起算",
+      "whyItApplies": "在英居住或工作的人应依次检查自动非居民、自动居民及足够联系测试，迁居年度另核对分段纳税资格。",
+      "legalConsequence": "需要 Self Assessment 时，网上提交及结清税款通常截至税年结束后的次年 1 月 31 日。迟报通常先罚 £100，逾期未缴另计利息。适用 Making Tax Digital 的人员另核罚则。",
+      "legalBasis": "Finance Act 2013 Sch. 45、Taxes Management Act 1970 ss.8, 59B、Finance Act 2009 Sch. 55",
+      "sourceIds": [
+        "uk-hmrc"
+      ],
+      "relatedEntryIds": [
+        "eu-uk-system"
+      ],
+      "actionChecklist": [
+        "保留居留天数记录、雇佣合同、P60、银行利息与股息凭单。",
+        "请英国执业税务师（CTA）确认申报范围及 HMRC 通知的实际期限。"
+      ],
+      "officialUrls": [
+        "https://www.gov.uk/self-assessment-tax-returns/deadlines",
+        "https://www.gov.uk/self-assessment-tax-returns/penalties"
+      ]
+    },
+    {
+      "id": "eu-uk-residence",
+      "kind": "time",
+      "region": "EU",
+      "jurisdictions": [
+        "EU-UK"
+      ],
+      "severity": "low",
+      "category": "英国迁入迁出",
+      "title": "2025-04-06 起适用 4 年 FIG 与长期居民遗产税规则",
+      "whyItApplies": "连续 10 个税年非英国居民后初次成为居民，前 4 个税年内才可能申请 FIG。遗产税另看事发税年前 20 个税年内是否至少 10 年为英国居民。",
+      "legalConsequence": "没有有效 FIG 申领的境外所得或利得可能应税。长期居民（LTR）的境外遗产也可能纳税，离境后影响通常延续 3 至 10 个税年。",
+      "legalBasis": "Finance Act 2025、HMRC HS266、Inheritance Tax Act 1984 ss.6, 6A",
+      "sourceIds": [
+        "uk-hmrc",
+        "uk-hmrc-iht-sdlt"
+      ],
+      "relatedEntryIds": [
+        "eu-uk-system"
+      ],
+      "actionChecklist": [
+        "将英国居民年度、境外收益发生日及财产转移日期列入同一时间表。",
+        "请英国 CTA 及遗产税律师分别核实 FIG 申领年限与 IHT 过渡条款。"
+      ],
+      "officialUrls": [
+        "https://www.gov.uk/government/publications/foreign-income-and-gains-fig-regime-self-assessment-helpsheet-hs266/hs266-foreign-income-and-gains-fig-regime-2026",
+        "https://www.gov.uk/guidance/inheritance-tax-if-youre-a-long-term-uk-resident"
+      ],
+      "from": "2025-04-06"
+    },
+    {
+      "id": "eu-uk-dividends-2025",
+      "kind": "time",
+      "region": "EU",
+      "jurisdictions": [
+        "EU-UK"
+      ],
+      "severity": "low",
+      "category": "英国股息",
+      "title": "2025/26 股息税率仍按 8.75% / 33.75% / 39.35% 分档",
+      "whyItApplies": "英国个人收到股息的日期早于 2026-04-06，新税年提高的普通档和高档税率尚未适用。",
+      "legalConsequence": "股息占用所得税税档，适用个人免税额及 £500 股息零税率额度后，剩余部分按对应档次计税。",
+      "legalBasis": "Income Tax Act 2007 ss.8, 13A（2025/26 年度）",
+      "sourceIds": [
+        "uk-hmrc"
+      ],
+      "relatedEntryIds": [
+        "eu-uk-system"
+      ],
+      "actionChecklist": [
+        "保存股息凭单及收款日记录，区分不同税年。",
+        "请英国 CTA 按年度总所得核实分档及申报义务。"
+      ],
+      "officialUrls": [
+        "https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past"
+      ],
+      "from": "2025-04-06",
+      "until": "2026-04-05"
+    },
+    {
+      "id": "eu-uk-dividends-2026",
+      "kind": "time",
+      "region": "EU",
+      "jurisdictions": [
+        "EU-UK"
+      ],
+      "severity": "low",
+      "category": "英国股息与资本利得",
+      "title": "2026/27 股息税率升至 10.75% / 35.75% / 39.35%",
+      "whyItApplies": "从 2026-04-06 起，个人股息普通档和高档税率各提高 2 个百分点，附加档维持 39.35%。",
+      "legalConsequence": "£500 股息零税率额度仍占用税档。另有符合 BADR 的处置收益按 18% 计，终身限额仍为 £1,000,000，须减去历次已用额度。",
+      "legalBasis": "Income Tax Act 2007 ss.8, 13A、Finance Act 2026 s.4、TCGA 1992 s.169N",
+      "sourceIds": [
+        "uk-hmrc",
+        "uk-hmrc-iht-sdlt"
+      ],
+      "relatedEntryIds": [
+        "eu-uk-system"
+      ],
+      "actionChecklist": [
+        "调取股息单、总收入资料及以往 BADR 申领记录。",
+        "请英国 CTA 分别核算股息与处置收益的适用税率。"
+      ],
+      "officialUrls": [
+        "https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past",
+        "https://www.gov.uk/business-asset-disposal-relief/how-to-claim"
+      ],
+      "from": "2026-04-06",
+      "until": "2027-04-05"
+    },
+    {
+      "id": "eu-uk-badr-limit",
+      "kind": "time",
+      "region": "EU",
+      "jurisdictions": [
+        "EU-UK"
+      ],
+      "severity": "moderate",
+      "category": "英国资本利得",
+      "title": "2027-04-06 起 BADR 终身限额拟由 £1,000,000 降至 £500,000",
+      "whyItApplies": "英国 2026 年预算及 Finance Bill 2026–27 针对该日及以后符合条件的商业资产处置下调限额。交易前须核实最终立法及过渡条款。",
+      "legalConsequence": "按已公布方案，历史使用额占用新限额。超额部分不能沿用 18% 优惠，高税档通常适用 24% 资本利得税。",
+      "legalBasis": "Taxation of Chargeable Gains Act 1992 s.169N、Finance Bill 2026–27 cl.8（预算方案）",
+      "sourceIds": [
+        "uk-hmrc",
+        "uk-hmrc-iht-sdlt"
+      ],
+      "relatedEntryIds": [
+        "eu-uk-system"
+      ],
+      "actionChecklist": [
+        "核对法定处置日、成交日、历史申领总额与交易合同。",
+        "请英国税法律师查证成文法及未完成合同、换股等特别条款。"
+      ],
+      "officialUrls": [
+        "https://www.gov.uk/government/publications/capital-gains-tax-reduction-in-the-business-asset-disposal-relief-lifetime-limit",
+        "https://publications.parliament.uk/pa/bills/cbill/59-02/0173/en/260173en.pdf"
+      ],
+      "from": "2027-04-06"
+    },
+    {
+      "id": "eu-uk-allowance",
+      "kind": "scenario",
+      "region": "EU",
+      "jurisdictions": [
+        "EU-UK"
+      ],
+      "identities": [
+        "cn-employee",
+        "cn-freelancer",
+        "cn-investor",
+        "us-resident",
+        "us-nra-f1",
+        "eu-individual"
+      ],
+      "scenario": {
+        "id": "eu-uk-allowance",
+        "label": "调整后净收入超过 £100,000"
+      },
+      "severity": "moderate",
+      "category": "英国个人免税额",
+      "title": "免税额递减可能形成 60% 边际税率",
+      "whyItApplies": "调整后净收入超过 £100,000 时，每多 £2 通常失去 £1 个人免税额。标准免税额 £12,570 在 £125,140 时归零。",
+      "legalConsequence": "在适用 40% 税率的工资区间，额外 £2 收入可能引起 £1.20 所得税。苏格兰工资税档、股息及已放弃免税额的情形须另算。",
+      "legalBasis": "Income Tax Act 2007 ss.35, 58",
+      "sourceIds": [
+        "uk-hmrc"
+      ],
+      "relatedEntryIds": [
+        "eu-uk-system"
+      ],
+      "actionChecklist": [
+        "汇集各雇主工资、实物福利、利息、股息与依法可扣减项目凭证。",
+        "请英国 CTA 复核调整后净收入、工资预扣及补缴金额。"
+      ],
+      "officialUrls": [
+        "https://www.gov.uk/guidance/adjusted-net-income",
+        "https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past"
+      ],
+      "from": "2024-04-06"
+    },
+    {
+      "id": "eu-uk-fig",
+      "kind": "scenario",
+      "region": "EU",
+      "jurisdictions": [
+        "EU-UK"
+      ],
+      "identities": [
+        "cn-employee",
+        "cn-freelancer",
+        "cn-investor",
+        "us-resident",
+        "us-nra-f1",
+        "eu-individual"
+      ],
+      "scenario": {
+        "id": "eu-uk-fig",
+        "label": "4 年 FIG 到期后继续豁免境外收益"
+      },
+      "severity": "high",
+      "category": "英国境外所得",
+      "title": "FIG 窗口届满后漏报境外所得或利得",
+      "whyItApplies": "资格以首次成为英国居民的税年起算，2025/26 以前符合计算条件的居民年度也占用窗口。未申领的年份不顺延。",
+      "legalConsequence": "第 5 个税年起通常须就全球所得与利得申报，境外留存也可能补税、计息并受罚。窗口内申领也可能丧失个人免税额和资本利得年度豁免。",
+      "legalBasis": "Finance Act 2025、HMRC RFIG42100 / RFIG44000、HS266",
+      "sourceIds": [
+        "uk-hmrc"
+      ],
+      "relatedEntryIds": [
+        "eu-uk-system"
+      ],
+      "actionChecklist": [
+        "还原首次居民年度及此前连续 10 年居民记录，逐年核对境外收益与申领明细。",
+        "由英国 CTA 判断适用税年、抵免资格并依法更正漏报。"
+      ],
+      "officialUrls": [
+        "https://www.gov.uk/government/publications/foreign-income-and-gains-fig-regime-self-assessment-helpsheet-hs266/hs266-foreign-income-and-gains-fig-regime-2026",
+        "https://www.gov.uk/hmrc-internal-manuals/residence-and-fig-regime-manual/rfig42100"
+      ],
+      "from": "2025-04-06"
+    },
+    {
+      "id": "eu-uk-iht",
+      "kind": "scenario",
+      "region": "EU",
+      "jurisdictions": [
+        "EU-UK"
+      ],
+      "identities": [
+        "cn-employee",
+        "cn-freelancer",
+        "cn-investor",
+        "us-resident",
+        "us-nra-f1",
+        "eu-individual"
+      ],
+      "scenario": {
+        "id": "eu-uk-iht",
+        "label": "长期居民离英后遗漏境外遗产或赠与"
+      },
+      "severity": "high",
+      "category": "英国遗产税",
+      "title": "长期居民离境后仍可能有最长 10 年 IHT 影响",
+      "whyItApplies": "成年人通常按事发税年前 20 个税年内至少 10 年英国居民认定。离境前居住 10 至 13 年者通常延续 3 年，此后随居住年限增加，最高 10 年。",
+      "legalConsequence": "影响期内的境外遗产或部分生前转移可能纳入 IHT。扣除适用豁免和免税额后，遗产通常按 40% 计税。",
+      "legalBasis": "Inheritance Tax Act 1984 ss.6, 6A, 7 及 Sch. 1",
+      "sourceIds": [
+        "uk-hmrc-iht-sdlt"
+      ],
+      "relatedEntryIds": [
+        "eu-uk-system"
+      ],
+      "actionChecklist": [
+        "留存逐年居民测试、离境证据、全球资产估值及赠与和信托文件。",
+        "委托英国遗产税律师复核过渡例外、境外资产范围与申报时限。"
+      ],
+      "officialUrls": [
+        "https://www.gov.uk/guidance/inheritance-tax-if-youre-a-long-term-uk-resident",
+        "https://www.legislation.gov.uk/ukpga/1984/51/section/6A"
+      ],
+      "from": "2025-04-06"
+    },
+    {
+      "id": "eu-uk-badr",
+      "kind": "scenario",
+      "region": "EU",
+      "jurisdictions": [
+        "EU-UK"
+      ],
+      "identities": [
+        "cn-employee",
+        "cn-freelancer",
+        "cn-investor",
+        "us-resident",
+        "us-nra-f1",
+        "eu-individual"
+      ],
+      "scenario": {
+        "id": "eu-uk-badr",
+        "label": "商业资产处置未核对 BADR 剩余额度"
+      },
+      "severity": "high",
+      "category": "英国商业资产处置",
+      "title": "BADR 终身额度须扣除历次已用金额",
+      "whyItApplies": "符合条件的商业资产处置，通常按累计 £1,000,000 的合资格收益上限计算，须合并以往 Entrepreneurs’ Relief 及 BADR 申领。",
+      "legalConsequence": "重复使用额度可能导致少缴资本利得税。签约与完成跨越政策切换日时须核查特别规则。",
+      "legalBasis": "TCGA 1992 ss.169H–169N",
+      "sourceIds": [
+        "uk-hmrc",
+        "uk-hmrc-iht-sdlt"
+      ],
+      "relatedEntryIds": [
+        "eu-uk-system"
+      ],
+      "actionChecklist": [
+        "整理历年减免申领记录、持股证明、任职记录及合同原件。",
+        "请英国 CTA 和税法律师复核资格、法定处置日及过渡安排。"
+      ],
+      "officialUrls": [
+        "https://www.gov.uk/business-asset-disposal-relief/how-to-claim"
+      ],
+      "from": "2020-03-11",
+      "until": "2027-04-05"
+    },
+    {
+      "id": "eu-uk-badr-cut",
+      "kind": "scenario",
+      "region": "EU",
+      "jurisdictions": [
+        "EU-UK"
+      ],
+      "identities": [
+        "cn-employee",
+        "cn-freelancer",
+        "cn-investor",
+        "us-resident",
+        "us-nra-f1",
+        "eu-individual"
+      ],
+      "scenario": {
+        "id": "eu-uk-badr",
+        "label": "商业资产处置未核对 BADR 剩余额度"
+      },
+      "severity": "high",
+      "category": "英国商业资产处置",
+      "title": "按旧限额申领 BADR 可能多报减免",
+      "whyItApplies": "预算方案将终身限额减至 £500,000，过往已使用 £500,000 及以上的，按该方案将无剩余额度。",
+      "legalConsequence": "超额收益可能按通常税率补缴资本利得税。未完成合同、股份重组与换股须特别检查适用日期。",
+      "legalBasis": "TCGA 1992 s.169N、Finance Bill 2026–27 cl.8（须核实最终立法）",
+      "sourceIds": [
+        "uk-hmrc",
+        "uk-hmrc-iht-sdlt"
+      ],
+      "relatedEntryIds": [
+        "eu-uk-system"
+      ],
+      "actionChecklist": [
+        "整理历年减免申领记录、持股证明、任职记录及合同原件。",
+        "请英国 CTA 和税法律师复核资格、法定处置日及过渡安排。"
+      ],
+      "officialUrls": [
+        "https://www.gov.uk/government/publications/capital-gains-tax-reduction-in-the-business-asset-disposal-relief-lifetime-limit"
+      ],
+      "from": "2027-04-06"
+    },
+    {
+      "id": "eu-fr-filing",
+      "kind": "baseline",
+      "region": "EU",
+      "jurisdictions": [
+        "EU-FR"
+      ],
+      "severity": "low",
+      "category": "法国个人申报",
+      "title": "法国按家庭、工作与经济利益判断税务住所",
+      "whyItApplies": "在法家庭或主要居所、主要职业活动、经济利益中心等条件之一可能触发居民身份，还需核实税收协定。",
+      "legalConsequence": "居民通常申报全球所得。漏报可能补税，欠税通常按每月 0.20% 计收迟延利息，另视情节加罚。",
+      "legalBasis": "Code général des impôts（CGI）arts. 4 A, 4 B, 1727",
+      "sourceIds": [
+        "fr-dgfip"
+      ],
+      "relatedEntryIds": [
+        "eu-fr-system"
+      ],
+      "actionChecklist": [
+        "核对居住与从业记录、境外扣缴凭证及当年所属地区申报期限。",
+        "请法国执业税法律师复核居民身份和 2042、2047 等申报表。"
+      ],
+      "officialUrls": [
+        "https://www.impots.gouv.fr/particulier/suis-je-bien-non-resident",
+        "https://bofip.impots.gouv.fr/bofip/1458-PGP.html/identifiant%3DBOI-CF-INF-10-10-20-20210707"
+      ]
+    },
+    {
+      "id": "eu-fr-pfu-2026",
+      "kind": "time",
+      "region": "EU",
+      "jurisdictions": [
+        "EU-FR"
+      ],
+      "severity": "low",
+      "category": "法国投资所得",
+      "title": "2026 年起一般应税股息的 PFU 调至 31.4%",
+      "whyItApplies": "个人普通证券股息等通常适用 12.8% 所得税（IR）与 18.6% 社会征费。部分按年度结算的财产所得自 2025 所得年度已适用新征费率。",
+      "legalConsequence": "继续按 30% 估计可能少计 1.4 个百分点。受保身份、特定储蓄产品、累进税率选项及经营者社保规则均可能改变结果。",
+      "legalBasis": "CGI art. 200 A、Loi n° 2025-1403 du 30 décembre 2025（LFSS 2026）art. 12",
+      "sourceIds": [
+        "fr-dgfip-personal-2026"
+      ],
+      "relatedEntryIds": [
+        "eu-fr-system"
+      ],
+      "actionChecklist": [
+        "按收益类别与取得日核对券商报表、IFU 和已预扣税额。",
+        "请法国税法律师复核征费范围、适用年度与年度申报。"
+      ],
+      "officialUrls": [
+        "https://www.impots.gouv.fr/particulier/questions/jai-des-valeurs-mobilieres-comment-sont-elles-imposees",
+        "https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000053226452"
+      ],
+      "from": "2026-01-01"
+    },
+    {
+      "id": "eu-fr-3916",
+      "kind": "scenario",
+      "region": "EU",
+      "jurisdictions": [
+        "EU-FR"
+      ],
+      "identities": [
+        "cn-employee",
+        "cn-freelancer",
+        "cn-investor",
+        "us-resident",
+        "us-nra-f1",
+        "eu-individual"
+      ],
+      "scenario": {
+        "id": "eu-fr-3916",
+        "label": "境外银行账户漏报 Form 3916"
+      },
+      "severity": "high",
+      "category": "法国境外账户",
+      "title": "未随年度申报提交 Form 3916",
+      "whyItApplies": "法国税务居民年度内开立、持有、使用或注销的境外银行账户原则上都要申报。仅特定符合条件的支付账户等可例外。",
+      "legalConsequence": "通常每个未申报银行账户每年罚 €1,500。账户所在国与法国缺少可获取银行信息的行政协助安排时，可达每户 €10,000。数字资产账户另核对 3916-bis。",
+      "legalBasis": "CGI arts. 1649 A, 1736 IV-2、Formulaire 3916 / 3916-bis",
+      "sourceIds": [
+        "fr-dgfip-personal-2026"
+      ],
+      "relatedEntryIds": [
+        "eu-fr-system"
+      ],
+      "actionChecklist": [
+        "逐年列明机构、账号、持有人和开销户日期，保留银行对账单与申报回执。",
+        "尽快请法国执业税法律师核对豁免条件，依法补报账户及相关所得。"
+      ],
+      "officialUrls": [
+        "https://www.service-public.gouv.fr/particuliers/vosdroits/F34342",
+        "https://bofip.impots.gouv.fr/bofip/10841-PGP.html/identifiant%3DBOI-CF-INF-20-10-50-20210526"
+      ]
+    },
+    {
+      "id": "eu-fr-ifi",
+      "kind": "scenario",
+      "region": "EU",
+      "jurisdictions": [
+        "EU-FR"
+      ],
+      "identities": [
+        "cn-employee",
+        "cn-freelancer",
+        "cn-investor",
+        "us-resident",
+        "us-nra-f1",
+        "eu-individual"
+      ],
+      "scenario": {
+        "id": "eu-fr-ifi",
+        "label": "应税不动产净值超过 €1,300,000"
+      },
+      "severity": "high",
+      "category": "法国不动产财富税",
+      "title": "年度 IFI 申报门槛与计税起点不同",
+      "whyItApplies": "按 1 月 1 日家庭直接和间接持有的应税不动产净值测试 €1,300,000 门槛。非居民与符合条件的新迁入者应单独核对资产地域范围。",
+      "legalConsequence": "超过申报门槛后，€800,000 以上部分即进入累进税档，最高边际税率 1.5%。漏报可能补税并计息。",
+      "legalBasis": "CGI arts. 964–965, 973–974, 977、Formulaire 2042-IFI",
+      "sourceIds": [
+        "fr-dgfip-personal-2026"
+      ],
+      "relatedEntryIds": [
+        "eu-fr-system"
+      ],
+      "actionChecklist": [
+        "保存年初估价、关联公司持有明细及可扣除债务凭证。",
+        "请法国执业税法律师核实财产范围、折减及随年度申报提交 2042-IFI 的期限。"
+      ],
+      "officialUrls": [
+        "https://www.impots.gouv.fr/particulier/calcul-de-lifi",
+        "https://www.impots.gouv.fr/particulier/questions/comment-declarer-limpot-sur-la-fortune-immobiliere-ifi"
+      ],
+      "from": "2018-01-01"
+    },
+    {
+      "id": "eu-fr-eurl",
+      "kind": "scenario",
+      "region": "EU",
+      "jurisdictions": [
+        "EU-FR"
+      ],
+      "identities": [
+        "cn-employee",
+        "cn-freelancer",
+        "cn-investor",
+        "us-resident",
+        "us-nra-f1",
+        "eu-individual"
+      ],
+      "scenario": {
+        "id": "eu-fr-eurl",
+        "label": "EURL 经理分红超股本等合计额的 10%"
+      },
+      "severity": "high",
+      "category": "法国经营者社保",
+      "title": "EURL 独资股东兼经理需单独核算分红社保",
+      "whyItApplies": "选择公司税（IS）的 EURL，独资股东兼经理通常适用自雇社保。10% 门槛按符合条件的持股资本、发行溢价与股东往来款等计算。",
+      "legalConsequence": "超额部分可能纳入自雇社保缴费基数。直接套用普通股息 PFU 可能少缴或重复计算社会征费，须区分所得税与社保。",
+      "legalBasis": "Code de la sécurité sociale arts. L.131-6, L.136-3、CGI art. 200 A",
+      "sourceIds": [
+        "fr-dgfip-personal-2026"
+      ],
+      "relatedEntryIds": [
+        "eu-fr-system"
+      ],
+      "actionChecklist": [
+        "保留公司税选择书、股本与溢价明细、股东往来账及分红决议。",
+        "请法国执业会计师与税法律师核对 Urssaf 缴费和所得税申报。"
+      ],
+      "officialUrls": [
+        "https://mon-entreprise.urssaf.fr/documentation/modele-ti/ind%C3%A9pendant/dividendes/soumis-%C3%A0-cotisations-sociales",
+        "https://www.impots.gouv.fr/particulier/questions/jai-des-valeurs-mobilieres-comment-sont-elles-imposees"
+      ],
+      "from": "2025-01-01"
+    },
+    {
+      "id": "eu-de-filing",
+      "kind": "baseline",
+      "region": "EU",
+      "jurisdictions": [
+        "EU-DE"
+      ],
+      "severity": "low",
+      "category": "德国个人申报",
+      "title": "有可用住所或惯常居所可能触发德国无限纳税义务",
+      "whyItApplies": "在德保留可随时使用的住所或形成惯常居所，均可能触发居民纳税义务。户籍登记与停留天数只是部分证据。",
+      "legalConsequence": "未纳入德国预扣的境外投资收益也可能需要自行申报。普通资本收益税（Abgeltungsteuer）25%，另按税额附加 5.5%，不计教会税时通常合计 26.375%。",
+      "legalBasis": "EStG §§1, 32d、AO §§8–9、SolzG 1995 §4",
+      "sourceIds": [
+        "de-bmf-bzst"
+      ],
+      "relatedEntryIds": [
+        "eu-de-personal-tax"
+      ],
+      "actionChecklist": [
+        "整理住房使用、迁入迁出记录、境内外收入证明与预扣税单。",
+        "请德国执业税务师（Steuerberater）确认协定适用及申报期限。"
+      ],
+      "officialUrls": [
+        "https://www.gesetze-im-internet.de/estg/__1.html",
+        "https://www.gesetze-im-internet.de/estg/__32d.html"
+      ]
+    },
+    {
+      "id": "eu-de-tax-2026",
+      "kind": "time",
+      "region": "EU",
+      "jurisdictions": [
+        "EU-DE"
+      ],
+      "severity": "low",
+      "category": "德国个人所得税",
+      "title": "2026 年单人基本免税额 Grundfreibetrag 为 €12,348",
+      "whyItApplies": "一般所得税按应纳税所得额分档。基本免税额适用于该税率表，不能再作为每项收入的独立扣除。",
+      "legalConsequence": "基金即使没有现金分配，也可能发生 Vorabpauschale 拟制收益。通常在下一日历年首个工作日视为取得，需按所属年度归集。",
+      "legalBasis": "EStG §32a Abs. 1、InvStG §§16, 18",
+      "sourceIds": [
+        "de-bmf-bzst"
+      ],
+      "relatedEntryIds": [
+        "eu-de-personal-tax"
+      ],
+      "actionChecklist": [
+        "区分年度工资、应税资本收益与基金计税通知，核对归属年度。",
+        "请德国执业税务师复核适用税率表与基金申报。"
+      ],
+      "officialUrls": [
+        "https://www.gesetze-im-internet.de/estg/__32a.html",
+        "https://www.gesetze-im-internet.de/invstg_2018/__18.html"
+      ],
+      "from": "2026-01-01",
+      "until": "2026-12-31"
+    },
+    {
+      "id": "eu-de-exit",
+      "kind": "scenario",
+      "region": "EU",
+      "jurisdictions": [
+        "EU-DE"
+      ],
+      "identities": [
+        "cn-employee",
+        "cn-freelancer",
+        "cn-investor",
+        "us-resident",
+        "us-nra-f1",
+        "eu-individual"
+      ],
+      "scenario": {
+        "id": "eu-de-exit",
+        "label": "迁离德国，近 5 年持股曾达 1%"
+      },
+      "severity": "high",
+      "category": "德国离境税",
+      "title": "§6 AStG 离境税可能覆盖尚未出售的股权",
+      "whyItApplies": "过去 12 年合计至少 7 年承担德国无限纳税义务，且近 5 年曾直接或间接持有公司 ≥1% 股权时，迁出终止无限纳税义务或德国征税权受限可能触发视同出售。",
+      "legalConsequence": "通常按公允价值计算未实现增值，未收到现金也可能产生税款。经申请可分 7 年等额缴纳，通常需担保并持续履行报告义务。",
+      "legalBasis": "§6 AStG Abs. 1–5、§17 EStG Abs. 1",
+      "sourceIds": [
+        "de-bmf-bzst"
+      ],
+      "relatedEntryIds": [
+        "eu-de-personal-tax"
+      ],
+      "actionChecklist": [
+        "保存历年税务居民记录、持股链、原始成本和迁出日独立估值。",
+        "迁出前由德国执业税务师及税法律师复核征税权、申报与后续报告期限。"
+      ],
+      "officialUrls": [
+        "https://www.gesetze-im-internet.de/astg/__6.html",
+        "https://www.gesetze-im-internet.de/estg/__17.html"
+      ],
+      "from": "2022-01-01"
+    },
+    {
+      "id": "eu-de-broker",
+      "kind": "scenario",
+      "region": "EU",
+      "jurisdictions": [
+        "EU-DE"
+      ],
+      "identities": [
+        "cn-employee",
+        "cn-freelancer",
+        "cn-investor",
+        "us-resident",
+        "us-nra-f1",
+        "eu-individual"
+      ],
+      "scenario": {
+        "id": "eu-de-broker",
+        "label": "境外券商未扣德国税，未报 Anlage KAP"
+      },
+      "severity": "high",
+      "category": "德国证券与基金",
+      "title": "核对 Anlage KAP、KAP-INV 与 Vorabpauschale",
+      "whyItApplies": "德国居民通过境外券商取得未在德国预扣的应税证券收益通常要申报。境外托管基金可能另需 KAP-INV，不能仅看现金分红。",
+      "legalConsequence": "遗漏实际及拟制收益会低报税基。一般按 25% 加团结附加税计征，教会税、基金部分免税及境外抵免需分别核实。",
+      "legalBasis": "EStG §32d Abs. 3、InvStG §§16, 18–20",
+      "sourceIds": [
+        "de-bmf-bzst"
+      ],
+      "relatedEntryIds": [
+        "eu-de-personal-tax"
+      ],
+      "actionChecklist": [
+        "导出完整交易、分配、年初年末净值、既往拟制收益及境外扣缴记录。",
+        "请德国执业税务师核算欧元税基并按期申报或更正 KAP / KAP-INV。"
+      ],
+      "officialUrls": [
+        "https://www.gesetze-im-internet.de/estg/__32d.html",
+        "https://www.gesetze-im-internet.de/invstg_2018/__18.html",
+        "https://www.elster.de/eportal/helpGlobal?themaGlobal=help_est_ufa_10_2026"
+      ],
+      "from": "2018-01-01"
+    },
+    {
+      "id": "eu-de-crypto",
+      "kind": "scenario",
+      "region": "EU",
+      "jurisdictions": [
+        "EU-DE"
+      ],
+      "identities": [
+        "cn-employee",
+        "cn-freelancer",
+        "cn-investor",
+        "us-resident",
+        "us-nra-f1",
+        "eu-individual"
+      ],
+      "scenario": {
+        "id": "eu-de-crypto",
+        "label": "私人加密资产 1 年内卖出或换币"
+      },
+      "severity": "high",
+      "category": "德国私人处置",
+      "title": "短期换币也可能构成应税处置",
+      "whyItApplies": "私人持有的普通加密资产买入至出售间隔不超过 1 年时，卖出、币币交换或用币支付均可能实现收益。",
+      "legalConsequence": "当年全部私人处置总利润低于 €1,000 才可适用该免征门槛。达到门槛后通常按全部应税利润适用个人累进税率。",
+      "legalBasis": "EStG §§22 Nr. 2, 23 Abs. 1, 3、BMF 2025-03-06 关于加密资产的函",
+      "sourceIds": [
+        "de-bmf-bzst"
+      ],
+      "relatedEntryIds": [
+        "eu-de-personal-tax"
+      ],
+      "actionChecklist": [
+        "保存钱包地址、交易时间、欧元公允价、取得成本与手续费明细。",
+        "请德国执业税务师区分私人与经营交易，核对 Anlage SO 并依法补报。"
+      ],
+      "officialUrls": [
+        "https://www.gesetze-im-internet.de/estg/__23.html",
+        "https://www.gesetze-im-internet.de/estg/__22.html"
+      ],
+      "from": "2024-01-01"
+    },
+    {
+      "id": "eu-de-property",
+      "kind": "scenario",
+      "region": "EU",
+      "jurisdictions": [
+        "EU-DE"
+      ],
+      "identities": [
+        "cn-employee",
+        "cn-freelancer",
+        "cn-investor",
+        "us-resident",
+        "us-nra-f1",
+        "eu-individual"
+      ],
+      "scenario": {
+        "id": "eu-de-property",
+        "label": "私人房产取得后 10 年内出售"
+      },
+      "severity": "high",
+      "category": "德国私人处置",
+      "title": "德国房产转让需核实 10 年持有期与自住例外",
+      "whyItApplies": "私人房产取得至出售间隔不超过 10 年通常纳入私人处置。全期自住，或出售年及此前两个日历年符合连续自住条件的，可能例外。",
+      "legalConsequence": "应税收益通常按个人累进税率计税。出租期间已扣除的折旧可能影响成本，忽略折旧会低估税额。",
+      "legalBasis": "EStG §23 Abs. 1 Satz 1 Nr. 1, Abs. 3",
+      "sourceIds": [
+        "de-bmf-bzst"
+      ],
+      "relatedEntryIds": [
+        "eu-de-personal-tax"
+      ],
+      "actionChecklist": [
+        "保存公证合同、居住与出租证据、装修发票及历年折旧记录。",
+        "请德国执业税务师核定持有期、自住范围与实际计税成本。"
+      ],
+      "officialUrls": [
+        "https://www.gesetze-im-internet.de/estg/__23.html"
+      ],
+      "from": "2024-01-01"
+    },
+    {
+      "id": "eu-es-filing",
+      "kind": "baseline",
+      "region": "EU",
+      "jurisdictions": [
+        "EU-ES"
+      ],
+      "severity": "low",
+      "category": "西班牙个人申报",
+      "title": "按自然年检查西班牙居民身份与 IRPF",
+      "whyItApplies": "自然年在西班牙停留超过 183 天，或主要活动及经济利益中心在当地，都可能触发居民身份。临时离境及配偶子女居住情况也需核实。",
+      "legalConsequence": "普通居民通常需申报全球所得。漏计境外收益可能产生补税、利息或处罚，适用特殊制度者需另核对征税范围。",
+      "legalBasis": "Ley 35/2006 del IRPF arts. 2, 9, 93, 96",
+      "sourceIds": [
+        "es-aeat"
+      ],
+      "relatedEntryIds": [
+        "eu-es-personal-tax"
+      ],
+      "actionChecklist": [
+        "按自然年汇总出入境、家庭住所、经营活动和境外完税凭证。",
+        "请西班牙执业税法律师复核居民资格与年度报税安排。"
+      ],
+      "officialUrls": [
+        "https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764#a9"
+      ]
+    },
+    {
+      "id": "eu-es-savings",
+      "kind": "time",
+      "region": "EU",
+      "jurisdictions": [
+        "EU-ES"
+      ],
+      "severity": "low",
+      "category": "西班牙储蓄所得",
+      "title": "储蓄 IRPF 超过 €300,000 的部分适用 30% 边际税率",
+      "whyItApplies": "2025 年起，含 2026 年，普通共同税制地区的个人储蓄计税基础按档分段计征，含应计入的股息、利息与资产转让利得。",
+      "legalConsequence": "最高档由国家与自治区税率合计形成，仅对超过 €300,000 的部分适用。误按旧档可能少缴税款，巴斯克及纳瓦拉另核。",
+      "legalBasis": "Ley 35/2006 del IRPF arts. 66.1, 76.1",
+      "sourceIds": [
+        "es-aeat"
+      ],
+      "relatedEntryIds": [
+        "eu-es-personal-tax"
+      ],
+      "actionChecklist": [
+        "保留逐笔成本、成交价、汇率和代扣凭证，区分一般所得与储蓄所得。",
+        "请当地税法律师按适用地区核对年度计税基础和可抵免额。"
+      ],
+      "officialUrls": [
+        "https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764#a66",
+        "https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764#a76"
+      ],
+      "from": "2025-01-01"
+    },
+    {
+      "id": "eu-es-assets",
+      "kind": "scenario",
+      "region": "EU",
+      "jurisdictions": [
+        "EU-ES"
+      ],
+      "identities": [
+        "cn-employee",
+        "cn-freelancer",
+        "cn-investor",
+        "us-resident",
+        "us-nra-f1",
+        "eu-individual"
+      ],
+      "scenario": {
+        "id": "eu-es-assets",
+        "label": "未按期申报境外资产 Modelo 720 / 721"
+      },
+      "severity": "high",
+      "category": "西班牙境外资产",
+      "title": "Modelo 720 / 721 通常须于次年 3 月 31 日前申报",
+      "whyItApplies": "一般居民的境外账户、证券保险等及不动产按类别分别测试 €50,000 门槛（720）。境外机构托管的虚拟币另按 €50,000 测试（721）。",
+      "legalConsequence": "漏报可按一般信息申报罚则处罚，相关收益少报还可能补税计息。已申报后相应类别增加超过 €20,000，或销户、处置等，也可能须再报。",
+      "legalBasis": "Ley 58/2003 DA 18ª, arts. 198–199、RD 1065/2007 arts. 42 bis, 42 ter, 42 quater, 54 bis",
+      "sourceIds": [
+        "es-aeat"
+      ],
+      "relatedEntryIds": [
+        "eu-es-personal-tax"
+      ],
+      "actionChecklist": [
+        "核对年末余额、第四季度账户平均余额、资产权属变动、托管机构所在地和往年申报。",
+        "请西班牙税法律师核实特别税制例外与年度截止日，逾期依法更正或补报。"
+      ],
+      "officialUrls": [
+        "https://www.boe.es/buscar/act.php?id=BOE-A-2007-15984",
+        "https://www.boe.es/buscar/act.php?id=BOE-A-2003-23186#a198"
+      ],
+      "from": "2024-01-01"
+    },
+    {
+      "id": "eu-es-wealth",
+      "kind": "scenario",
+      "region": "EU",
+      "jurisdictions": [
+        "EU-ES"
+      ],
+      "identities": [
+        "cn-employee",
+        "cn-freelancer",
+        "cn-investor",
+        "us-resident",
+        "us-nra-f1",
+        "eu-individual"
+      ],
+      "scenario": {
+        "id": "eu-es-wealth",
+        "label": "净资产超过 €3,000,000，依赖地区减免"
+      },
+      "severity": "high",
+      "category": "西班牙大额财富税",
+      "title": "马德里或安达卢西亚的地区减免不能排除 ITSGF",
+      "whyItApplies": "12 月 31 日净资产超过 €3,000,000 应检查国家团结税。地区财富税（IP）的减免不能直接用于抵减 ITSGF，须核实实际缴纳的 IP。",
+      "legalConsequence": "通常另扣 €700,000 免税额，计税基础首 €3,000,000 为零税率，其后分档最高 3.5%。达到核查门槛未必有税款，应缴余额为正时需报 Modelo 718。",
+      "legalBasis": "Ley 38/2022 art. 3、Real Decreto-ley 8/2023 DA 5ª.2、Modelo 718",
+      "sourceIds": [
+        "es-aeat"
+      ],
+      "relatedEntryIds": [
+        "eu-es-personal-tax"
+      ],
+      "actionChecklist": [
+        "按年末统一估值，留存资产及债务证明、IP 申报记录和实际缴税凭证。",
+        "请西班牙税法律师复核居民范围、免税项目、地区抵扣和 718 期限。"
+      ],
+      "officialUrls": [
+        "https://www.boe.es/buscar/act.php?id=BOE-A-2022-22684",
+        "https://sede.agenciatributaria.gob.es/Sede/procedimientos/GC62.shtml"
+      ],
+      "from": "2022-12-31"
+    },
+    {
+      "id": "eu-es-beckham",
+      "kind": "scenario",
+      "region": "EU",
+      "jurisdictions": [
+        "EU-ES"
+      ],
+      "identities": [
+        "cn-employee",
+        "cn-freelancer",
+        "cn-investor",
+        "us-resident",
+        "us-nra-f1",
+        "eu-individual"
+      ],
+      "scenario": {
+        "id": "eu-es-beckham",
+        "label": "外派人员未在 6 个月内提交 Modelo 149"
+      },
+      "severity": "high",
+      "category": "西班牙外派制度",
+      "title": "Beckham Law 的 Modelo 149 选择期限通常仅 6 个月",
+      "whyItApplies": "主申请人通常须从社保登记或原属国参保证明所载活动开始日起 6 个月内申请。还需满足此前 5 个纳税期非居民及法定迁入原因等条件。",
+      "legalConsequence": "逾期可能无法适用特殊税制。适用者的相关工资等税基在 €600,000 以内按 24%，超过部分按 47%，其他类别所得另行判断。",
+      "legalBasis": "Ley 35/2006 art. 93、RD 439/2007 art. 116、Orden HFP/1338/2023",
+      "sourceIds": [
+        "es-aeat"
+      ],
+      "relatedEntryIds": [
+        "eu-es-personal-tax"
+      ],
+      "actionChecklist": [
+        "保存劳动或派遣合同、社保起始证明、迁入凭证及 Modelo 149 回执。",
+        "立即请西班牙执业税法律师核验法定起算日与资格，复核年度 151 或普通申报。"
+      ],
+      "officialUrls": [
+        "https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764#a93",
+        "https://www.boe.es/buscar/act.php?id=BOE-A-2007-6820#a116"
+      ],
+      "from": "2024-01-01"
+    },
+    {
+      "id": "eu-es-autonomo",
+      "kind": "scenario",
+      "region": "EU",
+      "jurisdictions": [
+        "EU-ES"
+      ],
+      "identities": [
+        "cn-employee",
+        "cn-freelancer",
+        "cn-investor",
+        "us-resident",
+        "us-nra-f1",
+        "eu-individual"
+      ],
+      "scenario": {
+        "id": "eu-es-autonomo",
+        "label": "Beckham 期间登记 Autónomo 或开展自营"
+      },
+      "severity": "high",
+      "category": "西班牙外派制度",
+      "title": "自营活动可能影响 Beckham 特殊税制资格",
+      "whyItApplies": "登记 Autónomo 后要核实实际业务及是否通过西班牙常设机构取得所得。符合条件的创业者或高资质专业人士可有例外，单凭登记不能定性。",
+      "legalConsequence": "若违反适用条件，通常从违规所在纳税期退出特殊税制，并应在违规后 1 个月内通知税局。未调整可能少报全球所得。",
+      "legalBasis": "Ley 35/2006 art. 93.1、RD 439/2007 arts. 118–119",
+      "sourceIds": [
+        "es-aeat"
+      ],
+      "relatedEntryIds": [
+        "eu-es-personal-tax"
+      ],
+      "actionChecklist": [
+        "保留登记日、首笔业务日、合同、发票、业务场所与专业资格材料。",
+        "请西班牙执业税法律师审查例外、退出通知和适用申报表。"
+      ],
+      "officialUrls": [
+        "https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764#a93",
+        "https://www.boe.es/buscar/act.php?id=BOE-A-2007-6820#a118"
+      ],
+      "from": "2024-01-01"
+    },
+    {
+      "id": "us-resident-1040",
+      "kind": "baseline",
+      "region": "US",
+      "identities": [
+        "us-resident"
+      ],
+      "severity": "low",
+      "category": "美国联邦",
+      "title": "核对全球收入与 Form 1040",
+      "whyItApplies": "公民、绿卡及满足实质居留测试者通常须按全球所得核对申报门槛，境外居住也应检查双重身份与协定。",
+      "legalConsequence": "漏报可能补税并计息。日历年通常次年 4 月 15 日到期，申报延期一般不延长缴税期限。",
+      "legalBasis": "IRC §§1, 61, 6012, 6072, 7701(b)",
+      "sourceIds": [
+        "us-irs-2026",
+        "us-treasury-treaties"
+      ],
+      "relatedEntryIds": [
+        "us-fed-1040-framework"
+      ],
+      "actionChecklist": [
+        "汇总 W-2、1099、境外所得及完税凭证。",
+        "由 CPA / EA 复核居民期间、申报门槛与缴款日。"
+      ],
+      "officialUrls": [
+        "https://www.irs.gov/publications/p519"
+      ]
+    },
+    {
+      "id": "us-nra-1040",
+      "kind": "baseline",
+      "region": "US",
+      "identities": [
+        "us-nra-f1"
+      ],
+      "severity": "low",
+      "category": "美国联邦",
+      "title": "区分 NRA、F-1 天数与 Form 1040-NR",
+      "whyItApplies": "须逐年核对身份。合规 F-1 学生一般可在最初五个日历年内按规则排除部分居留测试天数，先前豁免经历也须计入。",
+      "legalConsequence": "误判身份会改变申报范围。排除天数一般须报 Form 8843，有申报义务时另报 Form 1040-NR。",
+      "legalBasis": "IRC §§7701(b)(3), (5), 871, 6012 / Treas. Reg. §301.7701(b)-8",
+      "sourceIds": [
+        "us-irs-83b-519"
+      ],
+      "relatedEntryIds": [
+        "us-nra-investment"
+      ],
+      "actionChecklist": [
+        "保留 I-20、签证、I-94 及各年出入境记录。",
+        "请 EA / CPA 区分居留测试、所得来源与协定待遇。"
+      ],
+      "officialUrls": [
+        "https://www.irs.gov/pub/irs-pdf/f8843.pdf",
+        "https://www.irs.gov/individuals/international-taxpayers/exempt-individual-who-is-a-student"
+      ]
+    },
+    {
+      "id": "us-smllc-status",
+      "kind": "baseline",
+      "region": "US",
+      "identities": [
+        "us-smllc-foreign"
+      ],
+      "severity": "low",
+      "category": "美国联邦",
+      "title": "确认单人 LLC 分类及所有人申报责任",
+      "whyItApplies": "美国境内单人 LLC 未选择公司纳税时，联邦所得税通常归入所有人。外资全资并有应报交易时另查 Form 5472。",
+      "legalConsequence": "工资税等仍可能要求独立申报。未正确归集所有人所得或遗漏信息表，可能补税或被罚。",
+      "legalBasis": "Treas. Reg. §§301.7701-2(c)(2), 301.7701-3(b), 1.6038A-1",
+      "sourceIds": [
+        "us-irs-corp-1120"
+      ],
+      "relatedEntryIds": [
+        "us-fed-entities-qbi"
+      ],
+      "actionChecklist": [
+        "核查组织文件、所有人身份与 Form 8832 / 2553 记录。",
+        "由 CPA 核实分类，逐笔核对出资、分配及关联往来。"
+      ],
+      "officialUrls": [
+        "https://www.irs.gov/businesses/small-businesses-self-employed/single-member-limited-liability-companies",
+        "https://www.irs.gov/instructions/i5472"
+      ]
+    },
+    {
+      "id": "us-scorp-status",
+      "kind": "baseline",
+      "region": "US",
+      "identities": [
+        "us-scorp"
+      ],
+      "severity": "low",
+      "category": "美国联邦",
+      "title": "确认 S-Corp 选举与股东 K-1",
+      "whyItApplies": "核实 Form 2553 已获 IRS 接受且股东资格持续有效。通常应在拟生效税年开始后 2 个月零 15 天内或上一税年提交选举。",
+      "legalConsequence": "选举失效可能改变实体纳税方式。日历年 S 公司通常次年 3 月 15 日前申报 Form 1120-S，向股东提供 Schedule K-1。",
+      "legalBasis": "IRC §§1361–1363, 6037, 6072(b)",
+      "sourceIds": [
+        "us-irs-corp-1120"
+      ],
+      "relatedEntryIds": [
+        "us-fed-entities-qbi"
+      ],
+      "actionChecklist": [
+        "保留选举回执、股东名册及分配明细。",
+        "由 CPA 复核股东资格、工资与 K-1 分配。"
+      ],
+      "officialUrls": [
+        "https://www.irs.gov/instructions/i2553",
+        "https://www.irs.gov/instructions/i1120s"
+      ]
+    },
+    {
+      "id": "us-ccorp-1120",
+      "kind": "baseline",
+      "region": "US",
+      "identities": [
+        "us-ccorp"
+      ],
+      "severity": "low",
+      "category": "美国联邦",
+      "title": "C-Corp 独立申报 Form 1120",
+      "whyItApplies": "美国境内 C 公司通常即使亏损仍需独立申报，须分开核算公司所得及股东分配。",
+      "legalConsequence": "2018 年起一般联邦公司所得税率为 21%。日历年通常次年 4 月 15 日前申报，欠缴或迟报可能产生利息及罚款。",
+      "legalBasis": "IRC §§11(b), 6012(a)(2), 6072, 6651",
+      "sourceIds": [
+        "us-irs-corp-1120"
+      ],
+      "relatedEntryIds": [
+        "us-fed-corporate-1120"
+      ],
+      "actionChecklist": [
+        "核对财报、税会差异、预缴明细及关联交易。",
+        "由 CPA 复核申报期限、税额和必要附表。"
+      ],
+      "officialUrls": [
+        "https://www.irs.gov/instructions/i1120"
+      ]
+    },
+    {
+      "id": "us-ca-sourcing",
+      "kind": "baseline",
+      "region": "US",
+      "jurisdictions": [
+        "US-CA"
+      ],
+      "severity": "low",
+      "category": "州税申报",
+      "title": "加州居民、来源所得与经营联结",
+      "whyItApplies": "个人按住所、停留目的及履职地核查申报范围，企业另查注册及在州经营事实。",
+      "legalConsequence": "居民一般申报全球所得，非居民也可能须申报加州来源所得。符合条件的 LLC 通常还需缴 $800 年税。",
+      "legalBasis": "Cal. Rev. & Tax. Code §§17014, 17941, 17951, 23101",
+      "sourceIds": [
+        "us-ca-ftb"
+      ],
+      "relatedEntryIds": [
+        "us-state-ca"
+      ],
+      "actionChecklist": [
+        "按年度留存住所、工作日历、雇员及合同记录。",
+        "由当地 CPA 核查州申报表、扣缴和实体年税例外。"
+      ],
+      "officialUrls": [
+        "https://www.ftb.ca.gov/file/business/types/limited-liability-company/"
+      ]
+    },
+    {
+      "id": "us-ny-sourcing",
+      "kind": "baseline",
+      "region": "US",
+      "jurisdictions": [
+        "US-NY"
+      ],
+      "severity": "low",
+      "category": "州税申报",
+      "title": "纽约州与纽约市分别判断纳税身份",
+      "whyItApplies": "个人除住所外还要核对是否几乎全年维持固定居所且在州内累计超过 183 天，企业另查州内业务与收入联结。",
+      "legalConsequence": "纽约州居民通常申报全球所得，非居民也须核查州来源所得。纽约市居民个税另行判断，企业可能另负特许税。",
+      "legalBasis": "N.Y. Tax Law §§209, 605(b), 631 / NYC Admin. Code §11-1705",
+      "sourceIds": [
+        "us-ny-dtf"
+      ],
+      "relatedEntryIds": [
+        "us-state-ny-nyc"
+      ],
+      "actionChecklist": [
+        "保存住房、出入记录及州内外工作日和收入分配依据。",
+        "请 CPA 分别复核州、市申报身份及企业联结。"
+      ],
+      "officialUrls": [
+        "https://www.tax.ny.gov/pit/file/pit_definitions.htm",
+        "https://www.tax.ny.gov/bus/ct/article9a.htm"
+      ]
+    },
+    {
+      "id": "us-tx-sales",
+      "kind": "baseline",
+      "region": "US",
+      "jurisdictions": [
+        "US-TX"
+      ],
+      "severity": "low",
+      "category": "州税申报",
+      "title": "德州应税销售与许可核对",
+      "whyItApplies": "在德州开展业务并销售应税商品、出租有形动产或提供应税服务时，须核对销售和使用税许可。",
+      "legalConsequence": "未按要求登记代收可能由卖方补缴税款、罚金与利息，特许税另行判断。",
+      "legalBasis": "Tex. Tax Code §§151.051, 151.201, 151.202",
+      "sourceIds": [
+        "us-tx-comptroller"
+      ],
+      "relatedEntryIds": [
+        "us-state-tx"
+      ],
+      "actionChecklist": [
+        "保留产品分类、德州订单、免税凭证与许可记录。",
+        "由当地 CPA 确认登记、申报频次和平台代收范围。"
+      ],
+      "officialUrls": [
+        "https://comptroller.texas.gov/taxes/sales/faq/permit.php"
+      ]
+    },
+    {
+      "id": "us-fl-corporate",
+      "kind": "baseline",
+      "region": "US",
+      "jurisdictions": [
+        "US-FL"
+      ],
+      "severity": "low",
+      "category": "州税申报",
+      "title": "佛州公司税与个人义务分开核对",
+      "whyItApplies": "州内经营、持有财产或取得收入的公司须核实佛州企业所得税申报，LLC 另查实体分类。",
+      "legalConsequence": "佛州没有一般个人所得税，适用公司仍可能须申报 F-1120，漏报会有罚息风险。",
+      "legalBasis": "Fla. Const. art. VII §5 / Fla. Stat. §§220.11, 220.22",
+      "sourceIds": [
+        "us-fl-dor"
+      ],
+      "relatedEntryIds": [
+        "us-state-fl"
+      ],
+      "actionChecklist": [
+        "保存实体选举、州内资产与收入分摊底稿。",
+        "由 CPA 确认公司申报、预缴与豁免。"
+      ]
+    },
+    {
+      "id": "us-wa-business",
+      "kind": "baseline",
+      "region": "US",
+      "jurisdictions": [
+        "US-WA"
+      ],
+      "severity": "low",
+      "category": "州税申报",
+      "title": "华州 B&O 按经营活动分类",
+      "whyItApplies": "在华州经营的企业或个人须区分业务类别、州内收入和登记义务。",
+      "legalConsequence": "B&O 通常按总收入或产品价值计征，人工与材料成本一般不能扣除，亏损也可能须申报缴税。",
+      "legalBasis": "RCW 82.04.080, 82.04.220",
+      "sourceIds": [
+        "us-wa-dor-bo-estate"
+      ],
+      "relatedEntryIds": [
+        "us-state-wa"
+      ],
+      "actionChecklist": [
+        "保存州内业务、收入分类及法定扣除底稿。",
+        "由 CPA 复核 B&O 归属、税目和申报期。"
+      ]
+    },
+    {
+      "id": "us-de-annual",
+      "kind": "baseline",
+      "region": "US",
+      "jurisdictions": [
+        "US-DE"
+      ],
+      "severity": "low",
+      "category": "州税申报",
+      "title": "特拉华州年税与经营收入分别核查",
+      "whyItApplies": "核对是否在本州成立公司、成立或登记 LLC，或在州内提供服务及销售商品。",
+      "legalConsequence": "州内公司通常次年 3 月 1 日前报年度报告并缴特许税。登记的 LLC 通常 6 月 1 日前缴 $300 年税。州内经营另查总收入税。",
+      "legalBasis": "8 Del. C. §§502–503 / 6 Del. C. §18-1107 / 30 Del. C. ch. 23",
+      "sourceIds": [
+        "us-de-corp",
+        "us-de-rev"
+      ],
+      "relatedEntryIds": [
+        "us-state-de"
+      ],
+      "actionChecklist": [
+        "留存注册证、股份变更、州内营业记录及缴款回执。",
+        "由 CPA 核查实体适用的年报、年税及总收入税。"
+      ],
+      "officialUrls": [
+        "https://corp.delaware.gov/faqs/",
+        "https://revenue.delaware.gov/business-tax-forms/doing-business-in-delaware/step-4-gross-receipts-taxes/"
+      ]
+    },
+    {
+      "id": "us-nv-sales",
+      "kind": "baseline",
+      "region": "US",
+      "jurisdictions": [
+        "US-NV"
+      ],
+      "severity": "low",
+      "category": "州税申报",
+      "title": "内华达州销售及使用税登记",
+      "whyItApplies": "在州内经营或购入未付销售税的应税财物自用时，应核对销售许可和使用税义务。",
+      "legalConsequence": "应税零售可能须代收州及地方税，未按规定代收或申报可产生补税与罚息。",
+      "legalBasis": "NRS §§360.5971, 372.105, 372.185",
+      "sourceIds": [
+        "us-nv-tax"
+      ],
+      "relatedEntryIds": [
+        "us-state-nv"
+      ],
+      "actionChecklist": [
+        "保留采购发票、销售地址、转售证明及许可证。",
+        "由 CPA 核查销售许可、州内使用税及申报期。"
+      ],
+      "officialUrls": [
+        "https://tax.nv.gov/manage-a-business/start-run-a-business/"
+      ]
+    },
+    {
+      "id": "us-fl-rent-before",
+      "kind": "time",
+      "region": "US",
+      "jurisdictions": [
+        "US-FL"
+      ],
+      "until": "2025-09-30",
+      "severity": "low",
+      "category": "州税申报",
+      "title": "佛州商业租金销售税仍适用",
+      "whyItApplies": "按租赁或占用期间起始日判断。2025-10-01 前开始的应税商业租期，即使稍后付款也应按当期规则复核。",
+      "legalConsequence": "2024-06-01 至 2025-09-30 期间的一般应税商业租金州税率为 2%，另查县附加税。更早期间按历史税率。",
+      "legalBasis": "Fla. Stat. §212.031 / TIP 24A01-02, 25A01-04",
+      "sourceIds": [
+        "us-fl-docstamp"
+      ],
+      "relatedEntryIds": [
+        "us-state-fl"
+      ],
+      "actionChecklist": [
+        "按租期核对合同、发票和代收税记录。",
+        "由佛州 CPA 复核历史税率与未缴税额。"
+      ],
+      "officialUrls": [
+        "https://www.floridarevenue.com/taxes/tips/Documents/TIP_25A01-04.pdf",
+        "https://floridarevenue.com/taxes/tips/Documents/TIP_24A01-02.pdf"
+      ]
+    },
+    {
+      "id": "us-fl-rent-repeal",
+      "kind": "time",
+      "region": "US",
+      "jurisdictions": [
+        "US-FL"
+      ],
+      "from": "2025-10-01",
+      "severity": "low",
+      "category": "州税申报",
+      "title": "佛州商业租金销售税已废止",
+      "whyItApplies": "HB 7031 自 2025-10-01 起取消原 §212.031 项下商业租金的州销售税及地方附加税，以租期起始日判断。",
+      "legalConsequence": "旧租期欠款仍须核对原税负，短期住宿、停车位等适用其他条款，误停代收可能补税。",
+      "legalBasis": "Florida HB 7031 (2025) / Fla. Stat. §212.031 废止 / TIP 25A01-04",
+      "sourceIds": [
+        "us-fl-docstamp"
+      ],
+      "relatedEntryIds": [
+        "us-state-fl"
+      ],
+      "actionChecklist": [
+        "区分租期、收款日、场地用途并留存租约。",
+        "由州税 CPA 复核跨期发票及其他应税项目。"
+      ],
+      "officialUrls": [
+        "https://www.floridarevenue.com/taxes/tips/Documents/TIP_25A01-04.pdf"
+      ]
+    },
+    {
+      "id": "us-ca-sdi-2026",
+      "kind": "time",
+      "region": "US",
+      "jurisdictions": [
+        "US-CA"
+      ],
+      "from": "2026-01-01",
+      "until": "2026-12-31",
+      "severity": "low",
+      "category": "工资税",
+      "title": "加州 SDI 1.3% 无工资上限 · 与最高档 PIT 合计边际负担可达 14.6%",
+      "whyItApplies": "2026 年受保工资适用 1.3% 州伤残保险扣缴。个人所得税最高档 12.3%，应税收入超过 $1,000,000 的部分另加 1%。",
+      "legalConsequence": "最高 PIT 13.3% 与 SDI 同时作用于新增应税工资时，合计边际负担可达 14.6%，具体取决于税基和受保资格。",
+      "legalBasis": "Cal. Rev. & Tax. Code §§17041, 17043 / SB 951 / EDD 2026 SDI",
+      "sourceIds": [
+        "us-ca-cdtfa-edd",
+        "us-ca-ftb"
+      ],
+      "relatedEntryIds": [
+        "us-state-ca"
+      ],
+      "actionChecklist": [
+        "核对工资单、W-2、参保状态及扣缴记录。",
+        "请 CPA 复核工资税基、例外及差额。"
+      ]
+    },
+    {
+      "id": "us-tx-franchise-2026-27",
+      "kind": "time",
+      "region": "US",
+      "jurisdictions": [
+        "US-TX"
+      ],
+      "from": "2026-01-01",
+      "until": "2027-12-31",
+      "severity": "low",
+      "category": "州税申报",
+      "title": "德州特许税免缴门槛 $2,650,000",
+      "whyItApplies": "按 2026–2027 报告年度判断，年化总收入未超过 $2,650,000 的应税实体一般免缴特许税且免交 No Tax Due 报表。",
+      "legalConsequence": "适用的公司及 LLC 仍须在 5 月 15 日前报 PIR（Form 05-102），遇周末或假日顺延。其他实体另查 OIR。",
+      "legalBasis": "Tex. Tax Code §§171.002, 171.202–204 / Comptroller 2026–2027 Rates",
+      "sourceIds": [
+        "us-tx-comptroller"
+      ],
+      "relatedEntryIds": [
+        "us-state-tx"
+      ],
+      "actionChecklist": [
+        "核对报告年、年化收入与合并申报范围。",
+        "由 CPA 确认 PIR / OIR 义务，保留提交回执。"
+      ],
+      "officialUrls": [
+        "https://comptroller.texas.gov/taxes/franchise/pir-oir-filing-req.php"
+      ]
+    },
+    {
+      "id": "us-nv-2026",
+      "kind": "time",
+      "region": "US",
+      "jurisdictions": [
+        "US-NV"
+      ],
+      "from": "2026-01-01",
+      "until": "2026-12-31",
+      "severity": "low",
+      "category": "工资税",
+      "title": "内华达州 Commerce Tax 超 $4,000,000 核查 · MBT 按行业适用 1.17% 或 1.554%",
+      "whyItApplies": "州财政年度内 Nevada gross revenue 超过 $4,000,000 时核查 Commerce Tax。雇主另按季度核对 Modified Business Tax。",
+      "legalConsequence": "一般行业扣除合规医疗福利后，季度工资超过 $50,000 的部分按 1.17% 计 MBT。金融及适用采矿业按 1.554%，无该免征额。",
+      "legalBasis": "NRS §§363A.130, 363B.110 / NRS ch. 363C / NV Department of Taxation MBT FAQ",
+      "sourceIds": [
+        "us-nv-tax"
+      ],
+      "relatedEntryIds": [
+        "us-state-nv"
+      ],
+      "actionChecklist": [
+        "分别核对州内收入、雇员工资、行业与医疗福利凭证。",
+        "请 CPA 复核两税申报，含低于季度门槛时的 MBT 零申报。"
+      ],
+      "officialUrls": [
+        "https://tax.nv.gov/tax-types/commerce-tax/",
+        "https://tax.nv.gov/faqs/modified-business-tax-faqs/"
+      ]
+    },
+    {
+      "id": "us-wa-estate-first",
+      "kind": "time",
+      "region": "US",
+      "jurisdictions": [
+        "US-WA"
+      ],
+      "from": "2026-01-01",
+      "until": "2026-06-30",
+      "severity": "moderate",
+      "category": "遗产税",
+      "title": "华州遗产税 · SB 5813 排除额 $3,076,000，最高税率 35%",
+      "whyItApplies": "若死亡日在 2026-01-01 至 2026-06-30，申报门槛和排除额为 $3,076,000。须结合住所及华州财产判断。",
+      "legalConsequence": "按 Table W 累进征税，最高边际税率 35%。通常死亡后 9 个月到期，逾期未缴按日计息。",
+      "legalBasis": "RCW 83.100.020, 83.100.040(2)(a)(ii) / ESSB 5813",
+      "sourceIds": [
+        "us-wa-dor-bo-estate"
+      ],
+      "relatedEntryIds": [
+        "us-state-wa"
+      ],
+      "actionChecklist": [
+        "确认死亡日、住所及全球遗产总值，并留存估值。",
+        "由遗产税律师复核适用表格、扣除及申报期限。"
+      ],
+      "officialUrls": [
+        "https://dor.wa.gov/taxes-rates/other-taxes/estate-tax",
+        "https://app.leg.wa.gov/rcw/default.aspx?cite=83.100.040"
+      ]
+    },
+    {
+      "id": "us-wa-estate-second",
+      "kind": "time",
+      "region": "US",
+      "jurisdictions": [
+        "US-WA"
+      ],
+      "from": "2026-07-01",
+      "severity": "moderate",
+      "category": "遗产税",
+      "title": "华州遗产税 · SB 6347 排除额 $3,000,000，最高税率回调至 20%",
+      "whyItApplies": "若死亡日在 2026-07-01 或以后，申报门槛和排除额为 $3,000,000。须结合住所及华州财产判断。",
+      "legalConsequence": "按 Table W 累进征税，最高边际税率回调至 20%。通常死亡后 9 个月到期，逾期未缴按日计息。",
+      "legalBasis": "RCW 83.100.020, 83.100.040(2)(a)(iii) / ESB 6347",
+      "sourceIds": [
+        "us-wa-dor-bo-estate"
+      ],
+      "relatedEntryIds": [
+        "us-state-wa"
+      ],
+      "actionChecklist": [
+        "按死亡日核对全球资产估值、住所与华州财产。",
+        "由遗产税律师复核税率表、扣除及州税申报日期。"
+      ],
+      "officialUrls": [
+        "https://dor.wa.gov/taxes-rates/other-taxes/estate-tax",
+        "https://app.leg.wa.gov/rcw/default.aspx?cite=83.100.040"
+      ]
+    },
+    {
+      "id": "us-salary",
+      "kind": "scenario",
+      "region": "US",
+      "identities": [
+        "us-scorp"
+      ],
+      "severity": "high",
+      "category": "工资税",
+      "title": "S-Corp 股东雇员的合理薪资",
+      "whyItApplies": "实际提供重要服务的股东取得分配，却未领取匹配职责、工时和市场水平的工资。",
+      "legalConsequence": "IRS 可将分配重定性为工资，追缴雇员及雇主 FICA 等税款。未按时存缴的罚率可达 15%，另计利息。",
+      "legalBasis": "IRC §§3121(d), 3306(i), 6656 / Rev. Rul. 74-44",
+      "sourceIds": [
+        "us-irs-payroll-fica"
+      ],
+      "relatedEntryIds": [
+        "us-fed-entities-qbi",
+        "us-fed-payroll-se-tax"
+      ],
+      "actionChecklist": [
+        "保全岗位、工时、同行薪酬、董事会记录与银行流水。",
+        "由 CPA 复核合理薪酬及 W-2、941 更正和补缴。"
+      ],
+      "officialUrls": [
+        "https://www.irs.gov/businesses/small-businesses-self-employed/s-corporation-employees-shareholders-and-corporate-officers",
+        "https://www.irs.gov/payments/failure-to-deposit-penalty"
+      ],
+      "scenario": {
+        "id": "us-salary",
+        "label": "股东任职却零薪或低薪分红"
+      }
+    },
+    {
+      "id": "us-5472",
+      "kind": "scenario",
+      "region": "US",
+      "identities": [
+        "us-smllc-foreign"
+      ],
+      "from": "2018-01-01",
+      "severity": "high",
+      "category": "跨境资产",
+      "title": "外资单人 LLC 漏报 Form 5472",
+      "whyItApplies": "外资全资美国 Disregarded Entity 与外国所有人等关联方发生应报交易，成立出资、分配也可能计入，即使当年无销售收入。",
+      "legalConsequence": "未按要求申报或保存记录通常罚 $25,000。收到 IRS 通知后超过 90 天仍未改正，每继续 30 天或不足 30 天可再罚 $25,000。",
+      "legalBasis": "IRC §6038A(d) / Treas. Reg. §§1.6038A-1–3, 301.7701-2(c)(2)(vi)",
+      "sourceIds": [
+        "us-irs-corp-1120"
+      ],
+      "relatedEntryIds": [
+        "us-fed-entities-qbi",
+        "us-fed-corporate-1120"
+      ],
+      "actionChecklist": [
+        "按关联方留存注资、分配、往来账及收付款凭证。",
+        "请跨境 CPA 复核并依法补交附于 pro forma Form 1120 的 Form 5472。"
+      ],
+      "officialUrls": [
+        "https://www.irs.gov/instructions/i5472"
+      ],
+      "scenario": {
+        "id": "us-5472",
+        "label": "外资全资 LLC 漏报 Form 5472"
+      }
+    },
+    {
+      "id": "us-tfrp",
+      "kind": "scenario",
+      "region": "US",
+      "identities": [
+        "us-smllc-foreign",
+        "us-scorp",
+        "us-ccorp",
+        "cn-sole-prop",
+        "cn-partnership",
+        "cn-small-llc",
+        "cn-general-llc",
+        "cn-tech-cbec"
+      ],
+      "severity": "critical",
+      "category": "工资税",
+      "title": "代扣未缴可能触发 §6672 个人追责",
+      "whyItApplies": "有实际决定付款权限的责任人，若明知欠缴或罔顾义务仍将代扣款用于其他支付，可能符合故意要件。",
+      "legalConsequence": "TFRP 可向责任人个人追缴未缴信托税的 100%（代扣所得税及员工 FICA 部分）。符合 §7202 刑事要件时另有刑责。",
+      "legalBasis": "IRC §§6672(a), 7202",
+      "sourceIds": [
+        "us-irs-payroll-fica"
+      ],
+      "relatedEntryIds": [
+        "us-fed-payroll-se-tax"
+      ],
+      "actionChecklist": [
+        "立即核对 EFTPS、Form 941、缴款日期及授权审批记录，完整留存原件。",
+        "尽快由税法律师和 CPA 核实责任、补缴、更正及通知答复期限。"
+      ],
+      "officialUrls": [
+        "https://www.irs.gov/individuals/international-taxpayers/trust-fund-recovery-penalty"
+      ],
+      "scenario": {
+        "id": "us-tfrp",
+        "label": "已扣工资税未缴入国库"
+      }
+    },
+    {
+      "id": "us-f1-183",
+      "kind": "scenario",
+      "region": "US",
+      "identities": [
+        "us-nra-f1"
+      ],
+      "severity": "high",
+      "category": "证券投资",
+      "title": "F-1 的 183 天资本利得规则",
+      "whyItApplies": "仍为 NRA 时，须独立核对当年实际在美是否 ≥183 天、税务住所及证券所得来源，居留测试排除天数不能直接套用。",
+      "legalConsequence": "若税务住所等条件使利得属美国来源，非有效关联净资本利得通常按 30% 征税，协定可能减免。仅交易美股不足以认定。",
+      "legalBasis": "IRC §§865(a), (g), 871(a)(2), 7701(b)(3)",
+      "sourceIds": [
+        "us-irs-83b-519",
+        "us-treasury-treaties"
+      ],
+      "relatedEntryIds": [
+        "us-nra-investment"
+      ],
+      "actionChecklist": [
+        "汇总 I-94、实际停留日、留学安排、住所证据与已实现损益。",
+        "由跨境 CPA 核实税务住所、协定及 Form 1040-NR Schedule NEC。"
+      ],
+      "officialUrls": [
+        "https://www.irs.gov/individuals/international-taxpayers/nonresident-alien-students-and-the-tax-home-concept",
+        "https://www.irs.gov/individuals/international-taxpayers/the-taxation-of-capital-gains-of-nonresident-students-scholars-and-employees-of-foreign-governments"
+      ],
+      "scenario": {
+        "id": "us-f1-183",
+        "label": "F-1 在美满 183 天且有证券利得"
+      }
+    },
+    {
+      "id": "us-8843",
+      "kind": "scenario",
+      "region": "US",
+      "identities": [
+        "us-nra-f1"
+      ],
+      "severity": "moderate",
+      "category": "美国联邦",
+      "title": "F-1 居留天数说明未提交",
+      "whyItApplies": "以合规学生身份主张排除实质居留测试天数，一般即使没有应税收入也须提交 Form 8843。",
+      "legalConsequence": "缺表可能引发身份和申报范围核查。通常随 Form 1040-NR 提交，无须报税时也应在相应申报期限内单独提交。",
+      "legalBasis": "IRC §7701(b)(5) / Treas. Reg. §301.7701(b)-8 / Form 8843 Instructions",
+      "sourceIds": [
+        "us-irs-83b-519"
+      ],
+      "relatedEntryIds": [
+        "us-nra-investment"
+      ],
+      "actionChecklist": [
+        "整理历年身份、学校证明和实际出入境记录。",
+        "请 EA / CPA 核查豁免年限并依法补交。"
+      ],
+      "officialUrls": [
+        "https://www.irs.gov/pub/irs-pdf/f8843.pdf"
+      ],
+      "scenario": {
+        "id": "us-8843",
+        "label": "排除在美天数但未报 Form 8843"
+      }
+    },
+    {
+      "id": "us-nra-estate",
+      "kind": "scenario",
+      "region": "US",
+      "identities": [
+        "us-nra-f1",
+        "cn-investor",
+        "cn-employee",
+        "cn-freelancer",
+        "eu-individual"
+      ],
+      "severity": "high",
+      "category": "遗产税",
+      "title": "非美籍且未在美定居者的美国遗产税",
+      "whyItApplies": "遗产税采用住所标准，需独立于所得税 NRA 身份判断。美国公司股票及美国房产一般属美国所在地资产。",
+      "legalConsequence": "死亡时美国资产总值连同法定调整项目超过 $60,000，一般须在 9 个月内报 Form 706-NA。最高边际税率 40%，须另查协定与扣除。",
+      "legalBasis": "IRC §§2001(c), 2101–2105, 6018(a)(2), 6075(a)",
+      "sourceIds": [
+        "us-irs-estate-gift"
+      ],
+      "relatedEntryIds": [
+        "us-fed-estate-gift-gst",
+        "us-nra-investment"
+      ],
+      "actionChecklist": [
+        "保全住所证据、持仓发行人、房产及死亡日估值资料。",
+        "由遗产税律师核实资产所在地、申报门槛及协定适用。"
+      ],
+      "officialUrls": [
+        "https://www.irs.gov/instructions/i706na",
+        "https://www.irs.gov/individuals/international-taxpayers/some-nonresidents-with-us-assets-must-file-estate-tax-returns"
+      ],
+      "scenario": {
+        "id": "us-nra-estate",
+        "label": "非美籍非定居者持美股或房产超 $60,000"
+      }
+    },
+    {
+      "id": "us-fbar",
+      "kind": "scenario",
+      "region": "US",
+      "identities": [
+        "us-resident",
+        "us-smllc-foreign",
+        "us-scorp",
+        "us-ccorp"
+      ],
+      "severity": "high",
+      "category": "跨境资产",
+      "title": "境外账户合并门槛与 FBAR 漏报",
+      "whyItApplies": "美国人对境外金融账户有财务权益或签字权等，全年任一时点合计超过 $10,000 时通常须另交 FinCEN Form 114。",
+      "legalConsequence": "一般次年 4 月 15 日到期，自动延至 10 月 15 日。故意违规的民事罚款上限可取经通胀调整的法定额和违规时账户余额 50% 中较高者。",
+      "legalBasis": "31 U.S.C. §§5314, 5321(a)(5) / 31 CFR §1010.350",
+      "sourceIds": [
+        "us-fincen-fbar"
+      ],
+      "relatedEntryIds": [
+        "us-nra-investment"
+      ],
+      "actionChecklist": [
+        "归集各账户对账单、最高余额、年末折算汇率及签字权限文件。",
+        "由税法律师或跨境 CPA 评估例外、补报程序与 Form 8938 独立义务。"
+      ],
+      "officialUrls": [
+        "https://www.irs.gov/businesses/small-businesses-self-employed/report-of-foreign-bank-and-financial-accounts-fbar",
+        "https://www.irs.gov/irm/part4/irm_04-026-007"
+      ],
+      "scenario": {
+        "id": "us-fbar",
+        "label": "境外账户合计超 $10,000 漏报 FBAR"
+      }
+    },
+    {
+      "id": "us-3520",
+      "kind": "scenario",
+      "region": "US",
+      "identities": [
+        "us-resident"
+      ],
+      "severity": "high",
+      "category": "跨境资产",
+      "title": "大额境外赠与与 Form 3520",
+      "whyItApplies": "同年收到同一非居民外国个人或外国遗产及相关关联方合计超过 $100,000 的赠与或遗赠，须核对 Part IV。",
+      "legalConsequence": "无合理原因而迟报时，通常每月按应报金额 5% 处罚，最高 25%。外国公司、合伙企业及信托另有规则。",
+      "legalBasis": "IRC §6039F / Notice 97-34 §VI",
+      "sourceIds": [
+        "us-irs-estate-gift"
+      ],
+      "relatedEntryIds": [
+        "us-fed-estate-gift-gst",
+        "us-nra-investment"
+      ],
+      "actionChecklist": [
+        "保存赠与协议、赠与人关系及非居民证明、汇款与资金来源记录。",
+        "由跨境 CPA 复核关联方合并口径和 Form 3520 独立申报期限。"
+      ],
+      "officialUrls": [
+        "https://www.irs.gov/businesses/gifts-from-foreign-person"
+      ],
+      "scenario": {
+        "id": "us-3520",
+        "label": "境外赠与或遗赠超 $100,000 未报 3520"
+      }
+    },
+    {
+      "id": "us-pfic",
+      "kind": "scenario",
+      "region": "US",
+      "identities": [
+        "us-resident",
+        "us-ccorp"
+      ],
+      "severity": "high",
+      "category": "跨境资产",
+      "title": "境外基金 PFIC 分类及 Form 8621",
+      "whyItApplies": "持有外国公司型基金或 ETF 时，须逐只核实被动收入占比至少 75% 或被动资产占比至少 50% 的测试及例外。",
+      "legalConsequence": "默认 §1291 下，超额分配及处置收益分摊至此前 PFIC 年份的部分可按对应最高税率加计利息，漏表还可能延长追征期。",
+      "legalBasis": "IRC §§1291, 1297(a), 1298(f), 6501(c)(8)",
+      "sourceIds": [
+        "us-irs-pub550"
+      ],
+      "relatedEntryIds": [
+        "us-nra-investment"
+      ],
+      "actionChecklist": [
+        "归集基金法律形式、年报、历史买卖及分配记录。",
+        "请跨境 CPA 逐只核定 Form 8621 报告义务、适用例外及更正。"
+      ],
+      "officialUrls": [
+        "https://www.irs.gov/instructions/i8621"
+      ],
+      "scenario": {
+        "id": "us-pfic",
+        "label": "境外基金疑似 PFIC，未核对 Form 8621"
+      }
+    },
+    {
+      "id": "us-wash-sale",
+      "kind": "scenario",
+      "region": "US",
+      "identities": [
+        "us-resident",
+        "us-ccorp"
+      ],
+      "severity": "moderate",
+      "category": "证券投资",
+      "title": "Wash Sale 洗售亏损扣除限制",
+      "whyItApplies": "亏损出售股票或证券前后各 30 天内购入实质相同证券，或取得相关合同、期权，须跨账户核查匹配数量。",
+      "legalConsequence": "匹配部分当期亏损通常不准扣除，一般调入重购证券成本。通过本人 IRA 重购可能无法调增成本。",
+      "legalBasis": "IRC §1091 / Rev. Rul. 2008-5",
+      "sourceIds": [
+        "us-irs-pub550"
+      ],
+      "relatedEntryIds": [
+        "us-fed-loss-harvesting"
+      ],
+      "actionChecklist": [
+        "导出各账户完整 61 天窗口交易、自动再投资和 IRA 记录。",
+        "由 CPA 核实成本调整、Form 8949 与已申报亏损。"
+      ],
+      "scenario": {
+        "id": "us-wash-sale",
+        "label": "亏损卖股前后 30 天内回购"
+      }
+    },
+    {
+      "id": "us-iso",
+      "kind": "scenario",
+      "region": "US",
+      "identities": [
+        "us-resident",
+        "us-nra-f1",
+        "cn-employee",
+        "eu-individual"
+      ],
+      "severity": "high",
+      "category": "证券投资",
+      "title": "ISO 行权可能产生替代性最低税",
+      "whyItApplies": "若适用美国个人所得税，ISO 行权后当年仍持有股票，应复核公允价值、行权价差额与权利限制解除时间。",
+      "legalConsequence": "适用差额可能计入 AMT 调整，即使没有卖股现金流也可能欠税。同年处置须单独判断。",
+      "legalBasis": "IRC §§55, 56(b)(3), 421–422 / Form 6251",
+      "sourceIds": [
+        "us-irs-pub550"
+      ],
+      "relatedEntryIds": [
+        "us-fed-equity-comp"
+      ],
+      "actionChecklist": [
+        "保留授予协议、Form 3921、行权和处置记录。",
+        "由 CPA 复核 Form 6251、双重成本记录与预缴期限。"
+      ],
+      "officialUrls": [
+        "https://www.irs.gov/instructions/i6251",
+        "https://www.irs.gov/publications/p525"
+      ],
+      "scenario": {
+        "id": "us-iso",
+        "label": "ISO 行权持股未核算 AMT"
+      }
+    },
+    {
+      "id": "us-83b",
+      "kind": "scenario",
+      "region": "US",
+      "identities": [
+        "cn-employee",
+        "cn-freelancer",
+        "cn-investor",
+        "us-resident",
+        "us-nra-f1",
+        "eu-individual"
+      ],
+      "severity": "moderate",
+      "category": "证券投资",
+      "title": "§83(b) 自愿选择的 30 天期限",
+      "whyItApplies": "因服务取得受实质没收风险约束的实际财产时，若适用美国税法且拟作选择，期限从财产转让日开始计算，通常不含未交付的 RSU。",
+      "legalConsequence": "通常须在转让后 30 天内作出选择。逾期一般按可转让或实质没收风险解除两者孰早时确认相应报酬，未选择本身并不违法。",
+      "legalBasis": "IRC §83(a)–(b) / Treas. Reg. §1.83-2(c)",
+      "sourceIds": [
+        "us-irs-83b-519",
+        "us-irs-pub550"
+      ],
+      "relatedEntryIds": [
+        "us-fed-equity-comp"
+      ],
+      "actionChecklist": [
+        "留存转让合同、公允估值、支付证明及已提交的送达凭证。",
+        "请税法律师在期限内独立核实适用性、Form 15620 或书面声明及副本要求。"
+      ],
+      "officialUrls": [
+        "https://www.irs.gov/pub/irs-pdf/f15620.pdf",
+        "https://www.irs.gov/publications/p525"
+      ],
+      "scenario": {
+        "id": "us-83b",
+        "label": "取得未归属实股，尚未核对 §83(b)"
+      }
+    },
+    {
+      "id": "us-shell",
+      "kind": "scenario",
+      "region": "US",
+      "jurisdictions": [
+        "US-DE",
+        "US-NV",
+        "US-CA",
+        "US-NY"
+      ],
+      "identities": [
+        "us-smllc-foreign",
+        "us-scorp",
+        "us-ccorp",
+        "us-resident",
+        "cn-investor"
+      ],
+      "severity": "high",
+      "category": "州税申报",
+      "title": "州外注册不能消除经营州申报义务",
+      "whyItApplies": "在加州或纽约居住、履职、管理公司或雇用员工，仅按 DE / NV 注册地址报税可能遗漏当地税务联结。",
+      "legalConsequence": "可能追缴实际经营州的特许税、工资扣缴和个人州税。加州经营的 LLC 通常至少有 $800 年税，纽约另查 Article 9-A。",
+      "legalBasis": "Cal. Rev. & Tax. Code §§17014, 17941, 23101 / N.Y. Tax Law §§209, 605, 631",
+      "sourceIds": [
+        "us-ca-ftb",
+        "us-ny-dtf"
+      ],
+      "relatedEntryIds": [
+        "us-state-ca",
+        "us-state-ny-nyc"
+      ],
+      "actionChecklist": [
+        "保存雇员工作地点、管理决策、住所和分州收入的原始证据。",
+        "由跨州 CPA 或税法律师核实各州登记、扣缴和补报事项。"
+      ],
+      "officialUrls": [
+        "https://www.ftb.ca.gov/file/business/types/limited-liability-company/",
+        "https://www.tax.ny.gov/bus/ct/article9a.htm"
+      ],
+      "scenario": {
+        "id": "us-shell",
+        "label": "注册 DE / NV，实际在加州或纽约经营"
+      }
+    },
+    {
+      "id": "us-de-shares",
+      "kind": "scenario",
+      "region": "US",
+      "jurisdictions": [
+        "US-DE"
+      ],
+      "identities": [
+        "us-ccorp",
+        "us-scorp"
+      ],
+      "from": "2018-01-01",
+      "severity": "high",
+      "category": "州税申报",
+      "title": "特拉华州 Authorized Shares 默认税额可超 $85,000",
+      "whyItApplies": "DE 股份公司如全年授权 1,000 万股，按授权股数法计算时，前 1 万股 $250，其后每 1 万股或不足部分 $85。",
+      "legalConsequence": "示例税额为 $85,165。最终申报须核实适用计税方法，通常次年 3 月 1 日到期，逾期可产生罚金及利息。",
+      "legalBasis": "8 Del. C. §§502–503 / Delaware Division of Corporations Franchise Tax Calculation",
+      "sourceIds": [
+        "us-de-corp"
+      ],
+      "relatedEntryIds": [
+        "us-state-de"
+      ],
+      "actionChecklist": [
+        "核对章程、授权及发行股份、票面价值、Form 1120 总资产和历次变更。",
+        "由 CPA 核验两种法定计税口径、年度报告与缴款回执。"
+      ],
+      "officialUrls": [
+        "https://corp.delaware.gov/faqs/"
+      ],
+      "scenario": {
+        "id": "us-de-shares",
+        "label": "授权股数巨大，未复核 DE 特许税通知"
+      }
+    },
+    {
+      "id": "us-nexus",
+      "kind": "scenario",
+      "region": "US",
+      "identities": [
+        "us-smllc-foreign",
+        "us-scorp",
+        "us-ccorp",
+        "cn-sole-prop",
+        "cn-partnership",
+        "cn-small-llc",
+        "cn-general-llc",
+        "cn-tech-cbec",
+        "cn-freelancer"
+      ],
+      "from": "2018-06-21",
+      "severity": "high",
+      "category": "州税申报",
+      "title": "Wayfair 经济联结与 FBA 仓储联结",
+      "whyItApplies": "跨州销售可能越过目的州的经济联结门槛，FBA 库存也可能形成实体联结。平台代收范围与自营渠道须分开。",
+      "legalConsequence": "遗漏登记代收可能须补缴销售或使用税、罚金及利息。例如加州应检查本年或上年合并应计销售超过 $500,000 的规则，各州门槛不同。",
+      "legalBasis": "South Dakota v. Wayfair, 585 U.S. 162 (2018) / Cal. Rev. & Tax. Code §§6203, 6041–6049.5",
+      "sourceIds": [
+        "us-ca-cdtfa-edd",
+        "us-tx-comptroller"
+      ],
+      "relatedEntryIds": [
+        "us-state-sales-tax-nexus"
+      ],
+      "actionChecklist": [
+        "按州保存订单、退货、FBA 库存、平台代收证明与转售证书。",
+        "请多州 CPA 逐州核查起征日期、许可、豁免及补报要求。"
+      ],
+      "officialUrls": [
+        "https://cdtfa.ca.gov/industry/fulfillment-centers/",
+        "https://cdtfa.ca.gov/formspubs/pub44/place-of-sale.htm"
+      ],
+      "scenario": {
+        "id": "us-nexus",
+        "label": "跨州销售或 FBA 库存未核对销售税"
+      }
+    },
+    {
+      "id": "us-move",
+      "kind": "scenario",
+      "region": "US",
+      "identities": [
+        "cn-employee",
+        "cn-freelancer",
+        "cn-investor",
+        "us-resident",
+        "us-nra-f1",
+        "eu-individual"
+      ],
+      "jurisdictions": [
+        "US-FL",
+        "US-TX",
+        "US-NV",
+        "US-CA",
+        "US-NY"
+      ],
+      "severity": "high",
+      "category": "州税申报",
+      "title": "迁址后原州居民身份仍可能持续",
+      "whyItApplies": "仅变更驾照、地址或邮寄地，同时在加州或纽约保有主要生活联系，应重新核查住所、停留目的和实际天数。",
+      "legalConsequence": "原州若仍认定为居民，可按全球所得追补州税及罚息。纽约另查几乎全年维持固定居所且在州内超过 183 天的测试。",
+      "legalBasis": "Cal. Rev. & Tax. Code §17014 / N.Y. Tax Law §605(b)(1)",
+      "sourceIds": [
+        "us-ca-ftb",
+        "us-ny-dtf"
+      ],
+      "relatedEntryIds": [
+        "us-state-ca",
+        "us-state-ny-nyc"
+      ],
+      "actionChecklist": [
+        "如实整理居住、家庭、工作、行程与租赁原始凭证。",
+        "由州税律师复核迁移日期、部分年度申报与来源地税款。"
+      ],
+      "officialUrls": [
+        "https://www.tax.ny.gov/pit/file/pit_definitions.htm",
+        "https://www.ftb.ca.gov/tax-pros/procedures/residency-and-sourcing-technical-manual-disclosure.pdf"
+      ],
+      "scenario": {
+        "id": "us-move",
+        "label": "仅改地址迁往 FL / TX / NV，仍常住 CA / NY"
+      }
+    },
+    {
+      "id": "us-ny-convenience",
+      "kind": "scenario",
+      "region": "US",
+      "identities": [
+        "cn-employee",
+        "cn-freelancer",
+        "cn-investor",
+        "us-resident",
+        "us-nra-f1",
+        "eu-individual"
+      ],
+      "jurisdictions": [
+        "US-NY",
+        "US-FL",
+        "US-NV",
+        "US-TX",
+        "US-DE",
+        "US-WA",
+        "US-CA"
+      ],
+      "severity": "high",
+      "category": "工资税",
+      "title": "纽约 Convenience Rule 可能改变工资归属",
+      "whyItApplies": "主要工作地在纽约州且同时在州内外履职，若州外居家办公仅出于个人便利，应核对纽约的雇主必要性测试。",
+      "legalConsequence": "不符合雇主必要性或合格外地办公室条件的居家工作日，可能仍计入纽约工作日，导致少缴非居民税与利息。",
+      "legalBasis": "20 NYCRR §132.18(a) / TSB-M-06(5)I",
+      "sourceIds": [
+        "us-ny-dtf"
+      ],
+      "relatedEntryIds": [
+        "us-state-ny-nyc"
+      ],
+      "actionChecklist": [
+        "保留雇主安排、办公室条件、差旅和每日工作地点记录。",
+        "由跨州 CPA 复核 IT-203 工资分配、扣缴及居住州抵免。"
+      ],
+      "officialUrls": [
+        "https://www.tax.ny.gov/pdf/memos/income/m06_5i.pdf"
+      ],
+      "scenario": {
+        "id": "us-ny-convenience",
+        "label": "为纽约雇主跨州远程工作"
+      }
+    },
+    {
+      "id": "us-ny-estate",
+      "kind": "scenario",
+      "region": "US",
+      "identities": [
+        "cn-employee",
+        "cn-freelancer",
+        "cn-investor",
+        "us-resident",
+        "us-nra-f1",
+        "eu-individual"
+      ],
+      "jurisdictions": [
+        "US-NY"
+      ],
+      "from": "2026-01-01",
+      "until": "2026-12-31",
+      "severity": "high",
+      "category": "遗产税",
+      "title": "纽约遗产税 105% 悬崖",
+      "whyItApplies": "2026 年死亡适用基本排除额 $7,350,000。须核实住所、州内资产及应加回赠与，区分申报门槛与纽约应税遗产。",
+      "legalConsequence": "纽约应税遗产超出基本排除额后抵免快速递减，超过 105%（$7,717,500）抵免归零，全额应税遗产按累进表计税。",
+      "legalBasis": "N.Y. Tax Law §§952(c), 971 / 2026 Form ET-706-I",
+      "sourceIds": [
+        "us-ny-estate-mctmt"
+      ],
+      "relatedEntryIds": [
+        "us-state-ny-nyc"
+      ],
+      "actionChecklist": [
+        "保留死亡日估值、负债、赠与和居籍证明。",
+        "由遗产税律师复核 ET-706 申报、抵免与通常 9 个月期限。"
+      ],
+      "officialUrls": [
+        "https://www.tax.ny.gov/forms/current-forms/et/et706i.htm",
+        "https://www.nysenate.gov/legislation/laws/TAX/952"
+      ],
+      "scenario": {
+        "id": "us-ny-estate",
+        "label": "纽约应税遗产接近或超过免税额"
+      }
+    },
+    {
+      "id": "us-wa-estate",
+      "kind": "scenario",
+      "region": "US",
+      "identities": [
+        "cn-employee",
+        "cn-freelancer",
+        "cn-investor",
+        "us-resident",
+        "us-nra-f1",
+        "eu-individual"
+      ],
+      "jurisdictions": [
+        "US-WA"
+      ],
+      "from": "2026-01-01",
+      "severity": "high",
+      "category": "遗产税",
+      "title": "华州遗产须独立核对州申报",
+      "whyItApplies": "死者为华州居民，或非居民持有华州相关财产时，应按死亡日对应门槛检查全球遗产总值，包括适用的信托财产。",
+      "legalConsequence": "超门槛即可能须单独申报华州遗产税，即使没有联邦申报义务。通常 9 个月内办理，欠税逾期按日计息。",
+      "legalBasis": "RCW 83.100.020, 83.100.040, 83.100.050, 83.100.070",
+      "sourceIds": [
+        "us-wa-dor-bo-estate"
+      ],
+      "relatedEntryIds": [
+        "us-state-wa"
+      ],
+      "actionChecklist": [
+        "保存遗嘱、信托文件、全资产估值与华州财产清单。",
+        "由遗产税律师确认死亡日适用排除额、申报和缴款。"
+      ],
+      "officialUrls": [
+        "https://dor.wa.gov/taxes-rates/other-taxes/estate-tax",
+        "https://app.leg.wa.gov/rcw/default.aspx?cite=83.100.040"
+      ],
+      "scenario": {
+        "id": "us-wa-estate",
+        "label": "华州遗产接近门槛，尚未申报"
+      }
+    },
+    {
+      "id": "us-tx-pir",
+      "kind": "scenario",
+      "region": "US",
+      "identities": [
+        "us-smllc-foreign",
+        "us-scorp",
+        "us-ccorp",
+        "cn-sole-prop",
+        "cn-partnership",
+        "cn-small-llc",
+        "cn-general-llc",
+        "cn-tech-cbec"
+      ],
+      "jurisdictions": [
+        "US-TX"
+      ],
+      "severity": "high",
+      "category": "州税申报",
+      "title": "无税可缴仍可能必须提交德州 PIR",
+      "whyItApplies": "在德州设立或有联结的应税公司、LLC 等，年度公开信息报告 PIR 与特许税是否免缴分开判断。",
+      "legalConsequence": "Form 05-102 一般于 5 月 15 日前提交，遇周末假期顺延。收到通知后仍未改正，可能丧失在州经营的权利。",
+      "legalBasis": "Tex. Tax Code §§171.203, 171.251, 171.2515 / Form 05-102",
+      "sourceIds": [
+        "us-tx-comptroller"
+      ],
+      "relatedEntryIds": [
+        "us-state-tx"
+      ],
+      "actionChecklist": [
+        "核查历年 PIR、州通知、报告期和当前主体状态。",
+        "由德州 CPA 或税法律师核对补报和资格恢复要求。"
+      ],
+      "officialUrls": [
+        "https://comptroller.texas.gov/taxes/franchise/pir-oir-filing-req.php"
+      ],
+      "scenario": {
+        "id": "us-tx-pir",
+        "label": "低于特许税门槛，漏报德州 PIR"
+      }
+    },
+    {
+      "id": "us-fl-stamp",
+      "kind": "scenario",
+      "region": "US",
+      "jurisdictions": [
+        "US-FL"
+      ],
+      "severity": "high",
+      "category": "州税申报",
+      "title": "带抵押房产转入 LLC 的 Doc Stamp Tax",
+      "whyItApplies": "即使不收现金，转让佛州不动产时未清偿的按揭余额一般计入契据对价，受让人是否承接债务并非唯一条件。",
+      "legalConsequence": "除 Miami-Dade 外通常按每 $100 或不足部分征收 $0.70。若全部转让且对价仅有 $300,000 贷款，未获豁免时税款为 $2,100。",
+      "legalBasis": "Fla. Stat. §201.02 / Florida DOR Documentary Stamp Tax",
+      "sourceIds": [
+        "us-fl-docstamp"
+      ],
+      "relatedEntryIds": [
+        "us-state-fl"
+      ],
+      "actionChecklist": [
+        "保留产权契据、转移份额、抵押余额和其他对价证明。",
+        "请佛州税法律师复核县别、法定豁免、契据登记与缴税。"
+      ],
+      "scenario": {
+        "id": "us-fl-stamp",
+        "label": "佛州按揭房转入 LLC 未核查印花税"
+      }
+    },
+    {
+      "id": "us-nv-mbt",
+      "kind": "scenario",
+      "region": "US",
+      "identities": [
+        "us-smllc-foreign",
+        "us-scorp",
+        "us-ccorp",
+        "cn-sole-prop",
+        "cn-partnership",
+        "cn-small-llc",
+        "cn-general-llc",
+        "cn-tech-cbec"
+      ],
+      "jurisdictions": [
+        "US-NV"
+      ],
+      "from": "2026-01-01",
+      "until": "2026-12-31",
+      "severity": "high",
+      "category": "工资税",
+      "title": "漏报内华达 MBT 或 Commerce Tax",
+      "whyItApplies": "一般雇主扣除合规医疗福利后，季度工资超过 $50,000 的部分按 1.17% 计税。金融及适用采矿业为 1.554%，无该免征额。",
+      "legalConsequence": "一般雇主即使低于门槛也须核查季度申报。州内年总收入超过 $4,000,000 另查 Commerce Tax，逾期可加罚并计息。",
+      "legalBasis": "NRS §§360.417, 363A.130, 363B.110 / NRS ch. 363C",
+      "sourceIds": [
+        "us-nv-tax"
+      ],
+      "relatedEntryIds": [
+        "us-state-nv"
+      ],
+      "actionChecklist": [
+        "保存州内年度收入、行业分类、季度工资与福利凭证。",
+        "由 CPA 复核历季申报、适用抵免及逾期补缴。"
+      ],
+      "officialUrls": [
+        "https://tax.nv.gov/tax-types/commerce-tax/",
+        "https://tax.nv.gov/faqs/modified-business-tax-faqs/"
+      ],
+      "scenario": {
+        "id": "us-nv-mbt",
+        "label": "内华达州工资税或营收税未申报"
+      }
+    },
+    {
+      "id": "us-ca-sdi",
+      "kind": "scenario",
+      "region": "US",
+      "identities": [
+        "us-smllc-foreign",
+        "us-scorp",
+        "us-ccorp",
+        "cn-sole-prop",
+        "cn-partnership",
+        "cn-small-llc",
+        "cn-general-llc",
+        "cn-tech-cbec"
+      ],
+      "jurisdictions": [
+        "US-CA"
+      ],
+      "from": "2026-01-01",
+      "until": "2026-12-31",
+      "severity": "high",
+      "category": "工资税",
+      "title": "加州 SDI 工资上限已取消",
+      "whyItApplies": "2026 年对适用州伤残保险的工资仍沿用旧上限，会造成 SDI 扣缴不足。",
+      "legalConsequence": "按 1.3% 对全部适用工资核算，少缴部分可能被追征并加收罚息。须单独识别豁免或获准替代计划。",
+      "legalBasis": "Cal. Unemp. Ins. Code §§984, 986 / SB 951 / EDD 2026 SDI",
+      "sourceIds": [
+        "us-ca-cdtfa-edd"
+      ],
+      "relatedEntryIds": [
+        "us-state-ca"
+      ],
+      "actionChecklist": [
+        "核对工资系统税率、全年受保工资与季度 DE 9、DE 9C。",
+        "由 CPA 复核差额、更正工资申报并按期缴纳。"
+      ],
+      "scenario": {
+        "id": "us-ca-sdi",
+        "label": "仍按工资上限扣缴加州 SDI"
+      }
+    }
+  ]
+}

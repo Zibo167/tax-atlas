@@ -1,11 +1,11 @@
 {
   "id": "us-2026",
-  "version": "2026.3",
+  "version": "2026.4",
   "jurisdiction": "US",
   "taxYear": 2026,
   "currency": "USD",
   "lastUpdated": "2026-12-29",
-  "sourceIds": ["us-irs-2026", "us-irs-pub550", "us-ca-ftb", "us-fl-dor", "us-ny-dtf", "us-wa-dor", "us-treasury-treaties"],
+  "sourceIds": ["us-irs-2026", "us-irs-pub550", "us-ca-ftb", "us-fl-dor", "us-ny-dtf", "us-wa-dor", "us-tx-comptroller", "us-de-rev", "us-nv-tax", "us-treasury-treaties"],
   "federal": {
     "standardDeduction": {
       "single": 16100,
@@ -130,6 +130,54 @@
       "hsaStateTaxConformity": true,
       "ltcgTreatedAsOrdinary": false,
       "notes": "德州无个人州所得税，投资资本利得与股息州税为 0%。"
+    },
+    "NV": {
+      "code": "NV",
+      "nameZh": "内华达州 (NV)",
+      "nameEn": "Nevada",
+      "type": "none",
+      "hsaStateTaxConformity": true,
+      "ltcgTreatedAsOrdinary": false,
+      "notes": "内华达州不征收个人或企业所得税。企业在州内的财年总收入超过 400 万美元时适用 Commerce Tax，雇主还需核对工资税（MBT）。这两项企业税均不计入个人投资税负。"
+    },
+    "DE": {
+      "code": "DE",
+      "nameZh": "特拉华州 (DE)",
+      "nameEn": "Delaware",
+      "type": "progressive_all",
+      "hsaStateTaxConformity": true,
+      "ltcgTreatedAsOrdinary": true,
+      "standardDeduction": { "single": 3250, "mfj": 6500, "hoh": 3250 },
+      "brackets": {
+        "single": [
+          { "min": 0, "max": 2000, "rate": 0.00 },
+          { "min": 2000, "max": 5000, "rate": 0.022 },
+          { "min": 5000, "max": 10000, "rate": 0.039 },
+          { "min": 10000, "max": 20000, "rate": 0.048 },
+          { "min": 20000, "max": 25000, "rate": 0.052 },
+          { "min": 25000, "max": 60000, "rate": 0.0555 },
+          { "min": 60000, "max": null, "rate": 0.066 }
+        ],
+        "mfj": [
+          { "min": 0, "max": 2000, "rate": 0.00 },
+          { "min": 2000, "max": 5000, "rate": 0.022 },
+          { "min": 5000, "max": 10000, "rate": 0.039 },
+          { "min": 10000, "max": 20000, "rate": 0.048 },
+          { "min": 20000, "max": 25000, "rate": 0.052 },
+          { "min": 25000, "max": 60000, "rate": 0.0555 },
+          { "min": 60000, "max": null, "rate": 0.066 }
+        ],
+        "hoh": [
+          { "min": 0, "max": 2000, "rate": 0.00 },
+          { "min": 2000, "max": 5000, "rate": 0.022 },
+          { "min": 5000, "max": 10000, "rate": 0.039 },
+          { "min": 10000, "max": 20000, "rate": 0.048 },
+          { "min": 20000, "max": 25000, "rate": 0.052 },
+          { "min": 25000, "max": 60000, "rate": 0.0555 },
+          { "min": 60000, "max": null, "rate": 0.066 }
+        ]
+      },
+      "notes": "特拉华州将长期资本利得和合格股息并入普通所得。本模型按边际税率逐档估算，州应税所得不超过 60,000 美元时与按 50 美元区间查表的申报税额可能略有差异。"
     },
     "CA": {
       "code": "CA",

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowRight, BookOpen, Calculator, Columns3, Search, X } from 'lucide-react'
+import { ArrowRight, BookOpen, Calculator, Columns3, Search, ShieldCheck, X } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useData, type Entry, comparisons } from './data'
 import { defaultCnPlanner, matrices, plannerNames, popular, wizardTab } from './catalog'
@@ -55,9 +55,11 @@ function hits(entries:Entry[],query:string) {
     return (id+name+terms).toLowerCase().includes(q)
   })
   const wizardMatch=(wizardTab.id+wizardTab.name+' 税务居民 SPT F-1 FIG DTA WHT 预提税').toLowerCase().includes(q)
+  const complianceMatch='合规风险预判器 稽查 红线 5472 fbar 720 3916 离境税 私卡 compliance radar'.includes(q)
   const rows=[comparisons.jurisdictionMatrix,comparisons.accountingMatrix,comparisons.dtaMatrix,comparisons.vatLaw2026Diff]
   const tables=matrices.filter((tab,i)=>(tab.name+tab.id+JSON.stringify(rows[i])).toLowerCase().includes(q))
   const list: {title:string; to:string; Icon:typeof BookOpen; type:string; entry?:Entry}[]=[
+    ...(complianceMatch?[{title:'合规风险预判',to:'/compliance',Icon:ShieldCheck,type:'合规自查'}]:[]),
     ...tools.map(([id,name])=>({title:name,to:'/planners?tool='+id,Icon:Calculator,type:'税收筹划'})),
     ...(wizardMatch?[{title:wizardTab.name,to:'/compare?tab='+wizardTab.id,Icon:Columns3,type:'跨境对比'}]:[]),
     ...knowledge.map(e=>({title:e.title,to:'/library?entry='+encodeURIComponent(e.id)+'&q='+encodeURIComponent(query),Icon:BookOpen,type:e.jurisdiction,entry:e})),

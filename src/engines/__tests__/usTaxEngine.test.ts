@@ -87,11 +87,27 @@ describe('Federal ordinary income, qualified dividends and stacked long gains', 
 })
 
 describe('State comparisons', () => {
-  it('compares six jurisdictions, with no state tax in Florida and Texas', () => {
+  it('compares seven states plus NYC, with no individual income tax in Florida, Nevada or Texas', () => {
     const x = investmentTax(us, { ...income, income: 100_000, longGain: 2_000_000 })
-    expect(x.comparisons).toHaveLength(6)
-    expect(x.comparisons.filter(s => !s.total).map(s => s.state).sort()).toEqual(['FL', 'TX'])
+    expect(x.comparisons.map(s => s.state).sort()).toEqual(['CA', 'DE', 'FL', 'NV', 'NY', 'NYC', 'TX', 'WA'])
+    expect(x.comparisons.filter(s => s.total === 0).map(s => s.state).sort()).toEqual(['FL', 'NV', 'TX'])
     x.comparisons.forEach(s => expect(s.net + s.total + x.federal.total).toBeCloseTo(2_100_000))
+  })
+
+  it.each([
+    ['single', 3_250], ['mfj', 6_500], ['hoh', 3_250],
+  ] as const)('applies the DE %s deduction and each 2026 marginal rate to long gains', (status, deduction) => {
+    const de = (agi: number) => stateTax(us, 'DE', status, agi, agi, 4_000)
+    expect(de(deduction - 1).taxable).toBe(0)
+    for (const [floor, accumulated, rate] of [
+      [0, 0, 0], [2_000, 0, 0.022], [5_000, 66, 0.039], [10_000, 261, 0.048],
+      [20_000, 741, 0.052], [25_000, 1_001, 0.0555], [60_000, 2_943.50, 0.066],
+    ]) {
+      const atFloor = de(deduction + floor)
+      expect(atFloor.taxable).toBe(floor)
+      expect(atFloor.total).toBeCloseTo(accumulated, 6)
+      expect(de(deduction + floor + 1).total).toBeCloseTo(accumulated + rate, 6)
+    }
   })
 
   it('uses each of the nine CA bands on all income including LTCG', () => {

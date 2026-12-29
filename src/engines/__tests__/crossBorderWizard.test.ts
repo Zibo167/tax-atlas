@@ -52,10 +52,10 @@ describe('treaty withholding',()=>{
     withholdingRates(treatyLookup.find(t=>t.source===source&&t.recipient===recipient)!,tier)
 
   it('covers each valid source and recipient once, with four rows for all ownership tiers',()=>{
-    expect(treatyLookup).toHaveLength(12)
+    expect(treatyLookup).toHaveLength(14)
     const tiers:Ownership[]=['individual','corpUnder10','corp10To24','corp25Plus','corp80Plus']
     for(const source of ['CN','US']){
-      for(const recipient of ['CN','US','UK','FR','DE','NL','IE']){
+      for(const recipient of ['CN','US','UK','FR','DE','ES','NL','IE']){
         const matches=treatyLookup.filter(t=>t.source===source&&t.recipient===recipient)
         if(source===recipient){
           expect(matches).toHaveLength(0)
@@ -78,6 +78,18 @@ describe('treaty withholding',()=>{
         }
       }
     }
+  })
+
+  it('distinguishes Spanish and German equipment royalties on China-source income',()=>{
+    expect(rates('CN','ES','individual').map(row=>row.treatyRate)).toEqual([.1,.1,.1,.1])
+    expect(rates('CN','ES','corp25Plus').map(row=>row.treatyRate)).toEqual([.05,.1,.1,.1])
+    expect(rates('CN','DE','corp25Plus').map(row=>row.treatyRate)).toEqual([.05,.1,.1,.06])
+  })
+
+  it.each(['DE','ES'])('applies US dividend tiers and zero interest and royalties for %s',recipient=>{
+    expect(rates('US',recipient,'individual')[0].treatyRate).toBe(.15)
+    expect(rates('US',recipient,'corp10To24')[0].treatyRate).toBe(.05)
+    expect(rates('US',recipient,'corp80Plus').map(row=>row.treatyRate)).toEqual([0,0,0,0])
   })
 
   it('preserves the uniform China–US dividend cap and separate equipment rate in both directions',()=>{

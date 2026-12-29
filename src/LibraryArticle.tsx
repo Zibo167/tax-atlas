@@ -15,7 +15,8 @@ import { Rich } from './Search'
 const toolParams: Record<string, string> = {
   'cn-iit-foreign-ftc': '&section=ftc', 'cn-property-tax': '&section=rental',
   'cn-iit-property-equity-transfer': '&section=rental',
-  'us-state-wa': '&state=WA', 'us-state-ny-nyc': '&state=NYC', 'us-state-fl-tx': '&state=FL',
+  'us-state-ca': '&state=CA', 'us-state-ny-nyc': '&state=NYC', 'us-state-wa': '&state=WA',
+  'us-state-fl': '&state=FL', 'us-state-tx': '&state=TX', 'us-state-nv': '&state=NV', 'us-state-de': '&state=DE',
 }
 
 type ArticleProps = {
@@ -29,7 +30,8 @@ type ArticleProps = {
 
 export default function LibraryArticle({ entry, bookmarks, query, previous, next, open }: ArticleProps) {
   const { entries, entryDraftIds, cn } = useData()
-  const { legalFramework, rateTable, workedCases, journalEntries, taxBookDiffs, complianceRedlines, linkedCalculator } = entry
+  const { legalFramework, rateTable, workedCases, journalEntries, taxBookDiffs, complianceRedlines } = entry
+  const linkedCalculator = entry.linkedCalculator ?? (entry.id === 'us-state-de' ? 'us-invest-tax' : null)
   const module = libraryModules.find(m => m.id === moduleId(entry))!
   const text = (value: string) => <Rich value={value} q={query} />
   const citations = sources.filter(s => entry.sourceIds.includes(s.id))

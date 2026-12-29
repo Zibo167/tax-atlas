@@ -1,54 +1,66 @@
 {
-  "schemaVersion": "1.0.0",
-  "lastUpdated": "2026-12-28",
+  "schemaVersion": "2.0.0",
+  "lastUpdated": "2026-12-29",
   "jurisdictionMatrix": [
     {
       "dimension": "个人所得税最高边际税率",
       "cn": "45%（综合所得7级；经营所得35%，个体户≤200万减半实效最高17.5%）",
       "usFed": "37%（2026年7级；标准扣除单身 $16,100 / 联合 $32,200）",
-      "usStates": "FL/TX 0%｜WA 普通0%（LTCG 7%/9.9%）｜CA 13.3%｜NY+NYC 14.776%",
+      "usStates": "FL/TX/NV 0%｜WA 普通0%（LTCG 7%/9.9%）｜DE 6.6%｜CA 13.3%+1.3% SDI｜NY+NYC 14.776%",
       "uk": "45%（超£125,140；£100k–£125,140区间存在60%隐性税率陷阱）",
-      "fr": "45%（+高收入3%-4%附加税；按家庭商数 Parts 平摊）"
+      "fr": "45%（+高收入3%-4%附加税；按家庭商数 Parts 平摊）",
+      "de": "45%（2026基本免税额 €12,348；高收入另加5.5%团结税与8%/9%教会税）",
+      "es": "约45%–54%（国家+自治区双层）；符合贝克汉姆法案6年24%平税（≤€60万）"
     },
     {
       "dimension": "长期资本利得税（股票）",
       "cn": "A股二级市场转让暂免；境外直接炒美股/港股适用20%（沪深港通暂免）",
       "usFed": "0% / 15% / 20%（持股>1年，堆叠计税；高收入另加 3.8% NIIT）",
-      "usStates": "FL/TX 0%｜CA & NY/NYC 按普通所得全额征税｜WA 超$290k征7%/超$1M征9.9%",
-      "uk": "CGT 18%（基础档）/ 24%（高档），享小额年度免税额；ISA账户内0%",
-      "fr": "默认 30% PFU 平税（12.8%税 + 17.2%社保）；可选综合累进"
+      "usStates": "FL/TX/NV 0%｜CA & NY/NYC & DE 按普通所得全额征税｜WA 扣除 $290,000 后按 7% 计税，应税额超 $1M 部分按 9.9%",
+      "uk": "CGT 18%（基础档）/ 24%（高档），年免税额£3,000；ISA账户内0%",
+      "fr": "2026新 PFU 31.4%（12.8%个税 + 18.6%社保捐税）；PEA满5年免12.8%个税",
+      "de": "Abgeltungsteuer 26.375%（25%+Soli，含基金Vorabpauschale预扣坑）；加密满1年/私房满10年免税",
+      "es": "储蓄累进 19%–30%（>€30万适用30%）；贝克汉姆身份境外资本利得0%免税"
     },
     {
       "dimension": "股息红利个人税率",
       "cn": "A股持股≤1月20%、1月–1年10%、>1年免税；非上市公司20%",
       "usFed": "合格股息享 0%/15%/20% LTCG 税率；普通股息按 10%–37%；NRA默认30%（中美协定10%）",
-      "usStates": "随各州普通所得口径（FL/TX/WA 0%，CA/NY/NYC 全额按普通所得）",
-      "uk": "股息免税额 £500，超额按专门股息档税率计征；ISA账户内0%",
-      "fr": "默认 30% PFU 平税；若选累进表可享 40% 税基减免"
+      "usStates": "随各州普通所得口径（FL/TX/NV/WA 0%，CA/NY/NYC/DE 全额按普通所得）",
+      "uk": "免税额£500，2026/27新档 10.75% / 35.75% / 39.35%；ISA账户内0%",
+      "fr": "2026新 PFU 31.4% 平税；若选累进表可享 40% 税基减免",
+      "de": "终结源泉扣缴 26.375%（年储蓄免税额单身 €1,000 / 夫妻 €2,000）",
+      "es": "并入储蓄税基 19%–30%；贝克汉姆身份境外股息0%免税"
     },
     {
-      "dimension": "企业所得税（标准 / 小微优惠）",
+      "dimension": "企业税与州商业税（核心）",
       "cn": "标准 25%｜高新 15%｜小型微利（≤300万）实际 5%（至2027年底）",
-      "usFed": "C-Corp 平率 21%｜LLC/S-Corp/合伙可穿透免企业层面所得税",
-      "usStates": "FL 5.5%（前$50k免）｜CA 8.84%（LLC最低$800）｜NY 6.5%–7.25%",
+      "usFed": "C-Corp 平率 21%（+CAMT 15% / PHC & AET 20% 留存惩罚税）；LLC/S-Corp穿透",
+      "usStates": "NV 0%企税（州内营收超 $4M 征 Commerce Tax，另有 MBT）｜TX $2.65M Margin门槛｜FL 5.5%｜DE 8.7%（持股免）｜WA B&O毛收入税｜CA 8.84%｜NY/NYC叠加",
       "uk": "主税率 25%｜小微利润≤£50,000享 19%（£50k–£250k边际减免）",
-      "fr": "标准 25%｜中小企业前 €42,500 利润享 15% 优惠税率"
+      "fr": "标准 25%｜中小企业前 €42,500 利润享 15% 优惠税率",
+      "de": "综合约30%–33%（15%联邦企税 + 5.5%团结税 + 地方营业税 Gewerbesteuer）",
+      "es": "标准 25%（中小企业与初创享低档15%–23%优惠税率）"
     },
     {
-      "dimension": "流转税（VAT / 销售税）",
-      "cn": "2026《增值税法》13%/9%/6%；小规模季30万免税、减按1%（至2027年底）",
-      "usFed": "无联邦全国性 VAT 或销售税",
-      "usStates": "各州及地方 Sales Tax（通常 0%–10.5%+；远程卖家适用 Economic Nexus）",
-      "uk": "VAT 标准 20%、低档 5%、零档 0%；强制注册门槛 £90,000",
-      "fr": "TVA 标准 20%、优惠档 10% / 5.5% / 2.1%"
+      "dimension": "流转税（VAT / 销售税）与财富/遗产税",
+      "cn": "2026《增值税法》13%/9%/6%；无年度财富税与遗产税",
+      "usFed": "无联邦VAT/销售税；2026联邦遗产税基本免税额 $15M（非美国公民且无美国住所者通常为 $60,000，顶档40%）",
+      "usStates": "DE 0%销售税（征GRT）；其余6州6%–10.75%；遗产税免税额 NY $7.35M（105%悬崖）、WA 上半年 $3.076M，7月起 $3M，其余5州无遗产税",
+      "uk": "VAT 20%（门槛£90k）；无财富税；IHT 40%（住满10/20年入全球网+3–10年尾巴）",
+      "fr": "TVA 20%；IFI不动产财富税（>€130万，0.5%–1.5%）；遗产税直系5%–45%",
+      "de": "USt 19%/7%；停征财富税；遗产赠与税每10年刷新免税额（配偶€50万/子女€40万）；≥1%股权离境税",
+      "es": "IVA 21%/10%/4%；Patrimonio + 国家ITSGF（>€300万全球净资产）；Modelo 720海外资产必报"
     },
     {
-      "dimension": "纳税年度与征管机关",
+      "dimension": "纳税年度与主管机关",
       "cn": "自然年（1/1–12/31）｜国家税务总局（STA）",
       "usFed": "自然年（1/1–12/31）｜IRS（联邦）",
-      "usStates": "自然年｜FTB (CA)、DTF (NY)、DOR (FL/WA)",
+      "usStates": "自然年｜FTB(CA)、DTF(NY)、Comptroller(TX)、DOR(FL/WA/DE)、NV Tax",
       "uk": "跨年财年（4/6–次年4/5）｜HMRC",
-      "fr": "自然年（1/1–12/31）｜DGFiP（impots.gouv.fr）"
+      "fr": "自然年（1/1–12/31）｜DGFiP（impots.gouv.fr）",
+      "de": "自然年（1/1–12/31）｜BMF / BZSt",
+      "es": "自然年（1/1–12/31）｜AEAT（Agencia Tributaria）"
     }
   ],
   "accountingMatrix": [
@@ -131,6 +143,14 @@
       "antiAbuse": "受益所有人 + PPT"
     },
     {
+      "corridor": "中欧协定",
+      "pair": "中国 ↔ 西班牙 (CN–ES 2018新协定)",
+      "dividends": "5%（公司直接持股≥25%且满365天）/ 10%（其他）",
+      "interest": "10%（公共/金融特定免税）",
+      "royalties": "10%（2018新协定已取消原设备租赁6折减基）",
+      "antiAbuse": "受益所有人（9号公告）+ 365天持股期 + PPT 反滥用条款"
+    },
+    {
       "corridor": "美欧协定",
       "pair": "美国 ↔ 英国 (US–UK)",
       "dividends": "0%（持股≥80%且过LOB/养老金）/ 5%（≥10%）/ 15%（常规）",
@@ -169,6 +189,14 @@
       "interest": "10%",
       "royalties": "10%（设备租赁7%）",
       "antiAbuse": "Article 20(c) 留学生享 $5,000 免税额；但无美中遗产税协定（NRA仍仅$60k免税额）"
+    },
+    {
+      "corridor": "美欧协定",
+      "pair": "美国 ↔ 西班牙 (US–ES 2019议定书)",
+      "dividends": "0%（持股≥80%满12月且过LOB）/ 5%（持股≥10%）/ 15%（其他）",
+      "interest": "0%（免预提税）",
+      "royalties": "0%（免预提税）",
+      "antiAbuse": "严格利益限制条款（LOB）+ 12个月持股测试"
     }
   ],
   "vatLaw2026Diff": [
@@ -207,84 +235,176 @@
     {
       "source": "CN",
       "recipient": "UK",
-      "statutoryDividend": 0.10,
-      "dividendRates": { "individual": 0.10, "corpUnder10": 0.10, "corp10To24": 0.10, "corp25Plus": 0.05, "corp80Plus": 0.05 },
-      "interestRate": 0.10,
-      "royaltyRate": 0.10,
+      "statutoryDividend": 0.1,
+      "dividendRates": {
+        "individual": 0.1,
+        "corpUnder10": 0.1,
+        "corp10To24": 0.1,
+        "corp25Plus": 0.05,
+        "corp80Plus": 0.05
+      },
+      "interestRate": 0.1,
+      "royaltyRate": 0.1,
       "royaltyEquipmentRate": 0.06,
-      "requirements": ["国家税务总局公告2018年第9号受益所有人测试（或安全港穿透）", "连续持股≥25%满12个月方可享5%股息优惠", "OECD MLI 主要目的测试（PPT）"],
+      "requirements": [
+        "国家税务总局公告2018年第9号受益所有人测试（或安全港穿透）",
+        "连续持股≥25%满12个月方可享5%股息优惠",
+        "OECD MLI 主要目的测试（PPT）"
+      ],
       "articleId": "eu-cn-dta-framework",
       "note": "中英税收协定；英国国内法对外分红预提税为0%。"
     },
     {
       "source": "CN",
       "recipient": "FR",
-      "statutoryDividend": 0.10,
-      "dividendRates": { "individual": 0.10, "corpUnder10": 0.10, "corp10To24": 0.10, "corp25Plus": 0.05, "corp80Plus": 0.05 },
-      "interestRate": 0.10,
-      "royaltyRate": 0.10,
+      "statutoryDividend": 0.1,
+      "dividendRates": {
+        "individual": 0.1,
+        "corpUnder10": 0.1,
+        "corp10To24": 0.1,
+        "corp25Plus": 0.05,
+        "corp80Plus": 0.05
+      },
+      "interestRate": 0.1,
+      "royaltyRate": 0.1,
       "royaltyEquipmentRate": 0.06,
-      "requirements": ["9号公告受益所有人资料留存备查", "直接持股≥25%公司股东享5%股息", "MLI PPT 反滥用合规"],
+      "requirements": [
+        "9号公告受益所有人资料留存备查",
+        "直接持股≥25%公司股东享5%股息",
+        "MLI PPT 反滥用合规"
+      ],
       "articleId": "eu-cn-dta-framework",
       "note": "中法税收协定及议定书。"
     },
     {
       "source": "CN",
       "recipient": "DE",
-      "statutoryDividend": 0.10,
-      "dividendRates": { "individual": 0.10, "corpUnder10": 0.10, "corp10To24": 0.10, "corp25Plus": 0.05, "corp80Plus": 0.05 },
-      "interestRate": 0.10,
-      "royaltyRate": 0.10,
+      "statutoryDividend": 0.1,
+      "dividendRates": {
+        "individual": 0.1,
+        "corpUnder10": 0.1,
+        "corp10To24": 0.1,
+        "corp25Plus": 0.05,
+        "corp80Plus": 0.05
+      },
+      "interestRate": 0.1,
+      "royaltyRate": 0.1,
       "royaltyEquipmentRate": 0.06,
-      "requirements": ["直接持股≥25%公司享5%股息", "受益所有人及实质经营证明", "反向德国派息往中国须注意德国 BZSt 事后退税审查"],
+      "requirements": [
+        "直接持股≥25%公司享5%股息",
+        "受益所有人及实质经营证明",
+        "反向德国派息往中国须注意德国 BZSt 事后退税审查"
+      ],
       "articleId": "eu-cn-dta-framework",
       "note": "中德新版双边税收协定。"
     },
     {
       "source": "CN",
+      "recipient": "ES",
+      "statutoryDividend": 0.1,
+      "dividendRates": {
+        "individual": 0.1,
+        "corpUnder10": 0.1,
+        "corp10To24": 0.1,
+        "corp25Plus": 0.05,
+        "corp80Plus": 0.05
+      },
+      "interestRate": 0.1,
+      "royaltyRate": 0.1,
+      "royaltyEquipmentRate": 0.1,
+      "requirements": [
+        "按 9 号公告核实受益所有人身份",
+        "申请 5% 股息税率的公司须直接持股至少 25%，连续持有 365 天且期间涵盖股息支付日",
+        "核查主要目的测试（PPT）"
+      ],
+      "articleId": "eu-cn-dta-framework",
+      "note": "中西协定下，部分利息可免税。表中设备特许权使用费指设备相关专利等许可费，不含单纯设备租金。"
+    },
+    {
+      "source": "CN",
       "recipient": "NL",
-      "statutoryDividend": 0.10,
-      "dividendRates": { "individual": 0.10, "corpUnder10": 0.10, "corp10To24": 0.10, "corp25Plus": 0.05, "corp80Plus": 0.05 },
-      "interestRate": 0.10,
-      "royaltyRate": 0.10,
+      "statutoryDividend": 0.1,
+      "dividendRates": {
+        "individual": 0.1,
+        "corpUnder10": 0.1,
+        "corp10To24": 0.1,
+        "corp25Plus": 0.05,
+        "corp80Plus": 0.05
+      },
+      "interestRate": 0.1,
+      "royaltyRate": 0.1,
       "royaltyEquipmentRate": 0.06,
-      "requirements": ["重点核查9号公告安全港与同待遇穿透", "荷兰本地实质控股管理职能与董事决策记录", "防范荷兰条件性预提税（低税港通道）"],
+      "requirements": [
+        "重点核查9号公告安全港与同待遇穿透",
+        "荷兰本地实质控股管理职能与董事决策记录",
+        "防范荷兰条件性预提税（低税港通道）"
+      ],
       "articleId": "eu-cn-bo-ppt-mli",
       "note": "中荷协定是欧陆传统控股通道，受益所有人实质审查是成败关键。"
     },
     {
       "source": "CN",
       "recipient": "IE",
-      "statutoryDividend": 0.10,
-      "dividendRates": { "individual": 0.10, "corpUnder10": 0.10, "corp10To24": 0.10, "corp25Plus": 0.05, "corp80Plus": 0.05 },
-      "interestRate": 0.10,
-      "royaltyRate": 0.10,
+      "statutoryDividend": 0.1,
+      "dividendRates": {
+        "individual": 0.1,
+        "corpUnder10": 0.1,
+        "corp10To24": 0.1,
+        "corp25Plus": 0.05,
+        "corp80Plus": 0.05
+      },
+      "interestRate": 0.1,
+      "royaltyRate": 0.1,
       "royaltyEquipmentRate": 0.06,
-      "requirements": ["直接持股≥25%公司享5%股息", "9号公告受益所有人与 MLI PPT", "工程型与劳务型 PE 门槛均为6个月"],
+      "requirements": [
+        "直接持股≥25%公司享5%股息",
+        "9号公告受益所有人与 MLI PPT",
+        "工程型与劳务型 PE 门槛均为6个月"
+      ],
       "articleId": "eu-cn-dta-framework",
       "note": "中爱税收协定。"
     },
     {
       "source": "CN",
       "recipient": "US",
-      "statutoryDividend": 0.10,
-      "dividendRates": { "individual": 0.10, "corpUnder10": 0.10, "corp10To24": 0.10, "corp25Plus": 0.10, "corp80Plus": 0.10 },
-      "interestRate": 0.10,
-      "royaltyRate": 0.10,
+      "statutoryDividend": 0.1,
+      "dividendRates": {
+        "individual": 0.1,
+        "corpUnder10": 0.1,
+        "corp10To24": 0.1,
+        "corp25Plus": 0.1,
+        "corp80Plus": 0.1
+      },
+      "interestRate": 0.1,
+      "royaltyRate": 0.1,
       "royaltyEquipmentRate": 0.07,
-      "requirements": ["提交美国 IRS 税收居民身份证明（Form 6166）", "受益所有人留存备查", "注意中美协定股息统一为10%，无5%大股东档！"],
+      "requirements": [
+        "提交美国 IRS 税收居民身份证明（Form 6166）",
+        "受益所有人留存备查",
+        "注意中美协定股息统一为10%，无5%大股东档！"
+      ],
       "articleId": "us-nra-investment",
       "note": "中美税收协定对股息统一适用10%上限。"
     },
     {
       "source": "US",
       "recipient": "CN",
-      "statutoryDividend": 0.30,
-      "dividendRates": { "individual": 0.10, "corpUnder10": 0.10, "corp10To24": 0.10, "corp25Plus": 0.10, "corp80Plus": 0.10 },
-      "interestRate": 0.10,
-      "royaltyRate": 0.10,
+      "statutoryDividend": 0.3,
+      "dividendRates": {
+        "individual": 0.1,
+        "corpUnder10": 0.1,
+        "corp10To24": 0.1,
+        "corp25Plus": 0.1,
+        "corp80Plus": 0.1
+      },
+      "interestRate": 0.1,
+      "royaltyRate": 0.1,
       "royaltyEquipmentRate": 0.07,
-      "requirements": ["个人投资美股务必提交有效 Form W-8BEN（每3年更新）将股息从30%降至10%", "中国大陆居民注意中美无遗产税协定：直持美股超$60,000面临最高40%美国遗产税敞口", "F-1留学生享 Article 20(c) 每年 $5,000 联邦免税额"],
+      "requirements": [
+        "个人投资美股务必提交有效 Form W-8BEN（每3年更新）将股息从30%降至10%",
+        "中国大陆居民注意中美无遗产税协定：直持美股超$60,000面临最高40%美国遗产税敞口",
+        "F-1留学生享 Article 20(c) 每年 $5,000 联邦免税额"
+      ],
       "articleId": "us-nra-investment",
       "plannerId": "us-nra-ucits",
       "note": "中国大陆居民直投美股凭 W-8BEN 享 10% 股息预提税；香港居民无美港协定仍按 30%！"
@@ -292,60 +412,132 @@
     {
       "source": "US",
       "recipient": "UK",
-      "statutoryDividend": 0.30,
-      "dividendRates": { "individual": 0.15, "corpUnder10": 0.15, "corp10To24": 0.05, "corp25Plus": 0.05, "corp80Plus": 0.00 },
-      "interestRate": 0.00,
-      "royaltyRate": 0.00,
-      "royaltyEquipmentRate": 0.00,
-      "requirements": ["必须通过严格 LOB（利益限制条款）五大测试之一", "0% 股息须持股≥80%满12个月且满足高阶 LOB（或合格养老基金）", "提交 W-8BEN / W-8BEN-E"],
+      "statutoryDividend": 0.3,
+      "dividendRates": {
+        "individual": 0.15,
+        "corpUnder10": 0.15,
+        "corp10To24": 0.05,
+        "corp25Plus": 0.05,
+        "corp80Plus": 0
+      },
+      "interestRate": 0,
+      "royaltyRate": 0,
+      "royaltyEquipmentRate": 0,
+      "requirements": [
+        "必须通过严格 LOB（利益限制条款）五大测试之一",
+        "0% 股息须持股≥80%满12个月且满足高阶 LOB（或合格养老基金）",
+        "提交 W-8BEN / W-8BEN-E"
+      ],
       "articleId": "eu-us-dta-lob",
       "note": "美英协定商业利息与特许权使用费普遍 0% 预提税。"
     },
     {
       "source": "US",
       "recipient": "FR",
-      "statutoryDividend": 0.30,
-      "dividendRates": { "individual": 0.15, "corpUnder10": 0.15, "corp10To24": 0.05, "corp25Plus": 0.05, "corp80Plus": 0.00 },
-      "interestRate": 0.00,
-      "royaltyRate": 0.00,
-      "royaltyEquipmentRate": 0.00,
-      "requirements": ["须通过美法协定 LOB 条款（含欧盟/EEA派生利益测试）", "0% 股息须持股≥80%且满足严格 LOB", "提交 W-8BEN / W-8BEN-E"],
+      "statutoryDividend": 0.3,
+      "dividendRates": {
+        "individual": 0.15,
+        "corpUnder10": 0.15,
+        "corp10To24": 0.05,
+        "corp25Plus": 0.05,
+        "corp80Plus": 0
+      },
+      "interestRate": 0,
+      "royaltyRate": 0,
+      "royaltyEquipmentRate": 0,
+      "requirements": [
+        "须通过美法协定 LOB 条款（含欧盟/EEA派生利益测试）",
+        "0% 股息须持股≥80%且满足严格 LOB",
+        "提交 W-8BEN / W-8BEN-E"
+      ],
       "articleId": "eu-us-dta-lob",
       "note": "美法协定利息与特许权使用费普遍 0%。"
     },
     {
       "source": "US",
       "recipient": "DE",
-      "statutoryDividend": 0.30,
-      "dividendRates": { "individual": 0.15, "corpUnder10": 0.15, "corp10To24": 0.05, "corp25Plus": 0.05, "corp80Plus": 0.00 },
-      "interestRate": 0.00,
-      "royaltyRate": 0.00,
-      "royaltyEquipmentRate": 0.00,
-      "requirements": ["须通过美德协定严格 LOB 测试", "0% 股息须持股≥80%满12个月", "提交 W-8BEN / W-8BEN-E"],
+      "statutoryDividend": 0.3,
+      "dividendRates": {
+        "individual": 0.15,
+        "corpUnder10": 0.15,
+        "corp10To24": 0.05,
+        "corp25Plus": 0.05,
+        "corp80Plus": 0
+      },
+      "interestRate": 0,
+      "royaltyRate": 0,
+      "royaltyEquipmentRate": 0,
+      "requirements": [
+        "须通过美德协定严格 LOB 测试",
+        "0% 股息须持股≥80%满12个月",
+        "提交 W-8BEN / W-8BEN-E"
+      ],
       "articleId": "eu-us-dta-lob",
       "note": "美德协定利息与特许权使用费 0%。"
     },
     {
       "source": "US",
+      "recipient": "ES",
+      "statutoryDividend": 0.3,
+      "dividendRates": {
+        "individual": 0.15,
+        "corpUnder10": 0.15,
+        "corp10To24": 0.05,
+        "corp25Plus": 0.05,
+        "corp80Plus": 0
+      },
+      "interestRate": 0,
+      "royaltyRate": 0,
+      "royaltyEquipmentRate": 0,
+      "requirements": [
+        "核查受益所有人身份及利益限制条款（LOB）",
+        "申请 5% 股息税率的公司须直接持有至少 10% 的表决权股份",
+        "申请 0% 股息税率的公司须持有至少 80% 的表决权股份满 12 个月，并满足协定额外条件"
+      ],
+      "articleId": "eu-us-dta-lob",
+      "note": "美西协定下，普通利息与特许权使用费通常免征预提税。表中设备特许权使用费指设备相关专利等许可费，不含单纯设备租金。"
+    },
+    {
+      "source": "US",
       "recipient": "NL",
-      "statutoryDividend": 0.30,
-      "dividendRates": { "individual": 0.15, "corpUnder10": 0.15, "corp10To24": 0.05, "corp25Plus": 0.05, "corp80Plus": 0.00 },
-      "interestRate": 0.00,
-      "royaltyRate": 0.00,
-      "royaltyEquipmentRate": 0.00,
-      "requirements": ["严格 LOB（中资实控纯荷兰壳公司无法通过，会被重罚30%！）", "总部公司或积极贸易测试", "提交 W-8BEN-E"],
+      "statutoryDividend": 0.3,
+      "dividendRates": {
+        "individual": 0.15,
+        "corpUnder10": 0.15,
+        "corp10To24": 0.05,
+        "corp25Plus": 0.05,
+        "corp80Plus": 0
+      },
+      "interestRate": 0,
+      "royaltyRate": 0,
+      "royaltyEquipmentRate": 0,
+      "requirements": [
+        "严格 LOB（中资实控纯荷兰壳公司无法通过，会被重罚30%！）",
+        "总部公司或积极贸易测试",
+        "提交 W-8BEN-E"
+      ],
       "articleId": "eu-us-dta-lob",
       "note": "切忌中资直接借道荷兰纯壳公司投资美国，LOB 否决后税负反升至 30%。"
     },
     {
       "source": "US",
       "recipient": "IE",
-      "statutoryDividend": 0.30,
-      "dividendRates": { "individual": 0.15, "corpUnder10": 0.15, "corp10To24": 0.05, "corp25Plus": 0.05, "corp80Plus": 0.05 },
-      "interestRate": 0.00,
-      "royaltyRate": 0.00,
-      "royaltyEquipmentRate": 0.00,
-      "requirements": ["美爱协定 Art. 10 & Art. 23 LOB：公开发行爱尔兰 UCITS ETF 合规享 15% 内部股息预提", "爱尔兰向全球非美居民分红 0% 税且 0 美国遗产税敞口", "切记美国税务居民（RA）禁止买 UCITS 防 PFIC！"],
+      "statutoryDividend": 0.3,
+      "dividendRates": {
+        "individual": 0.15,
+        "corpUnder10": 0.15,
+        "corp10To24": 0.05,
+        "corp25Plus": 0.05,
+        "corp80Plus": 0.05
+      },
+      "interestRate": 0,
+      "royaltyRate": 0,
+      "royaltyEquipmentRate": 0,
+      "requirements": [
+        "美爱协定 Art. 10 & Art. 23 LOB：公开发行爱尔兰 UCITS ETF 合规享 15% 内部股息预提",
+        "爱尔兰向全球非美居民分红 0% 税且 0 美国遗产税敞口",
+        "切记美国税务居民（RA）禁止买 UCITS 防 PFIC！"
+      ],
       "articleId": "eu-us-ireland-ucits",
       "plannerId": "us-nra-ucits",
       "note": "全球非美居民买标普 500 指数 ETF（如 CSPX/VUAA）最经典的美爱跨境税务结构！"
@@ -354,7 +546,11 @@
   "changelog": [
     {
       "version": "v2.4.0 (2026-12-29)",
-      "jurisdictions": ["CN", "US", "EU"],
+      "jurisdictions": [
+        "CN",
+        "US",
+        "EU"
+      ],
       "highlights": [
         "新增第 11 个计算器「美国股权激励测算器（us-equity-comp）」：支持 RSU 归属 22%/37% 预扣补税缺口、ISO 行权与 2026 OBBBA 新 AMT（50% 递减率）零触发安全股数反推、以及 ESPP 合格 vs 非合格处置对比。",
         "/compare 新增第 5 标签「跨境税务居民与协定速判向导」：实时判定中（183天/6年）/美（SPT 加权与 F-1 183 天炒股 30% 警报）/英（183天与 4 年 FIG 新制）居民身份，并支持中/美 ↔ 英/法/德/荷/爱双边预提税率与 LOB/受益所有人清单一键速查。",
@@ -363,7 +559,11 @@
     },
     {
       "version": "v2.3.0 (2026-12-29)",
-      "jurisdictions": ["CN", "US", "EU"],
+      "jurisdictions": [
+        "CN",
+        "US",
+        "EU"
+      ],
       "highlights": [
         "专业百科由 73 篇扩容至 83 篇（42 条官方来源、50+ 张速查表），新增第六编《行业实务与企业全生命周期税务》（电商直播/MCN、软件集成电路六重优惠、建筑房开全流程、跨境出口 9810 离境即退税、创业持股平台与注销、28 号公告扣除凭证）及第五编《财税实操与稽查底稿》（企税 37 张表勾稽、个税汇算实操、财报稽查联动、20 项年度自查底稿）。",
         "/library 升级为专业学习与速查工作台：新增「速查表总汇（Tables Hub）」一键检索浏览全站 50+ 张税率与限额表、「个人书签收藏（localStorage 持久）」以及「180+ 易错坑点与红线速刷模式」。"
@@ -371,7 +571,10 @@
     },
     {
       "version": "v2.2.0 (2026-12-29)",
-      "jurisdictions": ["CN", "US"],
+      "jurisdictions": [
+        "CN",
+        "US"
+      ],
       "highlights": [
         "完成 2026 官方原始法规精准校准：美国联邦户主（HoH）全档位同步 IRS Rev. Proc. 2025-32 表 2，加州户主全档位同步 FTB 2026 Schedule Z，中国个人销售不足 2 年住房增值税征收率同步 2026-01-01 新规由 5% 下调至 3%。",
         "美国投资税引擎正式实现纽约州（NY / NYC）高收入 Benefit Recapture（AGI 超 107,650 美元按 50,000 美元线性回补）精确测算，并清晰展示回补明细。",
@@ -380,7 +583,9 @@
     },
     {
       "version": "v2.1.0 (2026-12-29)",
-      "jurisdictions": ["CN"],
+      "jurisdictions": [
+        "CN"
+      ],
       "highlights": [
         "上线「智能综合税收筹划评估器（cn-smart-diagnostic）」：融合收入结构与家庭/生活/经营支出（租房、购房、子女赡养、医疗捐赠、公积金/税优健康险/企业年金/个人养老金、公务车与办公场地），自动按收入层级分层推荐全套合法方案。",
         "高收入场景支持横向对比「现状基线」「个人抵扣满配」「真实独立业务转个体户」「小微公司最优薪红+合规公务车/办公支出」，并内置「公司名义买房 5 年持有与退出总账压力测试」及财税〔2008〕83号红线护盾。",
@@ -389,7 +594,11 @@
     },
     {
       "version": "v2.0.0 (2026-12-29)",
-      "jurisdictions": ["CN", "US", "EU"],
+      "jurisdictions": [
+        "CN",
+        "US",
+        "EU"
+      ],
       "highlights": [
         "知识库由 29 篇全面扩容为 72 篇体系化专业百科（34 条官方来源、44 张嵌入式税率/限额速查表），升级为“左侧分级目录树 + 右侧沉浸式全文阅读 + 检索流双模式”架构。",
         "中国税法扩至 32 篇：现行 18 个法定税种逐一独立成篇，增值税/企税/个税均按专题分章深写，新增《税收征管法》、2024 两高涉税司法解释（法释〔2024〕4号）与金税四期风控体系。",
@@ -399,7 +608,11 @@
     },
     {
       "version": "v1.0.0 (2026-12-28)",
-      "jurisdictions": ["CN", "US", "EU"],
+      "jurisdictions": [
+        "CN",
+        "US",
+        "EU"
+      ],
       "highlights": [
         "上线中国全 18 税种核心与细枝末节库，全面同步 2026年1月1日施行的《中华人民共和国增值税法》及《实施条例》新旧对比。",
         "内置中国个人全覆盖筹划引擎（年终奖盲区最优拆分、夫妻专项扣除、个人转个体户200万减半与一人公司平衡点、副业退补税、财产与境外FTC）。",

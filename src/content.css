@@ -21,7 +21,9 @@ dialog::backdrop{background:rgb(9 20 38 / .4);backdrop-filter:blur(3px)}
 .atlas-table tbody tr:last-child>*{border-bottom:0}
 .atlas-table tr:hover td{background:color-mix(in srgb,var(--soft) 60%,transparent)}
 .matrix{min-width:840px;table-layout:fixed}
-.matrix:is(.jurisdiction,.dta){min-width:1090px}
+.matrix.jurisdiction{min-width:1180px;overflow-wrap:anywhere}
+.matrix.jurisdiction :is(th,td){padding-inline:12px}
+.matrix.dta{min-width:1090px}
 .matrix.dta th:first-child{width:185px}
 .matrix.dta th:nth-child(3){width:15%}
 .matrix small{display:block;color:var(--muted);font-weight:400}

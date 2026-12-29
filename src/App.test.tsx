@@ -4,11 +4,14 @@ import { cleanup, configure, fireEvent, render, screen, within, waitFor } from '
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import App from './App'
-import { DataProvider } from './data'
+import { comparisons, DataProvider } from './data'
 import { searchLibrary } from './libraryIndex'
 import { library, sources } from './studioModel'
 import { chinaTaxCoverage, statutoryTaxes } from './libraryModules'
 import { matrices, plannerNames, wizardTab } from './catalog'
+import { reviewCards } from './reviewCards'
+
+const coverageStats = ['98 篇词条','71 张速查表','67 条官方来源']
 
 beforeAll(()=>{
   // jsdom lacks these layout and native dialog APIs.
@@ -64,15 +67,15 @@ it('opens global search and routes from a highlighted result to its calculator',
 
 it('opens the complete handbook with a navigable table of contents for the active article',async()=>{
   const user=visit('/library')
-  expect(library).toHaveLength(83)
-  expect(sources).toHaveLength(42)
+  expect(library).toHaveLength(98)
+  expect(sources).toHaveLength(67)
   const stats=document.querySelector('.library-stats')!.textContent
-  for(const count of ['83 篇词条','53 张速查表','42 条官方来源','11 个计算器']) expect(stats).toContain(count)
+  for(const count of [...coverageStats,'11 个计算器']) expect(stats).toContain(count)
   expect(statutoryTaxes).toHaveLength(18)
   expect(chinaTaxCoverage(library)).toBe('18/18')
   expect(chinaTaxCoverage(library.filter(e=>!e.taxType.startsWith('增值税')))).toBe('17/18')
   const tree=screen.getByRole('navigation',{name:'章节目录'})
-  expect([...tree.querySelectorAll('.volume>summary small')].map(n=>n.textContent)).toEqual(['39 篇','19 篇','15 篇','10 篇'])
+  expect([...tree.querySelectorAll('.volume>summary small')].map(n=>n.textContent)).toEqual(['45 篇','19 篇','21 篇','13 篇'])
   await user.click(within(tree).getByRole('button',{name:'全部展开'}))
   expect(tree.querySelectorAll('details:not([open])')).toHaveLength(0)
   expect([...tree.querySelectorAll('.topics button')].map(b=>b.getAttribute('title'))).toEqual(library.map(e=>e.title))
@@ -133,8 +136,8 @@ it('filters by status and tag and resets filters without losing the query',async
 it('filters the card stream and opens a full reader with both journal sides and tax adjustments',async()=>{
   const user=visit('/library')
   await user.click(screen.getByRole('button',{name:'检索流'}))
-  expect(document.querySelectorAll('.entry-card')).toHaveLength(83)
-  expect(document.querySelectorAll('.card-stream .bookmark-button')).toHaveLength(83)
+  expect(document.querySelectorAll('.entry-card')).toHaveLength(library.length)
+  expect(document.querySelectorAll('.card-stream .bookmark-button')).toHaveLength(library.length)
   await user.selectOptions(screen.getByLabelText('司法辖区'),'ACC')
   expect(document.querySelectorAll('.entry-card')).toHaveLength(19)
   await user.selectOptions(screen.getByLabelText('内容性质'),'会计分录')
@@ -148,16 +151,16 @@ it('filters the card stream and opens a full reader with both journal sides and 
   expect(screen.queryByRole('dialog')).toBeNull()
 })
 
-it('filters all 53 tables, highlights a bold cell and links to the original article and back',async()=>{
+it('filters all tables, highlights a bold cell and links to the original article and back',async()=>{
   const user=visit('/library?mode=tables')
   const hub=screen.getByRole('region',{name:'速查表总汇'})
   const tables=library.filter(e=>e.rateTable)
-  expect(hub.querySelectorAll('table.atlas-table')).toHaveLength(53)
+  expect(hub.querySelectorAll('table.atlas-table')).toHaveLength(tables.length)
   expect([...hub.querySelectorAll('tbody')].map(el=>el.rows.length)).toEqual(tables.map(e=>e.rateTable!.rows.length))
   expect([...hub.querySelectorAll('a')].map(a=>a.search)).toEqual(tables.map(e=>'?entry='+e.id))
   expect(hub.textContent).not.toContain('**')
   await user.selectOptions(screen.getByLabelText('司法辖区'),'T1')
-  expect(hub.querySelectorAll('table')).toHaveLength(25)
+  expect(hub.querySelectorAll('table')).toHaveLength(32)
   await user.selectOptions(screen.getByLabelText('内容性质'),'细枝末节')
   await user.selectOptions(screen.getByLabelText('实务标签'),'行业实务')
   expect(hub.querySelectorAll('table')).toHaveLength(5)
@@ -182,7 +185,7 @@ it('filters all 53 tables, highlights a bold cell and links to the original arti
   expect(screen.getByLabelText<HTMLInputElement>('搜索知识库').value).toBe('9810')
   await user.type(screen.getByLabelText('搜索知识库'),'x')
   await user.click(screen.getByRole('button',{name:'查看全部速查表'}))
-  expect(document.querySelectorAll('.tables-hub table')).toHaveLength(53)
+  expect(document.querySelectorAll('.tables-hub table')).toHaveLength(tables.length)
 })
 
 it('persists bookmarks from both title bars and filters all three modes, including removals',async()=>{
@@ -196,7 +199,7 @@ it('persists bookmarks from both title bars and filters all three modes, includi
   expect(bookmark(first.title).getAttribute('aria-pressed')).toBe('true')
   await user.click(screen.getByRole('button',{name:'检索流'}))
   await user.click(bookmark(second.title))
-  expect(document.querySelectorAll('.entry-card')).toHaveLength(83)
+  expect(document.querySelectorAll('.entry-card')).toHaveLength(library.length)
   expect(JSON.parse(localStorage.getItem(key)!)).toEqual([first.id,second.id])
   cleanup()
   const reader=visit('/library')
@@ -216,7 +219,7 @@ it('persists bookmarks from both title bars and filters all three modes, includi
   expect(localStorage.getItem(key)).toBe('[]')
   expect(screen.getByRole('status').textContent).toContain('尚未收藏')
   await reader.click(filter(0))
-  expect(document.querySelectorAll('.topics button')).toHaveLength(83)
+  expect(document.querySelectorAll('.topics button')).toHaveLength(library.length)
 })
 
 it('reviews the whole library independently of page filters and reads the selected source',async()=>{
@@ -225,23 +228,24 @@ it('reviews the whole library independently of page filters and reads the select
   const dialog=screen.getByRole('dialog',{name:'坑点速刷'})
   const click=(name:string)=>user.click(within(dialog).getByRole('button',{name}))
   const progress=()=>dialog.querySelector('.review-count')?.textContent
-  expect(progress()).toBe('1 / 175')
+  const totalCards=reviewCards(library).length
+  expect(progress()).toBe('1 / '+totalCards)
   expect(dialog.textContent).toContain('2026新法起征点与小规模优惠衔接')
   await click('上一条')
-  expect(progress()).toBe('175 / 175')
+  expect(progress()).toBe(totalCards+' / '+totalCards)
   await click('下一条')
   await user.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}')
-  expect(progress()).toBe('4 / 175')
+  expect(progress()).toBe('4 / '+totalCards)
   expect(dialog.querySelector('.review-redline')?.textContent).toBe('合规红线')
   expect(dialog.querySelector('p')?.textContent).toBe(library[0].complianceRedlines![0])
   await user.keyboard('{ArrowLeft}')
-  expect(progress()).toBe('3 / 175')
-  for(const [name,total] of [['中国税法',79],['中国会计',43],['美国',33],['欧洲跨境',20],['全部',175]] as const){
+  expect(progress()).toBe('3 / '+totalCards)
+  for(const [name,total] of [['中国税法',97],['中国会计',43],['美国',50],['欧洲跨境',28],['全部',totalCards]] as const){
     await click(name)
     expect(progress()).toBe('1 / '+total)
   }
   await click('随机一条')
-  expect(progress()).not.toBe('1 / 175')
+  expect(progress()).not.toBe('1 / '+totalCards)
   await user.keyboard('{Control>}k{/Control}')
   expect(screen.getAllByRole('dialog')).toHaveLength(1)
   fireEvent(dialog,new Event('cancel',{cancelable:true}))
@@ -317,12 +321,30 @@ it('keeps a knowledge edit in the local index and prepares an issue without send
   expect(screen.getByText('本地草稿')).toBeTruthy()
 })
 
+it('renders German and Spanish comparisons and intact US dollar amounts in the eight-column matrix',()=>{
+  visit('/compare?tab=jurisdiction')
+  const region=screen.getByRole('region',{name:'税制横向矩阵'})
+  expect(region.tabIndex).toBe(0)
+  const table=within(region).getByRole<HTMLTableElement>('table')
+  expect([...table.rows[0].cells].map(c=>c.textContent)).toEqual(
+    ['比较维度','中国','美国联邦','美国重点州 / 市','英国','法国','德国','西班牙'])
+  expect([...table.tBodies[0].rows].map(row=>[row.cells[6].textContent,row.cells[7].textContent]))
+    .toEqual(comparisons.jurisdictionMatrix.map(row=>[row.de,row.es]))
+  const usColumns=[...table.tBodies[0].rows].flatMap(row=>[row.cells[2].textContent,row.cells[3].textContent]).join(' ')
+  for(const amount of ['$16,100','$32,200','$290,000','$1M','$4M','$2.65M','$15M','$60,000','$7.35M','$3.076M','$3M']){
+    expect(usColumns).toContain(amount)
+  }
+})
+
 it('keeps all four comparison tables accessible and links the UCITS flow',async()=>{
   const user=visit('/compare')
   for(const tab of matrices){
     await user.click(screen.getByRole('link',{name:tab.name}))
     expect(screen.getAllByRole('columnheader')).toHaveLength(Object.keys(tab.fields).length)
-    if(tab.id==='dta') expect(screen.getByRole('link',{name:/UCITS/}).getAttribute('href')).toContain('us-nra-ucits')
+    if(tab.id==='dta'){
+      expect(screen.getAllByRole('rowheader')).toHaveLength(12)
+      expect(screen.getByRole('link',{name:/UCITS/}).getAttribute('href')).toContain('us-nra-ucits')
+    }
   }
   const tabs=within(screen.getByRole('navigation',{name:'对比主题'})).getAllByRole('link')
   expect(tabs).toHaveLength(5)
@@ -331,10 +353,39 @@ it('keeps all four comparison tables accessible and links the UCITS flow',async(
   expect(screen.getByRole('heading',{name:'多国税务居民速判'})).toBeTruthy()
 })
 
+it('opens the third Home portal and indexes compliance in global search',async()=>{
+  const user=visit()
+  const portals=within(screen.getByRole('region',{name:'主要入口'})).getAllByRole('link')
+  expect(portals).toHaveLength(3)
+  expect(portals[2].getAttribute('href')).toBe('/compliance')
+  expect(portals[2].querySelector('img')?.getAttribute('src')).toBe('/art/shield.svg')
+  await user.click(portals[2])
+  expect(await screen.findByRole('button',{name:/一键判断合规风险/})).toBeTruthy()
+  expect(screen.getByRole('heading',{name:'合规风险预判'})).toBeTruthy()
+  expect(screen.getByRole('link',{name:'合规预判'}).getAttribute('aria-current')).toBe('page')
+  await user.keyboard('{Control>}k{/Control}')
+  const dialog=screen.getByRole('dialog')
+  for(const term of ['合规','风险','稽查','红线','5472','FBAR','720','3916','离境税','私卡']){
+    fireEvent.change(within(dialog).getByRole('textbox'),{target:{value:term}})
+    expect(dialog.querySelector('a[href="/compliance"]')?.textContent).toContain('合规风险预判')
+  }
+})
+
+it('supports report library id links and resets the alias on navigation',async()=>{
+  const user=visit('/library?id=us-state-wa')
+  expect(screen.getByRole('article').querySelector('h2')?.textContent).toBe(library.find(e=>e.id==='us-state-wa')!.title)
+  await user.click(screen.getByRole('button',{name:/下一章/}))
+  expect(screen.getByRole('article').querySelector('h2')?.textContent).toBe(library.find(e=>e.id==='us-state-de')!.title)
+})
+
 it('features the smart diagnostic on the home page and as the first of six Chinese tools',async()=>{
   const user=visit()
   const portalStats=screen.getByRole('link',{name:/财税专业知识库/}).textContent
-  for(const count of ['83 篇词条','53 张速查表','42 条官方来源']) expect(portalStats).toContain(count)
+  for(const count of coverageStats) expect(portalStats).toContain(count)
+  for(const hint of ['法定 18 税种 100% 独立成章','美国联邦全税种 + 7 重点州（CA/NY/TX/FL/WA/DE/NV）','英・法・德・西个人全税种与跨境协定']){
+    expect(screen.getByText(hint)).toBeTruthy()
+  }
+  expect(screen.getByRole('contentinfo').textContent).toContain('所有数据、法条整理与判断仅供学习研究参考，实务落地必须经执业税务师、注册会计师或税法律师独立判断，绝不可直接作为合规准绳。')
   expect(screen.getByText(/6 项个税及小微优惠/)).toBeTruthy()
   const shortcut=screen.getByRole('link',{name:'智能综合评估'})
   const portal=screen.getByRole('link',{name:/税收筹划计算器.*智能综合评估/})
@@ -345,7 +396,7 @@ it('features the smart diagnostic on the home page and as the first of six Chine
   const tools=()=>within(screen.getByRole('navigation',{name:'选择计算工具'})).getAllByRole('link')
   expect(Object.keys(plannerNames)).toHaveLength(11)
   expect(screen.getByText(/11 个计算器均在浏览器本地运行/)).toBeTruthy()
-  for(const count of ['83 篇词条','53 张速查表','42 条官方来源']) expect(screen.getByRole('link',{name:count})).toBeTruthy()
+  for(const count of coverageStats) expect(screen.getByRole('link',{name:count})).toBeTruthy()
   expect(tools()).toHaveLength(6)
   expect(tools()[0].getAttribute('aria-current')).toBe('page')
   await user.click(screen.getByRole('link',{name:/美国投资专项/}))
@@ -399,6 +450,9 @@ it('updates all four withholding rows, eligibility checks and related resources 
   await choose('主体与持股比例','corp80Plus')
   expect(cells('股息')).toEqual(['30%','0%','30 个百分点'])
   expect(screen.getAllByRole('checkbox',{name:/LOB/,checked:false}).length).toBeGreaterThan(0)
+  await choose('收款方居民国','ES')
+  expect(screen.getByRole('option',{name:'西班牙',selected:true})).toBeTruthy()
+  expect(cells('股息')[1]).toBe('0%')
   await choose('收款方居民国','IE')
   expect(cells('股息')[1]).toBe('5%')
   expect(screen.getByRole('link',{name:'相关百科词条'}).getAttribute('href')).toBe('/library?entry=eu-us-ireland-ucits')
@@ -411,6 +465,12 @@ it('updates all four withholding rows, eligibility checks and related resources 
   expect(cells('特许权使用费')).toEqual(['10%','10%','持平'])
   expect(cells('设备特许权使用费')).toEqual(['10%','6%','4 个百分点'])
   expect(screen.getByRole('checkbox',{name:/受益所有人/})).toBeTruthy()
+  await choose('收款方居民国','DE')
+  expect(screen.getByRole('option',{name:'德国',selected:true})).toBeTruthy()
+  expect(cells('设备特许权使用费')[1]).toBe('6%')
+  await choose('收款方居民国','ES')
+  expect(cells('设备特许权使用费')[1]).toBe('10%')
+  expect(screen.getByRole('checkbox',{name:/365/})).toBeTruthy()
   await choose('收款方居民国','US')
   await choose('所得来源国','US')
   expect(screen.getByLabelText<HTMLSelectElement>('收款方居民国').value).toBe('CN')
@@ -492,6 +552,19 @@ it('finds equity and residency tools by their English abbreviations', async()=>{
   await user.type(input,'SPT')
   await user.click(screen.getByRole('link',{name:/跨境居民与协定速判向导/}))
   expect(screen.getByRole('heading',{name:'双边协定预提税速查'})).toBeTruthy()
+})
+
+it.each([
+  ['ca','CA'], ['ny-nyc','NYC'], ['wa','WA'], ['fl','FL'], ['tx','TX'], ['de','DE'], ['nv','NV'],
+])('opens the investment planner with the correct location from us-state-%s',async(slug,state)=>{
+  const user=visit('/library?entry=us-state-'+slug)
+  const link=within(screen.getByRole('article')).getByRole('link',{name:'联邦与州投资税'})
+  expect(link.getAttribute('href')).toBe('/planners?tool=us-invest-tax&state='+state)
+  await user.click(link)
+  const location=await screen.findByLabelText<HTMLSelectElement>('税务居民所在地')
+  expect(location.value).toBe(state)
+  expect([...location.options].map(o=>o.value).sort()).toEqual(['CA','DE','FL','NV','NY','NYC','TX','WA'])
+  expect(screen.getByText(state+' 合计税负')).toBeTruthy()
 })
 
 it('itemizes NY recapture only when due and keeps NYC tax separate',async()=>{

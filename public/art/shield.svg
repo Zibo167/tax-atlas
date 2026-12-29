@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 165" fill="none" stroke="#183459" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <pattern id="etch" width="3" height="3" patternUnits="userSpaceOnUse">
+      <path d="M-1 1L1-1M0 3L3 0M2 4L4 2" stroke-width=".65"/>
+    </pattern>
+    <pattern id="bars" width="2.6" height="3" patternUnits="userSpaceOnUse">
+      <path d="M1 0V3" stroke-width="1.1"/>
+    </pattern>
+    <path id="crest" d="M110 11Q133 28 164 30C164 87 156 117 110 143C64 117 56 87 56 30Q87 28 110 11Z"/>
+    <g id="leaf" fill="url(#etch)" stroke-width="1.2">
+      <path d="M0 0Q-14-5-16-23Q-2-19 0 0ZM-13-19L0 0"/>
+      <path d="M1 0Q2-17 13-22Q15-9 1 0ZM11-17L1 0"/>
+    </g>
+    <g id="laurel">
+      <path d="M95 139Q29 125 33 62" stroke-width="2"/>
+      <use href="#leaf" transform="translate(34 78) rotate(4) scale(.8)"/>
+      <use href="#leaf" transform="translate(39 94) rotate(-16)"/>
+      <use href="#leaf" transform="translate(48 110) rotate(-33)"/>
+      <use href="#leaf" transform="translate(62 123) rotate(-46)"/>
+      <use href="#leaf" transform="translate(80 133) rotate(-63)"/>
+    </g>
+  </defs>
+  <g stroke-width=".7">
+    <circle cx="110" cy="81" r="69" stroke-dasharray="2 4"/>
+    <path d="M18 143H202M28 146H192M40 149H180M54 152H166M70 155H150M26 39H36M31 34V44M182 44H192M187 39V49"/>
+  </g>
+  <use href="#laurel"/>
+  <use href="#laurel" transform="translate(220) scale(-1 1)"/>
+  <use href="#crest" fill="url(#bars)" stroke-width="2.6"/>
+  <use href="#crest" transform="translate(8.8 6.2) scale(.92)" fill="#fbfaf6" stroke-width="2"/>
+  <use href="#crest" transform="translate(17.6 12.3) scale(.84)" stroke-dasharray="1 4" stroke-width="2"/>
+  <use href="#crest" transform="translate(25.3 17.7) scale(.77)" fill="url(#etch)" stroke-width="2"/>
+  <path d="M110 27V128Q151 104 151 41Q131 41 110 27Z" fill="url(#bars)"/>
+  <circle cx="110" cy="73" r="30" fill="#fbfaf6" stroke-width="2"/>
+  <circle cx="110" cy="73" r="26.5"/>
+  <path fill="#183459" d="M89 73L95 67L105 76L125 55L130 60L105 91Z"/>
+</svg>

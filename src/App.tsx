@@ -9,12 +9,14 @@ import Compare from './Compare'
 import { useData } from './data'
 
 const Planners=lazy(()=>import('./Planners'))
+const Compliance=lazy(()=>import('./Compliance'))
 const Studio=lazy(()=>import('./Studio'))
 
 const headings:Record<string,[string,string]>={
   '/library':['Encyclopedia','财税百科'],
   '/compare':['Comparative Tables','多国与跨境对比'],
   '/planners':['Tax Planners','税收筹划计算器'],
+  '/compliance':['Compliance Radar','合规风险预判'],
   '/studio':['Policy Studio','政策工作台'],
 }
 const mainSite=<a href="https://zibo-zhou.top" className="backlink"><ArrowLeft size={15}/> zibo-zhou.top</a>
@@ -81,6 +83,7 @@ function App(){
           <Route path="/library" element={<Library/>}/>
           <Route path="/compare" element={<Compare/>}/>
           <Route path="/planners" element={<Planners/>}/>
+          <Route path="/compliance" element={<Compliance/>}/>
           <Route path="/studio" element={<Studio/>}/>
           <Route path="*" element={<div className="empty"><h1>页面未找到</h1><Link to="/" className="btn mt-4">返回概览</Link></div>}/>
         </Routes>
@@ -88,9 +91,9 @@ function App(){
     </main>
     <footer className="wrap site-end">
       <span>© TaxAtlas · 寰宇财税库</span>
-      <span>仅供学习与测算参考，请以官方文件为准。</span>
       <Link to="/studio?tab=sources">官方来源</Link>
       <Link to="/studio?tab=changelog">更新日志</Link>
+      <p>所有数据、法条整理与判断仅供学习研究参考，实务落地必须经执业税务师、注册会计师或税法律师独立判断，绝不可直接作为合规准绳。</p>
     </footer>
     {palette&&<Overlay title="全站搜索" close={()=>setPalette(false)}><SearchBox close={()=>setPalette(false)}/></Overlay>}
   </>

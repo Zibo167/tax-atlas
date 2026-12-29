@@ -142,7 +142,7 @@ export default function Library() {
   const [toolbarHidden, setToolbarHidden] = useState(false)
   const { entries } = useData()
   const saved = useBookmarks(entries)
-  const value = (key: string) => params.get(key) ?? ''
+  const value = (key: string) => params.get(key) ?? (key === 'entry' ? params.get('id') : null) ?? ''
   const query = value('q').trim()
   const tier = value('tier')
   const onlyBookmarks = value('bookmarks') === '1'
@@ -170,6 +170,7 @@ export default function Library() {
 
   function updatedParams(changes: Record<string, string>) {
     const next = new URLSearchParams(params)
+    if ('entry' in changes) next.delete('id')
     for (const [key, v] of Object.entries(changes)) {
       if (v) next.set(key, v)
       else next.delete(key)

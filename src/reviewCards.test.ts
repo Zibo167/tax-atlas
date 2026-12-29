@@ -4,8 +4,8 @@ import { library } from './studioModel'
 
 it('keeps pitfalls and redlines with their source chapters in reading order', () => {
   const cards = reviewCards(library)
-  expect(cards).toHaveLength(175)
-  expect(cards.filter(card => card.redline)).toHaveLength(16)
+  expect(cards).toHaveLength(218)
+  expect(cards.filter(card => card.redline)).toHaveLength(32)
   expect(cards.map(card => card.entry.id)).toEqual(library.flatMap(entry =>
     [...entry.nuancesAndPitfalls, ...entry.complianceRedlines ?? []].map(() => entry.id)))
   expect(cards.map(({ redline, label, body }) => redline ? body : '【' + label + '】' + body))
@@ -13,11 +13,11 @@ it('keeps pitfalls and redlines with their source chapters in reading order', ()
 })
 
 it('uses the handbook jurisdictions, with federal and state cards together', () => {
-  expect(reviewCards(library, 'T1')).toHaveLength(79)
+  expect(reviewCards(library, 'T1')).toHaveLength(97)
   expect(reviewCards(library, 'ACC')).toHaveLength(43)
-  expect(reviewCards(library, 'T4')).toHaveLength(20)
+  expect(reviewCards(library, 'T4')).toHaveLength(28)
   const us = reviewCards(library, 'US')
-  expect(us).toHaveLength(33)
+  expect(us).toHaveLength(50)
   expect(new Set(us.map(card => card.entry.tier))).toEqual(new Set(['T2', 'T3']))
 })
 

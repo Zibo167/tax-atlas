@@ -1,9 +1,9 @@
-import { ArrowRight, CheckCircle2, ChevronRight, Radar, Landmark, BookOpen, Calculator, Globe2, Building2, BookOpenText } from 'lucide-react'
+import { ArrowRight, CheckCircle2, ChevronRight, Radar, Landmark, BookOpen, Calculator, Globe2, Building2, BookOpenText, ShieldCheck } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { defaultCnPlanner, plannerCount, plannerNames } from './catalog'
 import { daysLeft, sources, useData } from './data'
 import { tableEntries } from './libraryIndex'
-import { chinaTaxCoverage, libraryModules, moduleId } from './libraryModules'
+import { chinaTaxHint, libraryModules, moduleId } from './libraryModules'
 import { SearchBox } from './Search'
 
 export default function Home(){
@@ -11,12 +11,13 @@ export default function Home(){
   const cards=[
     {label:'财税专业知识库',text:[`${entries.length} 篇词条 · ${tableEntries(entries).length} 张速查表`,`${sources.length} 条官方来源`],to:'/library',cta:'进入知识库',art:'codex',Icon:BookOpen},
     {label:'税收筹划计算器',text:[`${plannerCount} 个计算器 · 本地测算`,'中国个人与美国投资'],to:'/planners?tool='+defaultCnPlanner,cta:'开始'+plannerNames[defaultCnPlanner],art:'balance',Icon:Calculator},
+    {label:'合规风险预判',text:['14 类身份 · 15 个地区','仅供参考，实务须专业复核'],to:'/compliance',cta:'开始合规自查',art:'shield',Icon:ShieldCheck},
   ]
   const topics={
-    T1:{hint:`法定税种覆盖 ${chinaTaxCoverage(entries)}`,Icon:Landmark},
+    T1:{hint:chinaTaxHint(entries),Icon:Landmark},
     ACC:{hint:'企业会计准则、分录与纳税调整',Icon:BookOpenText},
-    US:{hint:'个人申报、投资与州税',Icon:Building2},
-    T4:{hint:'税收协定、跨境投资与申报',Icon:Globe2},
+    US:{hint:'美国联邦全税种 + 7 重点州（CA/NY/TX/FL/WA/DE/NV）',Icon:Building2},
+    T4:{hint:'英・法・德・西个人全税种与跨境协定',Icon:Globe2},
   }
   const policies=[...cn.expiringPolicies].sort((a,b)=>a.effectiveTo.localeCompare(b.effectiveTo))
   const first=policies[0]
@@ -32,7 +33,7 @@ export default function Home(){
       </div>
       <img src="/art/atlas.svg" className="engraving hero-art" alt="经纬地球仪与古典柱廊版画" fetchPriority="high"/>
     </section>
-    <section className="portals grid md:grid-cols-2 gap-5" aria-label="主要入口">
+    <section className="portals grid md:grid-cols-3 gap-5" aria-label="主要入口">
       {cards.map(({label,text,to,art,cta,Icon})=><Link key={to} to={to} className="portal surface">
         <div><h2><Icon size={23}/>{label}</h2>
           <p>{text[0]}<span>{text[1]}</span></p><span className="cta">{cta} <ArrowRight size={17}/></span>

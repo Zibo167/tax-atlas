@@ -15,7 +15,7 @@
 }
 .cr-notice strong,.cr-notice svg{color:var(--amber)}
 .cr-notice svg{margin-top:2px}
-.cr-banner{position:sticky;top:var(--mast);z-index:5;box-shadow:0 4px 0 var(--paper)}
+.cr-banner{box-shadow:var(--shadow)}
 .cr-setup,.cr-verdict,.cr-finding{box-shadow:var(--shadow)}
 .cr-setup{margin-top:18px}
 .cr-examples,.cr-step,.cr-line,.cr-date,.cr-confirm,.cr-confirm p,.cr-export,.cr-counts,.cr-outcome,

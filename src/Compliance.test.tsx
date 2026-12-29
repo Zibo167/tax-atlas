@@ -146,7 +146,7 @@ it('accepts share links without treating them as consent and exposes a selectabl
   expect(document.querySelector('.cr-report')).toBeNull()
 })
 
-it('uses light and dark theme colors, keeps the notice sticky and folds only on screen for A4 printing',async()=>{
+it('uses light and dark theme colors, keeps the top notice visible and folds only on screen for A4 printing',async()=>{
   // Vitest stubs CSS module imports. Exercise the production selectors in jsdom.
   const baseStyles = readFileSync('src/index.css','utf8')
   const styles = readFileSync('src/compliance.css','utf8')
@@ -158,7 +158,7 @@ it('uses light and dark theme colors, keeps the notice sticky and folds only on 
     await user.click(evaluate())
     const notice = document.querySelector('.cr-banner')!
     const verdict = document.querySelector('.cr-verdict')!
-    expect(getComputedStyle(notice).position).toBe('sticky')
+    expect(getComputedStyle(notice).display).toBe('flex')
     const light = getComputedStyle(notice).backgroundColor
     const signal = getComputedStyle(verdict).borderTopColor
     document.documentElement.dataset.theme='dark'

@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build && node -e \"require('node:fs').copyFileSync('dist/index.html', 'dist/404.html')\"",
     "test": "vitest run",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "deploy": "npm run build && cf deploy ./dist"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",

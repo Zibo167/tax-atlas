@@ -33,9 +33,9 @@ export default function UsEquity({ rules }: { rules: UsRules }) {
   const [params, setParams] = useSearchParams()
   const mode = modes.find(([id]) => id === params.get('mode'))?.[0] ?? 'rsu'
   // Keep edits local and independent while switching between awards.
-  const rsu = useScenario(rsuExample)
-  const iso = useScenario(isoExample)
-  const espp = useScenario(esppExample)
+  const rsu = useScenario(rsuExample,'rsu')
+  const iso = useScenario(isoExample,'iso')
+  const espp = useScenario(esppExample,'espp')
   function choose(id: string) {
     const next = new URLSearchParams(params)
     next.set('mode', id)

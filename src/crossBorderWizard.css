@@ -1,3 +1,23 @@
+.dta-filters{display:grid;grid-template-columns:1fr 1fr 2fr auto auto;align-items:end;gap:14px;margin-top:20px;padding:16px 20px}
+.dta-filters label{display:grid;gap:6px;min-width:0;color:var(--muted);font-size:13px}
+.dta-filters :is(input,select){min-width:0;width:100%;height:40px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:14px}
+.dta-filters :is(.cta,.btn){min-height:40px}
+.dta-filters .cta{justify-self:end;color:var(--green)}
+.dta-filters .cta:hover{text-decoration:underline}
+.dta-empty{text-align:center;color:var(--muted);padding:32px 16px}
+#treaty-title{scroll-margin-top:100px}
+@media(max-width:920px){
+  .dta-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px}
+  .dta-query{grid-column:1/-1}
+  .dta-filters :is(input,select){font-size:16px}
+  .dta-filters .btn{justify-self:start}
+  .dta-filters .cta{font-size:13px;gap:4px}
+}
+@media(max-width:480px){
+  .dta-filters{grid-template-columns:minmax(0,1fr) auto}
+  .dta-filters .cta{font-size:12px}
+  .dta-filters .btn{padding-inline:10px}
+}
 .wizard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
 .wizard-panel{padding:clamp(18px,2vw,28px);font-size:14px;box-shadow:var(--shadow)}
 .wizard-panel :is(h2,h3),.wizard-row,.wizard-toggle,.wizard-links,.wizard-checks label,.wizard-warning{display:flex;align-items:center;gap:9px}

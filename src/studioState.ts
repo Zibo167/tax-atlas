@@ -31,25 +31,36 @@ function restoreCnPatch(patch: Drafts['cn'], savedIds = previousCnPolicies, rule
 function readDrafts() {
   try {
     const raw = localStorage.getItem(storageKey)
-    if (!raw) return { drafts: empty, storageError: null }
-    const drafts: Drafts & { cnPolicyIds?: string[]; cnRulesVersion?: string } = JSON.parse(raw)
+    if (raw === null) return { drafts: empty, storageError: null, raw, blocked:false }
+    const warnings: string[] = []
+    const drafts: Drafts & { cnPolicyIds?: string[]; cnRulesVersion?: string; usRulesVersion?: string; cnTaxYear?: number; usTaxYear?: number } = JSON.parse(raw)
     for (const region of ['cn', 'us'] as const) {
       const patch = drafts[region]
       if (!patch || Array.isArray(patch) || typeof patch !== 'object') throw new Error('无效的规则草稿')
+      // Legacy unversioned drafts belong to the original 2026 dataset.
+      const version = drafts[`${region}RulesVersion`]
+      const year = drafts[`${region}TaxYear`] ?? 2026
+      const rules = baseline[region]
+      if (Object.keys(patch).length && (year !== rules.taxYear || (version !== undefined && version !== rules.version))) {
+        warnings.push(region.toUpperCase() + ' 用户自定义参数版本或期间不兼容（' + year + ' 年 · ' + (version ?? '旧版') +
+          '），已改用站内内置 ' + rules.id + ' · ' + rules.version + '，原记录未覆盖。')
+        drafts[region] = {}
+        continue
+      }
       if (region === 'cn') drafts.cn = restoreCnPatch(patch, drafts.cnPolicyIds, drafts.cnRulesVersion)
       activeRules(region, drafts[region])
     }
     if (!Array.isArray(drafts.entries)) throw new Error('无效的词条草稿')
     drafts.entries.forEach(validateEntry)
     if (new Set(drafts.entries.map(e => e.id)).size !== drafts.entries.length) throw new Error('重复的词条 ID')
-    return { drafts: { cn: drafts.cn, us: drafts.us, entries: drafts.entries }, storageError: null }
+    return { drafts: { cn: drafts.cn, us: drafts.us, entries: drafts.entries }, storageError: warnings.join(" ") || null, raw, blocked: !!warnings.length }
   } catch {
-    return { drafts: empty, storageError: '无法读取本地草稿，已加载本站整理版。请在编辑前检查浏览器存储。' }
+    return { drafts: empty, raw:null, blocked:true, storageError: '无法读取本地草稿，已加载本站整理版。请在编辑前检查浏览器存储。' }
   }
 }
 
 export function useAtlasState() {
-  const [{ drafts, storageError }, setState] = useState(readDrafts)
+  const [{ drafts, storageError, raw, blocked }, setState] = useState(readDrafts)
   useEffect(() => {
     const sync = (event: StorageEvent) => {
       if (event.key === storageKey || event.key === null) setState(readDrafts())
@@ -59,10 +70,20 @@ export function useAtlasState() {
   }, [])
 
   function commit(next: Drafts) {
-    let error = null
-    try { localStorage.setItem(storageKey, JSON.stringify({ ...next, cnPolicyIds, cnRulesVersion: baseline.cn.version })) }
-    catch { error = '浏览器存储不可用或已满。本次修改仅在当前页面生效，请在离开前导出。' }
-    setState({ drafts: next, storageError: error })
+    try {
+      if (blocked || localStorage.getItem(storageKey) !== raw) {
+        const notice = storageError || '本地记录已变化，原记录未覆盖。'
+        setState({drafts:next, raw, blocked:true, storageError:notice.includes('仅在当前页面') ? notice : notice + ' 修改仅在当前页面生效。'})
+        return
+      }
+      const serialized = JSON.stringify({ ...JSON.parse(raw ?? '{}'), ...next, cnPolicyIds,
+        cnRulesVersion:baseline.cn.version, usRulesVersion:baseline.us.version,
+        cnTaxYear:baseline.cn.taxYear, usTaxYear:baseline.us.taxYear })
+      localStorage.setItem(storageKey, serialized)
+      setState({drafts:next, storageError:null, raw:serialized, blocked:false})
+    } catch {
+      setState({drafts:next, raw, blocked:false, storageError:'浏览器存储不可用或已满。本次修改仅在当前页面生效，请在离开前导出。'})
+    }
   }
   function editRule(region: Region, path: string, value: Scalar) {
     const next = withParameter(region, drafts[region], path, value)

@@ -1,0 +1,162 @@
+{
+  "version": "CN-OWNER-2026.1",
+  "taxYear": 2026,
+  "employeeCap": 300,
+  "assetCapYuan": 50000000,
+  "reserveRate": 0.1,
+  "reserveThreshold": 0.5,
+  "rules": [
+    {
+      "key": "profit",
+      "id": "owner-profit",
+      "sourceId": "cn-company-law-2024",
+      "subject": "境内有限公司",
+      "use": "补亏、公积与分配上限 L",
+      "exclusions": "未测跨年留存、任意公积决议和违法分配责任",
+      "tests": [
+        "O03",
+        "O05",
+        "V18"
+      ]
+    },
+    {
+      "key": "cit",
+      "id": "owner-cit",
+      "sourceId": "cn-cit-law",
+      "subject": "境内居民企业",
+      "use": "税务调整后非负税基与标准税率",
+      "exclusions": "不替代汇算清缴、亏损台账或其他税收优惠",
+      "tests": [
+        "O02",
+        "O05",
+        "V20"
+      ]
+    },
+    {
+      "key": "small",
+      "id": "owner-small",
+      "sourceId": "cn-2023-12",
+      "subject": "非限制和禁止行业小型微利企业",
+      "use": "300 万、300 人、5000 万及减按 25% 计入 × 20%",
+      "exclusions": "按全年季度平均人数（含劳务派遣）与资产核定，非预缴结论",
+      "tests": [
+        "O02",
+        "V19",
+        "V20"
+      ]
+    },
+    {
+      "key": "cost",
+      "id": "owner-cost",
+      "sourceId": "cn-cit-regulations",
+      "subject": "雇佣股东的居民企业",
+      "use": "合理工资与单位法定缴费扣除",
+      "exclusions": "超标、未实际发生和非任职报酬另核",
+      "tests": [
+        "O01",
+        "V14",
+        "V15"
+      ]
+    },
+    {
+      "key": "pay",
+      "id": "owner-pay",
+      "sourceId": "cn-sta-2009-3",
+      "subject": "实际任职受雇股东",
+      "use": "薪酬真实性、制度及合理性",
+      "exclusions": "不得以分红改名替代实际任职薪酬",
+      "tests": [
+        "O01",
+        "V15",
+        "V19"
+      ]
+    },
+    {
+      "key": "salary",
+      "id": "owner-salary",
+      "sourceId": "cn-iit-law",
+      "subject": "居民个人",
+      "use": "工资年度增量税 S，年减除 6 万及七级税率",
+      "exclusions": "不含单独计税奖金和月度预扣时差",
+      "tests": [
+        "O02",
+        "V15",
+        "V20"
+      ]
+    },
+    {
+      "key": "dividend",
+      "id": "owner-dividend",
+      "sourceId": "cn-iit-law",
+      "subject": "非上市有限公司居民自然人股东",
+      "use": "股息红利毛额 × 20%",
+      "exclusions": "不含上市股票、非居民与协定待遇",
+      "tests": [
+        "O02",
+        "V16",
+        "V20"
+      ]
+    },
+    {
+      "key": "withholding",
+      "id": "owner-withholding",
+      "sourceId": "cn-sta-2018-61",
+      "subject": "支付股息的扣缴义务人",
+      "use": "支付时按次代扣，毛分红含代扣税",
+      "exclusions": "不生成扣缴申报表",
+      "tests": [
+        "O02",
+        "V16"
+      ]
+    },
+    {
+      "key": "personal",
+      "id": "owner-personal",
+      "sourceId": "cn-2006-10",
+      "subject": "实际缴付的职工",
+      "use": "个人专项扣除，公积金税前限额",
+      "exclusions": "公积金双方各限 12%，基数限工作地上年职工月均工资 3 倍并核当地标准，超额另核",
+      "tests": [
+        "O06",
+        "V19"
+      ]
+    },
+    {
+      "key": "social",
+      "id": "owner-social",
+      "sourceId": "cn-social-security-law",
+      "subject": "境内参保企业与职工",
+      "use": "单位缴费与个人代扣分列",
+      "exclusions": "各险种、基数上下限及地区费率须另核",
+      "tests": [
+        "O01",
+        "V15",
+        "V19"
+      ]
+    },
+    {
+      "key": "fundOld",
+      "id": "owner-fundOld",
+      "sourceId": "cn-hpf-2019",
+      "subject": "缴存单位及职工",
+      "use": "2026 年 9 月 19 日及以前的公积金缴存",
+      "exclusions": "具体基数比例按当地和期间核实，新入职另核",
+      "tests": [
+        "O06",
+        "V19"
+      ]
+    },
+    {
+      "key": "fund",
+      "id": "owner-fund",
+      "sourceId": "cn-hpf-2026",
+      "subject": "缴存单位及职工",
+      "use": "2026 年 9 月 20 日起公积金缴存",
+      "exclusions": "不得超国家规定最高缴存比例，地方标准、降缴缓缴另核",
+      "tests": [
+        "O06",
+        "V19"
+      ]
+    }
+  ]
+}

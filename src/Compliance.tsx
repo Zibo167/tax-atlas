@@ -10,8 +10,9 @@ import {
   regionLabels, regionOf, severityOrder, validDate,
   type AssessmentScope, type ComplianceAssessment, type ComplianceInput, type RiskFinding, type Severity,
 } from './engines/complianceEngine'
-import { complianceHash, presets, readComplianceParams } from './complianceParams'
+import { complianceHash, identityGroups, presets, readComplianceParams } from './complianceParams'
 import { assessmentContext, copyComplianceReport, findingReferences, printComplianceReport } from './complianceReport'
+import { scopeLabels, scopeOf } from './scope'
 import './compliance.css'
 
 const years = [[2025,'及以前 · 追溯'],[2026,'新法生效'],[2027,'优惠到期'],[2028,'及以后 · 过渡']] as const
@@ -30,6 +31,8 @@ function Step({number, title, icon:Icon}:{number:string; title:string; icon:Luci
 function Setup({input, update, draftDate, editDate}:{
   input:AssessmentScope; update:(next:ComplianceInput)=>void; draftDate?:string; editDate:(value:string)=>void
 }) {
+  const scope = scopeOf('/compliance',new URLSearchParams(useLocation().search))
+  const groups = identityGroups(scope)
   const identity = identities.find(i => i.id === input.identity)!
   const crossBorder = regionOf(identity.id) !== regionOf(input.jurisdiction)
   const options = availableScenarios(input)
@@ -48,7 +51,7 @@ function Setup({input, update, draftDate, editDate}:{
             const switchRegion = regionOf(identity.id) !== regionOf(next.id) && regionOf(input.jurisdiction) !== regionOf(next.id)
             update({...input, identity:next.id, jurisdiction:switchRegion ? defaultJurisdiction(next.id) : input.jurisdiction})
           }}>
-            {['个人身份','企业与经营主体'].map(group => <optgroup key={group} label={group}>
+            {groups.map(group => <optgroup key={group} label={group}>
               {identities.filter(i => i.group === group).map(i => <option key={i.id} value={i.id}>{i.label}</option>)}
             </optgroup>)}
           </select>
@@ -149,6 +152,7 @@ function Finding({item, visible, expanded, toggle}:{
 function ExportTools({report}:{report:ComplianceAssessment}) {
   const [fallback,setFallback] = useState<string>()
   return <div className="cr-export">
+    <p className="share-notice">打印和复制会包含已选身份、地区、期间、场景和核查结果，分享前请确认范围。</p>
     <button className="btn" onClick={printComplianceReport}><Printer size={16}/>打印 / 导出 PDF 底稿</button>
     <button className="btn" onClick={async()=>setFallback(await copyComplianceReport(report))}>
       <ClipboardCopy size={16}/>复制 Markdown 报告
@@ -217,6 +221,7 @@ function Report({report}:{report:ComplianceAssessment}) {
 export default function Compliance() {
   const {search,hash} = useLocation()
   const navigate = useNavigate()
+  const scope = scopeOf('/compliance',new URLSearchParams(search))
   const input = readComplianceParams(search,hash)
   const [report,setReport] = useState<ComplianceAssessment>()
   const [draftDate,setDraftDate] = useState<string>()
@@ -234,7 +239,7 @@ export default function Compliance() {
   function update(next:ComplianceInput) {
     setReport(undefined)
     setDraftDate(undefined)
-    navigate({search:'',hash:complianceHash(normalizeInput(next))},{replace:true})
+    navigate({search:scope==='all'?'':'?scope='+scope,hash:complianceHash(normalizeInput(next))},{replace:true})
   }
   function editDate(value:string) {
     if (validDate(value)) update({...input,assessmentDate:value})
@@ -245,6 +250,7 @@ export default function Compliance() {
   }
   return <div className="compliance" ref={root}>
     <Disclaimer banner/>
+    {scope!=='all' && <p className="scope-hint">{scopeLabels[scope]}优先排列 · 全部 {identities.length} 类身份均可选，请按实际情况确认身份和条件。</p>}
     <div className="cr-setup surface">
       <Setup input={input} update={update} draftDate={draftDate} editDate={editDate}/>
       <div className="cr-confirm">

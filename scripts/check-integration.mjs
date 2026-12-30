@@ -3,7 +3,10 @@ import { chromium } from 'playwright-core'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 
-const evidence = 'v2-a658ffb.local'
+import { checkGains, checkPeriods, checkResidency, checkSources, checkVat } from './check-regression.mjs'
+import { checkZones, checkOwner, checkNewTab } from './check-zones.mjs'
+
+const evidence = 'v3-7950a4c.local/browser-f'
 await mkdir(evidence, { recursive: true })
 const server = await preview({ preview: { host: '127.0.0.1', port: 0, open: false } })
 const origin = 'http://127.0.0.1:' + server.httpServer.address().port
@@ -12,17 +15,23 @@ let browser
 try {
   browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome', headless: true })
   console.log('Local browser', browser.version(), origin)
-  for (const width of [1280, 390]) {
-    const context = await browser.newContext({ viewport: { width, height: 860 }, serviceWorkers: 'block', colorScheme: 'light' })
+  for (const width of [1440, 1280, 1024, 390, 360]) {
+    const context = await browser.newContext({ viewport: { width, height: width===1440 ? 900 : 860 }, serviceWorkers: 'block', colorScheme: 'light' })
+    const actual = {}
+    const output = evidence+'/'+width
+    let requests = 0
+    context.on('page', p=>{
+      p.on('pageerror', err => unexpected.push(err.message))
+      p.on('websocket', () => unexpected.push('websocket'))
+    })
     const page = await context.newPage()
     page.setDefaultTimeout(6000)
     const log = (...items) => console.log(width, ...items)
-    page.on('pageerror', err => unexpected.push(err.message))
-    page.on('websocket', () => unexpected.push('websocket'))
     await context.route('**/*', route => {
       const req = route.request()
       const url = new URL(req.url())
-      if (url.origin !== origin || req.method() !== 'GET' || ['fetch','xhr','ping'].includes(req.resourceType())) {
+      requests++
+      if (/371012|273456|308765/.test(req.url()) || url.origin !== origin || req.method() !== 'GET' || ['fetch','xhr','ping'].includes(req.resourceType())) {
         unexpected.push(req.method() + ' ' + url.origin + ' ' + req.resourceType())
         return route.abort()
       }
@@ -46,8 +55,36 @@ try {
       log('S3',selector,geometry)
     }
     await go('/')
+    const slash = page.locator('dialog input:focus')
+    await page.keyboard.press('/')
+    assert.equal(await slash.inputValue(),'')
+    await page.keyboard.insertText('年终奖')
+    await page.keyboard.press('Enter')
+    await page.waitForURL('**/library?*')
+    actual.slashQuery = new URL(page.url()).searchParams.get('q')
+    assert.equal(actual.slashQuery,'年终奖')
+    await go('/')
+    await page.keyboard.down('/')
+    await slash.waitFor()
+    await page.keyboard.down('/') // auto-repeat after dialog focus
+    await page.keyboard.insertText('/') // separate beforeinput from the same shortcut
+    await page.keyboard.up('/')
+    assert.equal(await slash.inputValue(),'')
+    await page.keyboard.press('/')
+    assert.equal(await slash.inputValue(),'/')
+    await page.keyboard.press('Escape')
+    await slash.waitFor({state:'hidden'})
     const query = '小规模纳税人 季度30万'
     const search = page.getByLabel('全站搜索',{exact:true}).and(page.getByRole('textbox'))
+    await search.press('/')
+    await page.waitForURL(url=>url.searchParams.get('q')==='/')
+    await page.locator('main .searchbar input[value="/"]').waitFor()
+    assert.equal(await search.inputValue(),'/')
+    assert.equal(await page.locator('dialog[open]').count(),0)
+    log('DEF-V3-02',actual.slashQuery,'repeat, split input and literal slash passed')
+    await search.fill('年终奖')
+    await page.locator('.results a[href*="cn-salary-bonus"]').waitFor()
+    await shot('home-search')
     await search.fill(query)
     await page.locator('.results a[href*="c5247434"]').waitFor()
     await page.locator('.results a[href*="cn-entity-switch"]').waitFor()
@@ -66,26 +103,63 @@ try {
       await dialog.locator('a[href*="c5203666"]').waitFor()
       await dialog.locator('a[href*="cn-iit-bonus-equity"]').waitFor()
     }
-    await box.fill(query)
+    await box.fill(query) // Restore the ordinary-language search.
     await layout('dialog .results')
     await shot('search-dark')
     await page.keyboard.press('Tab')
     assert(await dialog.evaluate(el => el.contains(document.activeElement) && document.activeElement.tagName === 'BUTTON'))
     await page.keyboard.press('Escape')
     await dialog.waitFor({state:'hidden'})
+    await page.locator('.search-btn').focus()
+    await page.keyboard.press('/')
+    await dialog.locator('input:focus').waitFor()
+    await page.keyboard.press('Tab')
+    await page.keyboard.press('Shift+Tab')
+    assert(await box.evaluate(el=>document.activeElement===el && el.matches(':focus-visible')))
+    await page.keyboard.press('Escape')
+    await page.locator('.search-btn:focus').waitFor()
     const lib = page.getByLabel('搜索知识库')
     await lib.fill('2026年第10号')
     await page.locator('.atlas-hits a[href*="c5247434"]').waitFor()
-    await lib.fill('财税2016年101号')
+    const ref10 = await page.locator('.result-source a[href*="c5247434"]').innerText()
+    assert.match(ref10,/财政部、税务总局/)
+    await lib.fill(query)
+    const tool = await page.locator('.atlas-hits a[href*="cn-entity-switch"]').getAttribute('href')
+    const document10 = await page.locator('.result-source a[href*="c5247434"]').getAttribute('href')
+    await page.locator('.atlas-hits a[href*="cn-vat-2026-core"]').first().waitFor()
+    actual.T10 = { ref10, tool, document10 }
+    actual.T09 = []
+    for (const ref of ['财税〔2016〕101号','财税[2016]101号','财税2016年101号']) {
+      await lib.fill(ref)
+      const target = page.locator('.result-source a[href*="c5203666"]')
+      await target.waitFor()
+      assert.equal(await target.count(),1)
+      const doc = await target.locator('strong').innerText()
+      assert.match(doc,/财税〔2016〕101号/)
+      const entry = await page.locator('.atlas-hits a[href*="cn-iit-bonus-equity"]').first().getAttribute('href')
+      actual.T09.push({ ref, doc, entry })
+    }
     await page.locator('.atlas-hits a[href*="c5203666"]').waitFor()
     await page.locator('.card-title').filter({hasText:'年终奖六大盲区'}).first().click()
     await layout('.entry .policy-list')
+    actual.T11 = await checkPeriods(page)
     await shot('article')
     await page.locator('.entry .bookmark-button').click()
     await page.reload()
     await page.locator('.entry .bookmark-button[aria-pressed=true]').waitFor()
     await page.getByLabel('最近 6 个月平均在职人数').fill('100')
     const count = page.getByLabel('累计激励人数')
+    actual.T07 = []
+    for (const n of ['30','31']) {
+      await count.fill(n)
+      const status = page.locator('#people-result')
+      const pass = await status.getAttribute('data-pass')
+      assert.equal(pass,String(n==='30'))
+      const message = await status.innerText()
+      assert.doesNotMatch(message,/符合资格/)
+      assert.equal(await page.locator('.equity-item input:checked').count(),0)
+      actual.T07.push({ n, pass, message })
+    }
     await count.fill('30')
     await page.getByText('人数条件通过，仍需核对其他条件。',{exact:true}).waitFor()
     await count.fill('31')
@@ -95,12 +169,15 @@ try {
     const warning = page.getByRole('alert').filter({hasText:'中美居民身份冲突'})
     await warning.waitFor()
     assert((await warning.textContent()).includes('185 天'))
+    actual.T08 = await checkResidency(page,warning)
     await shot('conflict')
     await page.getByLabel('美国当年停留天数').fill('30')
     await warning.waitFor({state:'hidden'})
     log('T07 T08 headcount and resident conflict updated')
     await go('/studio?tab=sources')
     await layout('.source-filter')
+    actual.S1 = await checkSources(page)
+    log('S1',actual.S1.counts,'data references',actual.S1.dataRefs)
     await button(/原文直链/).click()
     await page.getByLabel('筛选官方来源').fill('2026年第10号')
     await page.locator('.ps-list a[href*="c5247434"]').waitFor()
@@ -126,10 +203,16 @@ try {
     assert.equal(await metric('经营主体附加税费'),'¥420.00')
     assert.equal(await metric('个体户净到手'),'¥931,428.50')
     await shot('vat')
+    await checkVat(page,metric,sales,actual)
     await sales.fill('1200004')
     await sales.blur()
     assert.equal(await metric('经营主体代收增值税'),'¥12,000.04')
     log('T03 sales 1200000 → 1200004, collected VAT 12000 → 12000.04')
+    await go('/planners?tool=us-invest-tax')
+    actual.T12 = await checkGains(page)
+    await shot('gains')
+    for (const id of Object.keys(actual).filter(k=>k.startsWith('T')).sort()) log(id,JSON.stringify(actual[id]))
+    actual.zones = await checkZones({page,go,layout,shot})
     await go('/planners?tool=cn-smart-diagnostic')
     await dark()
     await layout('.cash-overview')
@@ -137,6 +220,9 @@ try {
     assert.match(await metrics.innerText(),/当年税负减少 21,680 元/)
     assert.match(await metrics.innerText(),/可支配现金减少 11,920 元/)
     assert((await metrics.boundingBox()).y < 860)
+    const baseline = await metrics.locator('span').allTextContents()
+    assert.deepEqual(baseline,['¥35,560 → ¥13,880','¥342,040 → ¥330,120'])
+    log('S2 baseline',baseline)
     await shot('smart-default')
     await button(/暂存当前快照/).click()
     await page.evaluate(() => {
@@ -153,6 +239,7 @@ try {
     const current = async () => page.locator('.cash-overview h3,.cash-pair strong,.cash-pair span,.cash-details p').allTextContents()
     const data = await current()
     assert(!data.join(' ').includes('21,680 元'))
+    actual.S2 = { baseline, modified:data }
     log('S2 modified',data)
     await metrics.scrollIntoViewIfNeeded()
     await shot('modified')
@@ -171,11 +258,22 @@ try {
     await button('可支配现金优先').click()
     assert.match(await metrics.innerText(),/可支配现金不变/)
     await button('当期税负优先').click()
+    actual.owner = await checkOwner({page,go,button,shot,layout,output})
+    await go('/planners?tool=cn-smart-diagnostic&scope=business')
+    assert.equal(await salary.inputValue(),'308765')
+    assert.deepEqual(await current(),data)
+    await button('复制 Markdown 摘要').click()
+    assert.equal(await page.locator('#report-copy').inputValue(),markdown)
+    await button('关闭手动复制').click()
     await button('恢复快照 1').click()
     assert.equal(await salary.inputValue(),'240000')
+    // Exercise legacy unscoped URLs even after the business-scoped snapshot round trip.
+    await go('/planners?tool=cn-smart-diagnostic')
     const opts = page.getByLabel('切换计算工具')
+    await opts.locator('option').first().waitFor({state:'attached'})
     const ids = await opts.locator('option').evaluateAll(items => items.map(item => item.value))
-    assert.equal(ids.length,11)
+    assert.equal(ids.filter(id=>id!=='cn-owner-company').length,11)
+    assert.equal(ids.length,12)
     for (const id of ids) {
       if (await opts.isVisible()) await opts.selectOption(id)
       else await go('/planners?tool='+id)
@@ -214,7 +312,12 @@ try {
       assert.deepEqual([articles,tables],[98,71])
       log('S4 articles',articles,'tables',tables)
     }
+    await page.close()
+    await checkNewTab(context,origin,actual.owner.share)
     await context.close()
+    assert.deepEqual(unexpected,[])
+    await writeFile(output+'-actual.json',JSON.stringify({ width, browser:browser.version(), requests, unexpected, ...actual },null,2))
+    log('S2 S3 S4 sessions isolated, safe link',actual.owner.share,'local GET requests',requests)
   }
   assert.deepEqual(unexpected, [])
   console.log('S3/S4 PASS • no external requests, fetch, XHR, POST, WebSocket or page errors')

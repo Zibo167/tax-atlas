@@ -1,17 +1,20 @@
 import { ArrowRight, CheckCircle2, ChevronRight, Radar, Landmark, BookOpen, Calculator, Globe2, Building2, BookOpenText, ShieldCheck } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { defaultCnPlanner, plannerCount, plannerNames } from './catalog'
-import { daysLeft, sources, useData } from './data'
-import { tableEntries } from './libraryIndex'
+import { defaultCnPlanner, plannerNames } from './catalog'
+import { daysLeft, useData } from './data'
+import { buildAudienceCatalog, countCatalog, type CatalogKind } from './audienceCatalog'
+import { Entrances } from './Zones'
 import { chinaTaxHint, libraryModules, moduleId } from './libraryModules'
 import { SearchBox } from './Search'
 
 export default function Home(){
   const {cn,entries}=useData()
+  const catalog=buildAudienceCatalog(entries)
+  const count=(kind:CatalogKind)=>countCatalog(catalog.filter(i=>i.kind===kind)).unique
   const cards=[
-    {label:'财税专业知识库',text:[`${entries.length} 篇词条 · ${tableEntries(entries).length} 张速查表`,`${sources.length} 条官方来源`],to:'/library',cta:'进入知识库',art:'codex',Icon:BookOpen},
-    {label:'税收筹划计算器',text:[`${plannerCount} 个计算器 · 本地测算`,'中国个人与美国投资'],to:'/planners?tool='+defaultCnPlanner,cta:'开始'+plannerNames[defaultCnPlanner],art:'balance',Icon:Calculator},
-    {label:'合规风险预判',text:['14 类身份 · 15 个地区','仅供参考，实务须专业复核'],to:'/compliance',cta:'开始合规自查',art:'shield',Icon:ShieldCheck},
+    {label:'财税专业知识库',text:[`${count('entries')} 篇词条 · ${count('tables')} 张速查表`,`${count('sources')} 条官方来源`],to:'/library',cta:'进入知识库',art:'codex',Icon:BookOpen},
+    {label:'税收筹划计算器',text:[`${count('tools')} 个计算器 · 本地测算`,'中国个人与美国投资'],to:'/planners?tool='+defaultCnPlanner,cta:'开始'+plannerNames[defaultCnPlanner],art:'balance',Icon:Calculator},
+    {label:'合规风险预判',text:[`${count('profiles')} 类身份 · 15 个地区`,'仅供参考，实务须专业复核'],to:'/compliance',cta:'开始合规自查',art:'shield',Icon:ShieldCheck},
   ]
   const topics={
     T1:{hint:chinaTaxHint(entries),Icon:Landmark},
@@ -28,11 +31,12 @@ export default function Home(){
       <div className="hero-copy">
         <div className="eyebrow">TaxAtlas <span>/</span> {cn.taxYear} Edition</div>
         <h1>寰宇财税库</h1>
-        <p>查阅中美欧财税法规与会计准则，测算个人税务方案。</p>
+        <p>查个人与企业财税规则，比较税负与现金流</p>
         <SearchBox/>
       </div>
       <img src="/art/atlas.svg" className="engraving hero-art" alt="经纬地球仪与古典柱廊版画" fetchPriority="high"/>
     </section>
+    <Entrances/>
     <section className="portals grid md:grid-cols-3 gap-5" aria-label="主要入口">
       {cards.map(({label,text,to,art,cta,Icon})=><Link key={to} to={to} className="portal surface">
         <div><h2><Icon size={23}/>{label}</h2>

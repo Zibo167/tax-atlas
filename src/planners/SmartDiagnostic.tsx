@@ -1,3 +1,5 @@
+import { usePlannerDraft } from './usePlannerDraft'
+import { isInput } from './smartInputValidation'
 import { useMemo, useState } from 'react'
 import { ArrowDownRight, ArrowUpRight, BookOpen, ChevronDown, ShieldCheck } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -184,13 +186,13 @@ function Ledger({ r, rules, input }: SummaryProps & { input: SmartDiagnosticInpu
 }
 
 export function SmartDiagnostic({ rules, draft = false }: { rules: CnRules, draft?: boolean }) {
-  const [input, setInput] = useState(smartPresets[1].input)
+  const [input, setInput] = usePlannerDraft('input',smartPresets[1].input,isInput)
   const [formKey, setFormKey] = useState(0)
   function loadInput(value: SmartDiagnosticInput) {
     setFormKey(prev => prev + 1)
     setInput(value)
   }
-  const [priority, setPriority] = useState<'tax' | 'net'>('tax')
+  const [priority, setPriority] = usePlannerDraft<'tax' | 'net'>('priority','tax',v=>v==='tax'||v==='net')
   const r = useMemo(() => smartDiagnostic(input, rules, priority), [input, rules, priority])
   const summary = comparisonSummary(r, rules)
   const expanded = input.hasIndependentBusiness || r.tier === 'high' || r.tier === 'ultra'

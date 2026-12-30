@@ -1,0 +1,93 @@
+.owner{font-size:14px;overflow-wrap:anywhere}
+.owner-intro{border-inline-start:3px solid var(--gold);padding-inline:15px;margin:18px 0}
+.owner-intro p:first-child{font-weight:600;color:var(--brand)}
+.owner-intro .presets,.owner-heading,.owner-actions,.owner-notes article a{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.owner-intro .presets{margin:10px 0 0}
+.owner-layout{display:grid;grid-template-columns:minmax(305px,30%) minmax(0,1fr);align-items:start;gap:20px}
+.owner-editor{padding:0 18px}
+.owner-section+.owner-section,.owner-notes article{border-top:1px solid var(--line)}
+.owner-section h3 button{display:flex;align-items:center;width:100%;gap:12px;padding:16px 0;color:var(--brand);font:700 18px/1.5 var(--serif)}
+.owner-section h3 button span{margin-left:auto}
+.owner-section h3 small{color:var(--gold);font:600 14px Georgia}
+.owner-fields:not([hidden]),.owner-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 10px}
+.owner-fields{padding-bottom:18px}
+.owner-fields p,.owner-row,.owner-row>.owner-field:only-of-type{grid-column:1/-1}
+.owner-fields p,.owner-intro p+p,.owner small,.owner-actions p{font-size:13px;color:var(--muted)}
+.owner-row{background:var(--soft);border-radius:9px;padding:10px}
+.owner-field{display:flex;flex-direction:column;justify-content:end;gap:5px;font-size:13px;min-width:0}
+.owner-field input,.owner-field select{width:100%;border:1px solid var(--line);background:var(--card);border-radius:7px;padding:9px 7px;color:var(--ink);font-variant-numeric:tabular-nums}
+.owner-field strong,.owner .owner-risk,.owner-message h3{color:var(--red)}
+.owner-field [aria-invalid=true]{border-color:var(--red)}
+.owner-link,.owner-notes a,.owner-message a,.owner-message button{color:var(--green);font-size:13px;font-weight:600}
+.owner-message{padding:22px}
+.owner-message button{display:block;margin-top:12px;text-align:left}
+.owner-output{min-width:0}
+.owner-heading{justify-content:space-between;color:var(--muted)}
+.owner-heading h3{font:700 23px/1.5 var(--serif);color:var(--brand)}
+.owner-choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--soft);padding:4px;border-radius:10px;margin:12px 0;gap:3px}
+.owner-choices button{padding:10px 2px;font-size:14px;border-radius:8px}
+.owner-choices b{font:700 17px Georgia}
+.owner-choices [aria-pressed=true]{background:var(--brand);color:var(--card)}
+.owner .metrics>div{padding:14px 10px;min-width:0}
+.owner .metrics dd{font:700 clamp(15px,1.28vw,19px)/1.5 Georgia,var(--serif);white-space:normal;color:var(--brand)}
+.owner .metrics small{font-size:12px}
+.owner-status{padding:15px 0;display:flex;gap:5px 16px;flex-wrap:wrap;font-size:13px}
+.owner-status strong{width:100%;color:var(--green);font-size:14px}
+.owner-table{overflow:auto;max-width:100%}
+.owner-table table{border-collapse:collapse;width:100%;min-width:740px;table-layout:fixed;text-align:right}
+.owner-table :is(th,td){padding:10px 8px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:top}
+.owner-table th:first-child{text-align:left}
+.owner-table thead{background:var(--brand);color:var(--card)}
+.owner-table .group-label{background:var(--pale);color:var(--brand)}
+.owner-table tbody [data-show=true]{background:color-mix(in srgb,var(--green) 6%,var(--card))}
+.owner-table small{display:block;font-size:12px;margin-top:2px}
+.owner-table :is([data-line=received],[data-line=retained],[data-line=cash]){font-weight:700;color:var(--brand)}
+.owner-actions,.owner-notes,.owner-chart{margin-top:16px}
+.owner-actions p{width:100%}
+.owner .owner-chart,.owner-notes{padding:18px}
+.owner-chart>div{display:grid;grid-template-columns:18px repeat(2,minmax(0,1fr));align-items:center;gap:14px;margin-top:10px;font-size:13px}
+.owner-chart i{display:block;height:6px;border-radius:4px;background:var(--green);margin-top:5px}
+.owner-chart>div>div+div i{background:var(--gold)}
+.owner-notes h3{margin:22px 0 8px;color:var(--brand);font:700 19px var(--serif)}
+.owner-notes h3:first-child{margin-top:0}
+.owner-notes p{margin:7px 0}
+.owner-notes article{padding-block:12px;font-size:13px}
+.owner-notes article a{display:inline-flex;margin-right:12px}
+@media screen and (max-width:1160px){
+  .owner .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media screen and (max-width:900px){
+  .owner-layout{grid-template-columns:minmax(0,1fr)}
+  .owner-editor{padding-inline:14px}
+  .owner-section h3 button{padding:10px 0;font-size:16px}
+}
+@media screen and (max-width:700px){
+  .owner-choices{position:sticky;top:64px;z-index:2;box-shadow:var(--shadow)}
+  .owner-choices button{font-size:12px;padding:6px 0}
+  .owner-choices b{display:block}
+  .owner-table :is(table,thead,tbody){display:block;min-width:0;width:100%}
+  .owner-table tr{display:grid;grid-template-columns:minmax(0,42%) minmax(0,58%)}
+  .owner-table [data-show=false]{display:none}
+  .owner-table .group-label th{grid-column:1/-1}
+  .owner-table :is(td,th){min-width:0}
+  .owner .metrics dd{font-size:16px}
+  .owner .owner-chart,.owner-notes{padding:13px}
+}
+@media print{
+  body:has(.owner){--paper:white;--text:black;--muted:#333;--brand:#101d32;--ink:black;--green:#124235;--red:#741927;--card:white;--line:#999;--soft:white;--pale:white;background:white;color:black;color-scheme:light}
+  body:has(.owner) :is(.masthead,.site-end,.suite-row,.suite-tabs,.tool-name,.tool-context,.rule-changes,.planner-share,.owner-intro,.owner-editor,.owner-choices,.owner-actions,.owner-chart){display:none!important}
+  body:has(.owner) :is(#root,main.wrap,.owner-layout,.owner-output,.owner-table){display:block;width:100%;max-width:none;padding:0;margin:0;overflow:visible}
+  .owner-heading:before{content:'寰宇财税库 · 老板与企业综合税负模拟器';font:700 15pt var(--serif);width:100%}
+  .owner .metrics{display:none}
+  .owner .surface{box-shadow:none;border:none}
+  .owner-table table{min-width:0}
+  .owner-table thead{color:black;background:white;display:table-header-group}
+  .owner-table :is(th,td),.owner-table small{font-size:8pt;padding:1mm;line-height:1.25}
+  .owner-table tr,.owner-notes article,.owner-notes p{break-inside:avoid}
+  .owner-table .group-label,.owner-notes h3{break-after:avoid}
+  .owner-notes{padding:0;font-size:9pt}
+  .owner-notes article{font-size:8.5pt;padding:2mm 0}
+  .owner-notes article a[href^="/"]{display:none}
+  .owner-notes article a[href^="https"]{display:block;color:black;font-size:8pt}
+  .owner-notes article a[href^="https"]:after{content:' ' attr(href)}
+}

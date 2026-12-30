@@ -49,7 +49,8 @@ it('indexes the v3.0 chapters, official sources and complete tables in handbook 
   const tables = tableEntries(library)
   expect(library).toHaveLength(98)
   expect(tables).toHaveLength(71)
-  expect(sources).toHaveLength(88)
+  expect(sources.filter(s=>!['cn-cit-law','cn-cit-regulations','cn-sta-2009-3','cn-sta-2018-61','cn-hpf-2019','cn-hpf-2026'].includes(s.id))).toHaveLength(88)
+  expect(sources).toHaveLength(94)
   expect(libraryModules.map(({ id }) => [
     library.filter(e => moduleId(e) === id).length,
     tables.filter(e => moduleId(e) === id).length,

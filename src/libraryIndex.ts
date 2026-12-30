@@ -46,14 +46,15 @@ function sourceFields(s: typeof sources[number]) {
   return [s.docNumber, s.title, s.authority, s.keywords, s.clause, s.effectiveFrom, s.effectiveTo, s.id]
 }
 
-export function matchSources(query: string) {
+export function matchSources(query: string, directory: readonly (typeof sources[number])[] = sources) {
   const parts = terms(query).map(w => new RegExp(w, 'i'))
   const issuer = issuerFilter(query)
-  return sources.filter(s => (!issuer || issuer(s)) && parts.every(part =>
+  return directory.filter(s => (!issuer || issuer(s)) && parts.every(part =>
     sourceFields(s).some(field => field && part.test(normalize(field)))))
 }
 
 const toolTerms: Record<string, string> = {
+  'cn-owner-company': '股东分红 老板工资 工资加分红 利润分配 部分留存 企业期末现金 个人实收 四方案',
   'cn-entity-switch': '小规模纳税人 增值税 月10万 季度30万 起征点 个体户 公司',
   'us-equity-comp': 'RSU ISO AMT ESPP 股权激励 补税 行权',
   'cn-smart-diagnostic': '税负 现金流 养老金 年金 健康险',
@@ -112,9 +113,14 @@ export function tableEntries(entries: readonly Entry[]) {
   return entries.filter((entry): entry is TableEntry => !!entry.rateTable)
 }
 
-export function searchLibrary(entries: Entry[], query: string) {
+export function matchesText(text: string, query: string) {
+  const field = normalize(text)
+  return terms(query).every(part => new RegExp(part, 'i').test(field))
+}
+
+export function rankedEntries(entries: Entry[], query: string) {
   const words = terms(query)
-  if (!words.length) return entries
+  if (!words.length) return entries.map(entry => ({entry, score: 0}))
   const phrase = new RegExp(words.join('\\s+'), 'i')
   const parts = words.map(w => new RegExp(w, 'i'))
   const issuer = issuerFilter(query)
@@ -129,7 +135,11 @@ export function searchLibrary(entries: Entry[], query: string) {
     }
     if (parts.length < 2 || !parts.every(part => all.some(f => part.test(f.text)))) return []
     return [{ entry, score: 8 }]
-  }).sort((a, b) => a.score - b.score).map(r => r.entry)
+  }).sort((a, b) => a.score - b.score)
+}
+
+export function searchLibrary(entries: Entry[], query: string) {
+  return rankedEntries(entries, query).map(r => r.entry)
 }
 
 export function excerpt(e: Entry, query: string, context: 'card' | 'global' = 'card') {

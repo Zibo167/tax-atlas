@@ -10,7 +10,12 @@ export default defineConfig({
     rolldownOptions: {
       output: {
         // Keep the reference corpus cacheable independently of UI changes.
-        codeSplitting: { groups: [{ name: 'knowledge', test: /data[/\\]knowledge[/\\]/ }] },
+        codeSplitting: {
+          groups: [
+            { name: 'knowledge', test: /data[/\\]knowledge[/\\]/ },
+            { name: 'react', test: /node_modules[/\\](?:react|react-dom|scheduler)[/\\]/ },
+          ],
+        },
       },
     },
   },

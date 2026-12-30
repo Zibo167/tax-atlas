@@ -32,7 +32,8 @@ function Investments({ rules }: Props) {
   }
   const [params] = useSearchParams()
   const state = params.get('state') ?? ''
-  const { p, set, edit } = useScenario({ ...sample, state: Object.hasOwn(rules.states, state) ? state as State : sample.state })
+  const { p, set, edit } = useScenario({ ...sample, state: Object.hasOwn(rules.states, state) ? state as State : sample.state }, 'main',
+    Object.hasOwn(rules.states, state) ? {state:state as State} : undefined)
   const { federal: f, comparisons } = investmentTax(rules, p)
   const s = comparisons.find(row => row.state === p.state)!
   const florida = comparisons.find(row => row.state === 'FL')!

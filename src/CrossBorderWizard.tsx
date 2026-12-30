@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, BookOpen, Calculator, Globe2, Landmark, ShieldCheck, TriangleAlert } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { comparisons } from './data'
 import { assessResidency, withholdingRates, type Ownership, type Treaty } from './engines/crossBorderWizard'
 import './crossBorderWizard.css'
@@ -145,13 +145,21 @@ function complianceText(item:string,tier:Ownership) {
 }
 
 function TreatyLookup() {
+  const {hash}=useLocation()
+  const heading=useRef<HTMLHeadingElement>(null)
+  useEffect(()=>{
+    if(hash==='#treaty-title'){
+      heading.current?.focus({preventScroll:true})
+      heading.current?.scrollIntoView({block:'start'})
+    }
+  },[hash])
   const [source,setSource]=useState('US')
   const [recipient,setRecipient]=useState('CN')
   const [tier,setTier]=useState<Ownership>('individual')
   const choices=comparisons.treatyLookup.filter(t=>t.source===source)
   const treaty=choices.find(t=>t.recipient===recipient)!
   return <section className="surface wizard-panel" aria-labelledby="treaty-title">
-    <h2 id="treaty-title"><Landmark size={21}/>双边协定预提税速查</h2>
+    <h2 id="treaty-title" ref={heading} tabIndex={-1}><Landmark size={21}/>双边协定预提税速查</h2>
     <p className="small">按假设的所得流向、主体和持股比例查询协定上限。请另核协定居民身份和受益所有人资格。</p>
     <div className="wizard-route">
       <label>所得来源国<select value={source} onChange={e=>{

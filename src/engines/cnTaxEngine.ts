@@ -1,3 +1,4 @@
+import { applyRate, yuan } from './fen'
 import type { CnRules } from '../data'
 import { estimatedQuarters, quarterlyVat, taxableAt, vatPolicy, type Transaction } from './cnVat'
 
@@ -5,10 +6,21 @@ type Brackets = CnRules['comprehensiveIncome']['brackets']
 const positive = (n: number) => Math.max(0, n)
 const cents = (n: number) => Math.round(n * 100) / 100
 
+function band(brackets: Brackets, within: (ceiling:number) => boolean) {
+  return brackets.find(row => row.max === null || within(row.max))!
+}
+
+export function annualTaxFen(taxable: bigint, rules: CnRules) {
+  if (taxable <= 0n) return 0n
+  const row = band(rules.comprehensiveIncome.brackets, max => taxable <= yuan(max))
+  const tax = applyRate(taxable,row.rate) - yuan(row.quickDeduction)
+  return tax > 0n ? tax : 0n
+}
+
 // China's quick deduction is subtracted once, even for the monthly bonus table.
 function tax(base: number, brackets: Brackets, divisor = 1) {
   if (base <= 0) return 0
-  const row = brackets.find(b => b.max === null || base <= b.max * divisor)!
+  const row = band(brackets,max => base <= max * divisor)
   return positive(base * row.rate - row.quickDeduction)
 }
 
@@ -171,10 +183,15 @@ export function businessTax(taxable: number, rules: CnRules) {
   return { gross, relief, tax: gross - relief }
 }
 
+export function corporateRate(rules: CnRules, eligible: boolean) {
+  const r = rules.smallLowProfitEnterprise
+  return eligible ? r.effectiveCitRate : r.standardCitRate
+}
+
 export function corporateTax(profit: number, rules: CnRules) {
   const r = rules.smallLowProfitEnterprise
   const overCap = profit > r.taxableIncomeCap
-  const rate = overCap ? r.standardCitRate : r.effectiveCitRate
+  const rate = corporateRate(rules, !overCap)
   return { overCap, rate, tax: positive(profit) * rate }
 }
 

@@ -1,3 +1,4 @@
+import { usePlannerDraft } from './usePlannerDraft'
 import { useState, type ComponentProps, type ReactNode } from 'react'
 import { BriefcaseBusiness, Building2, ChevronDown, House } from 'lucide-react'
 import type { CnRules } from '../data'
@@ -24,8 +25,8 @@ function Group({ icon, title, children, initial = true }: {
 }
 
 function CarExpense({ rules, update }: Pick<Props, 'rules' | 'update'>) {
-  const [price, setPrice] = useState(0)
-  const [running, setRunning] = useState(0)
+  const [price, setPrice] = usePlannerDraft('car-price',0)
+  const [running, setRunning] = usePlannerDraft('car-running',0)
   const { annualDepreciation, withinImmediateCap, vat } = companyCarReference(price, rules)
   return <details className="smart-estimate">
     <summary>用购车价换算全年公务车支出</summary>

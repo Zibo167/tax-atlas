@@ -11,7 +11,11 @@ import { chinaTaxCoverage, statutoryTaxes } from './libraryModules'
 import { matrices, plannerNames, wizardTab } from './catalog'
 import { reviewCards } from './reviewCards'
 
-const coverageStats = ['98 篇词条','71 张速查表','88 条官方来源']
+// Load the real lazy route and its chart dependencies during collection, outside timed interactions.
+import './Planners'
+import './planners/China'
+
+const coverageStats = ['98 篇词条','71 张速查表','94 条官方来源']
 
 beforeAll(()=>{
   // jsdom lacks these layout and native dialog APIs.
@@ -63,14 +67,16 @@ it('opens global search and routes from a highlighted result to its calculator',
   expect(screen.queryByRole('dialog')).toBeNull()
   await user.click(within(screen.getByRole('article')).getByRole('link',{name:/工资与年终奖/}))
   expect(await screen.findByText('建议年终奖')).toBeTruthy()
+  expect(document.querySelector('.tool-chart svg.recharts-surface')).toBeTruthy()
 })
 
 it('opens the complete handbook with a navigable table of contents for the active article',async()=>{
   const user=visit('/library')
   expect(library).toHaveLength(98)
-  expect(sources).toHaveLength(88)
+  expect(sources.filter(s=>!['cn-cit-law','cn-cit-regulations','cn-sta-2009-3','cn-sta-2018-61','cn-hpf-2019','cn-hpf-2026'].includes(s.id))).toHaveLength(88)
+  expect(sources).toHaveLength(94)
   const stats=document.querySelector('.library-stats')!.textContent
-  for(const count of [...coverageStats,'11 个计算器']) expect(stats).toContain(count)
+  for(const count of [...coverageStats,'12 个计算器']) expect(stats).toContain(count)
   expect(statutoryTaxes).toHaveLength(18)
   expect(chinaTaxCoverage(library)).toBe('18/18')
   expect(chinaTaxCoverage(library.filter(e=>!e.taxType.startsWith('增值税')))).toBe('17/18')
@@ -389,15 +395,16 @@ it('features the smart diagnostic on the home page and as the first of six Chine
   expect(screen.getByText(/6 项个税及小微优惠/)).toBeTruthy()
   const shortcut=screen.getByRole('link',{name:'智能综合评估'})
   const portal=screen.getByRole('link',{name:/税收筹划计算器.*智能综合评估/})
-  expect(portal.textContent).toContain('11 个计算器')
+  expect(portal.textContent).toContain('12 个计算器')
   for(const link of [shortcut,portal]) expect(link.getAttribute('href')).toBe('/planners?tool=cn-smart-diagnostic')
   await user.click(portal)
   await screen.findByRole('heading',{name:'智能综合评估'})
   const tools=()=>within(screen.getByRole('navigation',{name:'选择计算工具'})).getAllByRole('link')
-  expect(Object.keys(plannerNames)).toHaveLength(11)
-  expect(screen.getByText(/11 个计算器均在浏览器本地运行/)).toBeTruthy()
+  expect(Object.keys(plannerNames).filter(id=>id!=='cn-owner-company')).toHaveLength(11)
+  expect(Object.keys(plannerNames)).toHaveLength(12)
+  expect(screen.getByText(/12 个计算器均在浏览器本地运行/)).toBeTruthy()
   for(const count of coverageStats) expect(screen.getByRole('link',{name:count})).toBeTruthy()
-  expect(tools()).toHaveLength(6)
+  expect(tools()).toHaveLength(7)
   expect(tools()[0].getAttribute('aria-current')).toBe('page')
   await user.click(screen.getByRole('link',{name:/美国投资专项/}))
   await screen.findByRole('heading',{name:'联邦与州投资税'})

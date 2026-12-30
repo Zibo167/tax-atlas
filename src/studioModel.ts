@@ -235,7 +235,13 @@ export function ruleVersion(region: Region, rules: CnRules | UsRules, draft: boo
   const actual = parameters(rules)
   const changes = Object.entries(originals[region]).filter(([key, value]) => actual[key] !== value)
     .map(([key, value]) => key + ' ' + value + ' → ' + actual[key])
-  return changes.length ? '已自定义 · ' + changes.join('、') : draft ? '本地草稿 · 参数与本站整理版一致' : '本站整理版'
+  const source = changes.length ? '用户自定义 · 已自定义 · ' + changes.join('、') :
+    draft ? '本地草稿 · 参数与本站整理版一致' : '站内内置 · 本站整理版'
+  const today = new Date().toISOString().slice(0,10)
+  const endDates = Object.keys(actual).filter(key => key.endsWith('.effectiveTo') && actual[key] !== originals[region][key])
+  const warning = endDates.some(key => String(actual[key]) < today) ? ' · 自定义期限已过期，请复核适用期' :
+    endDates.length ? ' · 自定义日期仅供模拟，法定期限按分项依据复核' : ''
+  return rules.id + ' · ' + rules.taxYear + ' 年 · ' + source + warning
 }
 
 export function isFraction(path: string) {

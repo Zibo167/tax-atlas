@@ -130,3 +130,11 @@
   .cash-pair strong { font-size:12pt }
   .cash-details { font-size:9pt }
 }
+
+@media print and (max-width:600px) {
+  .smart .report-header > div { display:grid; gap:2mm }
+  .smart .metrics { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .smart .metrics dd { font-size:11pt }
+  .smart .report-table :is(th,td) { padding:1mm .5mm; font-size:7.5pt }
+  .smart .cash-details { grid-template-columns:1fr }
+}

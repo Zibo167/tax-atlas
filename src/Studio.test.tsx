@@ -34,8 +34,8 @@ describe('Policy Studio · routes and storage', () => {
     const html = render('tab=rules')
     expect(html).toContain('98 篇词条')
     expect(html).toMatch(/href="\/library\?mode=tables"[^>]*>71 张速查表/)
-    expect(html).toContain('88 条官方来源')
-    expect(html).toContain('11 个计算器')
+    expect(html).toContain('94 条官方来源')
+    expect(html).toContain('12 个计算器')
     const added = { ...library[0], id: 'local-chapter' }
     const edited = render('tab=expiry', { ...draft, entries: [added] })
     expect(edited).toContain('99 篇词条')

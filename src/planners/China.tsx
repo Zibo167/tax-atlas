@@ -1,4 +1,6 @@
-import { useState, type ComponentProps } from 'react'
+import OwnerTransfer from './OwnerTransfer'
+import { usePlannerDraft } from './usePlannerDraft'
+import { type ComponentProps } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { sources, type CnRules } from '../data'
 import {
@@ -18,8 +20,8 @@ type Rows = ComponentProps<typeof Details>['rows']
 const rate = (tax: number, gross: number) => gross > 0 ? pct(tax / gross) : '—'
 const percentage = (value: number) => Number((value * 100).toFixed(8))
 
-function useForm<T extends object>(initial: T) {
-  const [v, set] = useState(initial)
+function useForm<T extends object>(initial: T, slot='main') {
+  const [v, set] = usePlannerDraft(slot,initial)
   function change(patch: Partial<T>) {
     set(prev => ({ ...prev, ...patch }))
   }
@@ -196,6 +198,7 @@ function Entity({ rules }: Props) {
           <td>{money(p.sales)}</td><td>{money(p.vat)}</td><td>{money(p.surtax)}</td></tr>)}</tbody>
       </table>
     </div>
+    <OwnerTransfer year={v.year} revenue={v.revenue} costRate={v.costRate} rules={rules}/>
     <Chart title="年销售额与各路径净到手" data={curve} x="revenue" series={{ personal: '个人劳务', sole: '个体户', company: '一人公司' }}
       marker={breakEven !== null && curve.length > 0 && breakEven >= curve[0].revenue ? { x: breakEven, label: '拐点' } : undefined}/>
     <p>横轴为全年不含税销售额。转为个体户后，净到手首次超过个人的收入按整元计算。跨过增值税起征点后优势可能再次变化。</p>
@@ -262,7 +265,7 @@ function Side({ rules }: Props) {
 
 function Dividends({ rules }: Props) {
   const r = rules.propertyAndInvestment.aShareDividendRates
-  const { v, num, set } = useForm({ dividend: 15_000, months: 6 })
+  const { v, num, set } = useForm({ dividend: 15_000, months: 6 },'dividends')
   const result = aShareDividend(v.dividend, v.months, rules)
   const data = [
     { name: '≤' + r.shortHoldingMonths + ' 个月', rate: r.underOneMonth },
@@ -292,7 +295,7 @@ function Dividends({ rules }: Props) {
 }
 
 function Equity({ rules }: Props) {
-  const { v, num, set } = useForm({ taxable: 300_000, award: 100_000 })
+  const { v, num, set } = useForm({ taxable: 300_000, award: 100_000 },'equity')
   const r = equityIncentive(v.taxable, v.award, rules)
   return <Planner
     presets={<>
@@ -318,8 +321,8 @@ function Equity({ rules }: Props) {
 }
 
 function Rental({ rules }: Props) {
-  const { v, num, set } = useForm({ rent: 6000, repairs: 1200 })
-  const [month, setMonth] = useState(1)
+  const { v, num, set } = useForm({ rent: 6000, repairs: 1200 },'rental')
+  const [month, setMonth] = usePlannerDraft('month',1,v=>Number.isInteger(v) && Number(v)>0 && Number(v)<=12)
   const r = rules.propertyAndInvestment.housingRental
   const selector = <Num label={rules.taxYear + ' 年所属月份'} value={month} min={1} max={12} step={1} onChange={setMonth}/>
   if (!vatPolicy({ year: rules.taxYear, frequency: 'monthly', index: month }, rules)) {
@@ -360,7 +363,7 @@ function Rental({ rules }: Props) {
 function Sale({ rules }: Props) {
   const r = rules.propertyAndInvestment.secondHandHousing
   const scenario = { price: 2_600_000, cost: 2_000_000, years: 1, onlyResidence: true, compareLegacy: false }
-  const { v, num, set, change } = useForm(scenario)
+  const { v, num, set, change } = useForm(scenario,'sale')
   const result = secondHandHousing(v, rules)
   const legacy = v.compareLegacy ? secondHandHousing({ ...v, useLegacyRate: true }, rules) : null
   return <Planner
@@ -400,7 +403,7 @@ function Sale({ rules }: Props) {
 
 function Foreign({ rules }: Props) {
   const scenario = { gains: 80_000, dividends: 20_000, paid: 2000, gainsB: 0, dividendsB: 0, paidB: 0, second: false }
-  const { v, num, set, change } = useForm(scenario)
+  const { v, num, set, change } = useForm(scenario,'ftc')
   const entries = [{ country: '甲国', gains: v.gains, dividends: v.dividends, paid: v.paid }]
   if (v.second) entries.push({ country: '乙国', gains: v.gainsB, dividends: v.dividendsB, paid: v.paidB })
   const result = foreignTaxCredit(entries, rules)
@@ -440,14 +443,22 @@ function Foreign({ rules }: Props) {
 
 function Property({ rules }: Props) {
   const panels = { 'A 股股息': Dividends, '股权激励': Equity, '住房出租': Rental, '二手房转让': Sale, '境外抵免 FTC': Foreign }
-  const [params]=useSearchParams()
+  const [params,setParams]=useSearchParams()
   const section=params.get('section')
-  const [name, select] = useState<keyof typeof panels>(section==='ftc'?'境外抵免 FTC':section==='rental'?'住房出租':'A 股股息')
+  const [saved, select] = usePlannerDraft<keyof typeof panels>('panel','A 股股息',v=>typeof v==='string' && Object.hasOwn(panels,v))
+  const name=section==='ftc'?'境外抵免 FTC':section==='rental'?'住房出租':saved
   const Panel = panels[name]
   return <>
     <div role="group" aria-label="财产与投资类型" className="mb-4 flex flex-wrap gap-2">
       {(Object.keys(panels) as (keyof typeof panels)[]).map(key =>
-        <button key={key} aria-pressed={key === name} onClick={() => select(key)}
+        <button key={key} aria-pressed={key === name} onClick={() => {
+          select(key)
+          if (section) {
+            const next = new URLSearchParams(params)
+            next.delete('section')
+            setParams(next, {replace:true})
+          }
+        }}
           className="rounded-lg border border-[var(--line)] px-3 py-2 text-sm hover:border-[var(--green)] aria-pressed:border-[var(--green)] aria-pressed:text-[var(--green)] aria-pressed:font-semibold">{key}</button>)}
     </div>
     <Panel rules={rules}/>

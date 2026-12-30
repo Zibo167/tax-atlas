@@ -4,6 +4,7 @@ export const plannerNames: Record<string,string> = {
   [defaultCnPlanner]: '智能综合评估',
   'cn-salary-bonus': '工资与年终奖',
   'cn-couple': '夫妻扣除分配',
+  'cn-owner-company': '老板与企业综合税负模拟器',
   'cn-entity-switch': '经营身份选择',
   'cn-side-income': '副业汇算清缴',
   'cn-property-invest': '财产与投资',

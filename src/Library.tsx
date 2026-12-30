@@ -12,7 +12,11 @@ import { sources, useData, type Entry } from './data'
 import FlashReview from './FlashReview'
 import LibraryArticle from './LibraryArticle'
 import TablesHub from './TablesHub'
-import { entryGroup, excerpt, groups, searchAtlas, tableEntries } from './libraryIndex'
+import { excerpt, tableEntries } from './libraryIndex'
+import { discover, filterEntries, inScope } from './discovery'
+import { filterKeys, scopeLabels, scopeOf, scoped } from './scope'
+import SearchFilters from './SearchFilters'
+import ScopeBar from './ScopeBar'
 import { chinaTaxCoverage, libraryModules, moduleId } from './libraryModules'
 import { Badge, Overlay, Rich } from './Search'
 import './library.css'
@@ -126,17 +130,12 @@ function ResultCards({ results, query, open, bookmarks }: {
   </section>
 }
 
-const jurisdictions = new Map<string, string>(libraryModules.map(m => [m.id, m.title]))
-jurisdictions.set('T2', groups.T2).set('T3', groups.T3)
-const unique = (items: string[]) => [...new Set(items)]
-const byCategory = (e: Entry, v: string) => e.category === v ||
-  (v === '税会差异' && !!e.taxBookDiffs?.length) || (v === '会计分录' && !!e.journalEntries?.length)
-
 type LibraryMode = 'handbook' | 'stream' | 'tables'
 
 export default function Library() {
   const [params, setParams] = useSearchParams()
-  const { state } = useLocation()
+  const { state, hash } = useLocation()
+  const scope = scopeOf('/library',params)
   const [drawer, setDrawer] = useState(false)
   const [review, setReview] = useState(false)
   const toolbar = useRef<HTMLDivElement>(null)
@@ -145,28 +144,21 @@ export default function Library() {
   const saved = useBookmarks(entries)
   const value = (key: string) => params.get(key) ?? (key === 'entry' ? params.get('id') : null) ?? ''
   const query = value('q').trim()
-  const tier = value('tier')
   const onlyBookmarks = value('bookmarks') === '1'
   const mode: LibraryMode = value('mode') === 'tables' ? 'tables'
-    : value('mode') === 'stream' || (query && !value('entry')) ? 'stream' : 'handbook'
-  const facets = [
-    { key: 'group', label: '司法辖区', items: [...jurisdictions.keys()], matches: (e: Entry, v: string) => moduleId(e) === v || entryGroup(e) === v },
-    { key: 'category', label: '内容性质', items: unique(entries.map(e => e.category)), matches: byCategory },
-    { key: 'status', label: '效力状态', items: unique(entries.map(e => e.status)), matches: (e: Entry, v: string) => e.status === v },
-    { key: 'tag', label: '实务标签', items: unique(entries.flatMap(e => e.tags)), matches: (e: Entry, v: string) => e.tags.includes(v) },
-  ]
-  const filtered = entries.filter(e => (!onlyBookmarks || saved.ids.has(e.id)) && (!tier || e.tier === tier) &&
-    facets.every(f => !value(f.key) || f.matches(e, value(f.key))))
-  const modules = taxonomy(filtered)
+    : value('mode') === 'stream' || ((query || value('kind')) && !value('entry')) ? 'stream' : 'handbook'
+  const filtered = filterEntries(entries,params,saved.ids)
+  const all = taxonomy(filtered).flatMap(m => m.chapters.flatMap(([, items]) => items))
+  const {knowledge:results, regulations, tools, tables} = discover(all, query, scope, params)
+  const visible = new Set([...results, ...tables])
+  const modules = taxonomy(filtered.filter(e => e.id === value('entry') || inScope('entries',e.id,scope) || visible.has(e)))
   // Use the same order in the tree, the unranked stream and the chapter pager, including local drafts.
   const ordered = modules.flatMap(m => m.chapters.flatMap(([, items]) => items))
   const requested = entries.find(e => e.id === value('entry'))
   const selected = requested && ordered.includes(requested) ? requested : undefined
   const current = selected ?? ordered[0]
-  const { knowledge: results, regulations, tools } = searchAtlas(ordered, query)
-  const tables = tableEntries(results)
   const position = ordered.indexOf(current)
-  const hasFilters = onlyBookmarks || tier || facets.some(f => value(f.key))
+  const hasFilters = filterKeys.some(key => value(key))
   const resultScroll = useRef({ stream: 0, tables: 0 })
 
   function updatedParams(changes: Record<string, string>) {
@@ -206,7 +198,8 @@ export default function Library() {
   }
   useEffect(() => {
     window.scrollTo(0, mode === 'handbook' ? 0 : resultScroll.current[mode])
-  }, [mode, current?.id])
+    if (mode === 'handbook' && hash) document.getElementById(hash.slice(1))?.scrollIntoView?.()
+  }, [mode, current?.id, hash])
   useEffect(() => {
     // Keep the bookmark filter in reach in the sticky sidebar on long chapters.
     if (mode !== 'handbook' || !window.IntersectionObserver) return
@@ -220,7 +213,7 @@ export default function Library() {
   }
   function reset(keepQuery = false) {
     resultScroll.current = { stream: 0, tables: 0 }
-    setParams({ ...(keepQuery && query && { q: query }), ...(mode !== 'handbook' && { mode }) }, { replace: true })
+    setParams({ ...(scope!=='all' && {scope}), ...(keepQuery && query && { q: query }), ...(mode !== 'handbook' && { mode }) }, { replace: true })
   }
   const bookmarks: Bookmarks = {
     ids: saved.ids,
@@ -253,15 +246,17 @@ export default function Library() {
         </>}
       </div>
     }
-    if (mode === 'stream' && query && !hasFilters && (regulations.length || tools.length || results.length)) {
+    if (mode === 'stream' && (query || value('kind')) && (regulations.length || tools.length || results.length || tables.length)) {
       return <>
         {!!regulations.length && <section className="surface atlas-hits">
           <h2>法规</h2>
-          {regulations.map(s => <a key={s.id} href={s.url} target="_blank" rel="noreferrer">
+          {regulations.map(s => <div className="result-source" key={s.id}><a href={s.url} target="_blank" rel="noreferrer">
             <strong>{s.docNumber} · {linkLabels[s.linkType]} ↗</strong>
             <span>{s.authority} · {validity(s)}</span>
             <span>{s.title} {s.clause}</span>
-          </a>)}
+          </a>
+          <Link className="source-record" to={scoped('/studio?tab=sources&source='+s.id,scope)}>工作台记录 · {s.id} →</Link>
+          </div>)}
         </section>}
         {!!tools.length && <section className="surface atlas-hits">
           <h2>工具</h2>
@@ -269,6 +264,12 @@ export default function Library() {
         </section>}
         {!!results.length && <><h2 className="search-group">解读</h2>
           <ResultCards results={results} query={query} open={open} bookmarks={bookmarks} /></>}
+        {!!tables.length && <section className="surface atlas-hits">
+          <h2>速查</h2>
+          {tables.map(e=><Link key={e.id} to={'?'+updatedParams({entry:e.id,mode:''})+'#rates'}>
+            <Rich value={e.rateTable.caption} q={query}/>
+          </Link>)}
+        </section>}
       </>
     }
     if (!current || (mode === 'stream' && !results.length) || (mode === 'tables' && !tables.length)) {
@@ -276,6 +277,9 @@ export default function Library() {
       return <div className="surface empty" role="status">
         <p>{onlyBookmarks && !saved.ids.size ? '尚未收藏词条。点击词条标题旁的书签即可收藏。'
           : '没有匹配的' + item + '，请调整关键词或筛选条件。'}</p>
+        <p>当前范围 · {scopeLabels[scope]}</p>
+        <button className="btn mt-4" onClick={()=>change({scope:'',entry:''},false)}>扩大到全站</button>
+        <button className="btn mt-4" onClick={()=>reset(true)}>清除筛选</button>
         <button className="btn mt-4" onClick={() => reset()}>查看全部{item}</button>
       </div>
     }
@@ -331,6 +335,11 @@ export default function Library() {
       setParams({ entry: entry.id })
       window.scrollTo(0, 0)
     }} />}
+    <div className="library-scope">
+      <ScopeBar scope={scope} change={next=>change({scope:next==='all'?'':next,
+        entry:selected && inScope('entries',selected.id,next) ? selected.id : ''},false)}/>
+      <SearchFilters params={params} change={change} chips/>
+    </div>
     <div className="library-tools" ref={toolbar}>
       <div className="searchbar">
         <Search size={19} />
@@ -339,21 +348,7 @@ export default function Library() {
         {value('q') && <button className="icon-btn" onClick={() => search('')} aria-label="清空搜索"><X size={16} /></button>}
       </div>
       <div className="filters">
-        {facets.map(({ key, label, items }) => {
-          const group = key === 'group'
-          const selected = value(key)
-          const display = (v: string) => group ? jurisdictions.get(v) : v
-          return <label className="filter-pill" key={key} data-active={!!selected || (group && !!tier)}>
-            <span>{display(selected) || (group && tier ? tier + ' 全部专题' : label)}</span><ChevronDown size={14} />
-            <select aria-label={label} value={selected || (group && tier ? 'tier' : '')} onChange={e => {
-              change({ [key]: e.target.value, entry: '', ...(group && { tier: '' }) })
-            }}>
-              <option value="">全部{label}</option>
-              {group && tier && <option value="tier" disabled>{tier} 全部专题</option>}
-              {items.map(v => <option key={v} value={v}>{display(v)}</option>)}
-            </select>
-          </label>
-        })}
+        <SearchFilters params={params} change={change}/>
         {hasFilters && <button className="icon-btn" title="重置筛选" aria-label="重置筛选" onClick={() => reset(true)}>
           <RotateCcw size={16} />
         </button>}

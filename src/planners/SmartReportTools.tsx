@@ -32,6 +32,7 @@ export function ReportTools({ input, r, rules, draft, onRestore }: ReportProps &
   }
   const copied = copyState === 'copied'
   return <div className="smart-tools">
+    <p className="share-notice">打印和 Markdown 含测算金额与适用条件，分享前请核对范围。</p>
     <div className="report-actions">
       <button type="button" className="btn" onClick={() => window.print()}><Printer size={16}/>打印 / 导出 PDF 报告</button>
       <button type="button" className="btn" aria-live="polite" onClick={copy} data-copied={copied}>

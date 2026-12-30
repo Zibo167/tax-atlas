@@ -7,6 +7,8 @@ import {
   FileText, List, ShieldAlert, UsersRound,
 } from 'lucide-react'
 import { plannerNames } from './catalog'
+import { useSearchParams } from 'react-router-dom'
+import { scopeOf, scoped } from './scope'
 import { sources, useData, type Entry } from './data'
 import { libraryModules, moduleId } from './libraryModules'
 import { BookmarkButton } from './Bookmarks'
@@ -33,6 +35,8 @@ type ArticleProps = {
 }
 
 export default function LibraryArticle({ entry, bookmarks, query, previous, next, open }: ArticleProps) {
+  const [params] = useSearchParams()
+  const scope = scopeOf('/library',params)
   const { entries, entryDraftIds, cn } = useData()
   const { legalFramework, rateTable, workedCases, journalEntries, taxBookDiffs, complianceRedlines } = entry
   const linkedCalculator = entry.linkedCalculator ?? (entry.id === 'us-state-de' ? 'us-invest-tax' : null)
@@ -120,11 +124,11 @@ export default function LibraryArticle({ entry, bookmarks, query, previous, next
   })
   if (citations.length) sections.push({
     id: 'sources', label: '官方来源',
-    content: citations.map(s => <a key={s.id} className="source-link" href={s.url} target="_blank" rel="noopener noreferrer">
+    content: citations.map(s => <div key={s.id} data-source={s.id}><a className="source-link" href={s.url} target="_blank" rel="noopener noreferrer">
       <FileText size={18} />
-      <span>{text(s.title)}<small>{text(linkLabels[s.linkType] + ' · ' + s.authority + ' · ' + s.docNumber + ' · ' + validity(s))}</small></span>
+      <span>{text(s.title)}<small>{text(linkLabels[s.linkType] + ' · ' + s.authority + ' · ' + s.docNumber + ' · ' + validity(s) + (s.clause?' · '+s.clause:''))}</small></span>
       <ExternalLink size={16} />
-    </a>),
+    </a><Link className="source-record" to={scoped('/studio?tab=sources&source='+s.id,scope)}>工作台记录 · {s.id} →</Link></div>),
   })
 
   return <article className="entry surface" aria-labelledby="entry-title">
@@ -171,7 +175,7 @@ export default function LibraryArticle({ entry, bookmarks, query, previous, next
     </section>}
     <div className="entry-actions">
       {linkedCalculator && Object.hasOwn(plannerNames, linkedCalculator) &&
-        <Link to={'/planners?tool=' + linkedCalculator + (toolParams[entry.id] ?? '')} className="btn primary">
+        <Link to={scoped('/planners?tool=' + linkedCalculator + (toolParams[entry.id] ?? ''),scope)} className="btn primary">
           <Calculator size={16} />{plannerNames[linkedCalculator]} <ArrowRight size={16} />
         </Link>}
       <Link className="btn" to={'/studio?tab=knowledge&entry=' + entry.id}>编辑或纠错 <ArrowUpRight size={15} /></Link>

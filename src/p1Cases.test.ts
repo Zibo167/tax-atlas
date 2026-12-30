@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest'
+import { discover } from './discovery'
 import { plannerCount } from './catalog'
 import { baseline, library, sources, activeRules } from './studioModel'
 import { highlightRanges, searchAtlas, tableEntries } from './libraryIndex'
@@ -147,5 +148,44 @@ it('S1 S2 本地税优参数在报告列明，输入变化即时重算', () => {
 })
 
 it('S4 保留全量语料、速查表和计算器', () => {
-  expect([library.length,tableEntries(library).length,plannerCount]).toEqual([98,71,11])
+  expect([library.length,tableEntries(library).length,plannerCount]).toEqual([98,71,12])
+})
+
+it.each(['财税〔2016〕101号','财税[2016]101号','财税2016年101号'])('T09 · 双专区共用检索 %s', query => {
+  const { regulations, knowledge } = discover(library,query,'all')
+  expect(regulations.filter(s=>s.id==='cn-2016-101')).toHaveLength(1)
+  expect(knowledge.filter(e=>e.id==='cn-iit-bonus-equity')).toHaveLength(1)
+})
+
+it('T10 · 跨专区检索连接公告、起征点和经营测算', () => {
+  const transition = { id:'cn-2026-10', authority:'财政部、税务总局', docNumber:'财政部 税务总局公告2026年第10号' }
+  for (const query of ['2026年第10号','小规模纳税人 季度30万']) {
+    expect(discover(library,query,'all').regulations).toContainEqual(expect.objectContaining(transition))
+  }
+  const { knowledge, tools } = discover(library,'小规模纳税人 季度30万','all')
+  expect(JSON.stringify(knowledge.find(e=>e.id==='cn-vat-2026-core'))).toContain('单季恰好30万元应计3,000元')
+  expect(tools.map(t=>t.to)).toContain('/planners?tool=cn-entity-switch')
+})
+
+it('S1 · 直链与专题按原文范围列示，不把关联文件、检索页或未核附录标为已核条款', () => {
+  const source = (id:string) => sources.find(s=>s.id===id)!
+  expect(source('cn-city-tax').docNumber).toBe('主席令第五十一号')
+  expect(source('cn-caishui-2008-83').clause).toBe('第一、二条')
+  expect(source('cn-cbec-9810-2025').clause).toContain('第二条第（一）项')
+  expect(source('cn-sta-dta')).toMatchObject({linkType:'search',contentReviewedAt:null})
+  expect(source('us-ny-dtf')).toMatchObject({linkType:'topic',contentReviewedAt:null})
+  for (const id of ['cn-2023-7','cn-water-tax-2024-28','cn-sta-2017-37','cn-caishui-2008-83']) {
+    expect(source(id).title).not.toMatch(/120%|2024年12月1日|及 7 号公告|企税不得扣除/)
+  }
+})
+
+it('S1 · 区分低价转股正当理由、税务告知后补救和按期起征点', () => {
+  const equity = library.find(e=>e.id==='cn-iit-property-equity-transfer')!
+  expect(equity.title).not.toContain('六大正当理由')
+  const invoice = library.find(e=>e.id==='cn-prac-invoice-28-notice')!
+  const table = JSON.stringify(invoice.rateTable)
+  for (const term of ['被告知之日起 60 日','非现金付款凭证','增值税起征点','收款凭证和内部凭证']) {
+    expect(table).toContain(term)
+  }
+  expect(JSON.stringify(invoice)).not.toMatch(/60 天 4 项|≤ 500 元/)
 })

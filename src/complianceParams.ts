@@ -2,6 +2,13 @@ import {
   defaultJurisdiction, identities, jurisdictions, normalizeInput, validDate,
   type AssessmentScope, type ComplianceInput,
 } from './engines/complianceEngine'
+import { scopeOf, type Scope } from './scope'
+
+// The initial identity follows the same group and item order as the selector.
+export function identityGroups(scope: Scope) {
+  const groups = ['个人身份','企业与经营主体']
+  return scope==='business' ? groups.reverse() : groups
+}
 
 export const presets: {label:string; input:ComplianceInput}[] = [
   {label:'园区公司私卡收款', input:{identity:'cn-small-llc', jurisdiction:'CN-PARK', taxYear:2026,
@@ -17,8 +24,12 @@ export const presets: {label:string; input:ComplianceInput}[] = [
 export function readComplianceParams(search: string, hash: string) {
   // Accept normal SPA query links. Locally edited choices use the fragment so a
   // reload cannot send them to the host or put them in an HTTP referrer.
-  const params = new URLSearchParams(hash.startsWith('#?') ? hash.slice(1) : search)
-  const identity = identities.find(i => i.id === params.get('identity'))?.id ?? 'cn-employee'
+  const query = new URLSearchParams(search)
+  const params = hash.startsWith('#?') ? new URLSearchParams(hash.slice(1)) : query
+  const firstGroup = identityGroups(scopeOf('/compliance',query))[0]
+  const identity = identities.find(i => i.id === params.get('identity'))?.id
+    ?? identities.find(i => i.id === query.get('identity'))?.id
+    ?? identities.find(i => i.group === firstGroup)!.id
   const jurisdiction = jurisdictions.find(j => j.id === params.get('jurisdiction'))?.id ?? defaultJurisdiction(identity)
   const date = params.get('date') ?? params.get('assessmentDate') ?? ''
   const year = params.get('year') ?? params.get('taxYear') ?? ''

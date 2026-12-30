@@ -7,7 +7,7 @@ import { ArrowUpRight, ChevronRight, Download, RotateCcw, Search, Undo2 } from '
 import { comparisons, daysLeft, sources, useData } from './data'
 import { plannerCount, plannerNames } from './catalog'
 import { tableEntries } from './libraryIndex'
-import { baseline, downloadFile, isFraction, parameters, type Region, type Scalar } from './studioModel'
+import { ruleVersion, baseline, downloadFile, isFraction, parameters, type Region, type Scalar } from './studioModel'
 import { KnowledgeEditor } from './StudioKnowledge'
 import { VatReferences } from './VatReferences'
 import './studio.css'
@@ -166,6 +166,7 @@ function RulesPanel({ region }: { region: Region }) {
           aria-current={r === region ? 'page' : undefined}>{baseline[r].id.toUpperCase()}</Link>)}
       </div>
       <span className={draft ? 'ps-alert' : 'ps-good'}>{draft ? '本地草稿已生效 · 已自定义' : '本站整理版'} · v{rules.version}</span>
+      <p className="small rule-changes">{ruleVersion(region,rules,draft)}</p>
       <div className="ps-actions">
         <button className="btn" disabled={!draft} onClick={() => { resetRules(region); setResetKey(k => k + 1) }}>
           <RotateCcw size={15} />恢复本站整理版</button>
@@ -228,12 +229,19 @@ function Expiry() {
 }
 
 function Sources() {
+  const [params,setParams] = useSearchParams()
+  const source = params.get('source')
   const [term, setTerm] = useState('')
   const [kind, setKind] = useState('')
-  const matches = matchSources(term)
+  const matches = matchSources(term).filter(s => !source || s.id === source)
   const found = matches.filter(s => !kind || s.linkType === kind)
   return <section className="ps-box ps-list">
     <div className="ps-toolbar"><h2>官方来源 · {found.length}</h2>
+      {source && <button className="btn" onClick={()=>{
+        const next = new URLSearchParams(params)
+        next.delete('source')
+        setParams(next)
+      }}>定位来源 · {source} ×</button>}
       <label className="ps-search"><Search size={16} /><input type="search" placeholder="机构、文号或标题"
         aria-label="筛选官方来源" value={term} onChange={e => setTerm(e.target.value)} /></label>
     </div>
@@ -282,7 +290,7 @@ export default function Studio() {
     {tab === 'rules' && <RulesPanel key={region} region={region} />}
     {tab === 'expiry' && <Expiry />}
     {tab === 'knowledge' && <KnowledgeEditor />}
-    {tab === 'sources' && <Sources />}
+    {tab === 'sources' && <Sources key={params.get('source')} />}
     {tab === 'changelog' && comparisons.changelog.map(change => <article key={change.version} className="ps-box ps-log ps-pad">
       <h2>{change.version}</h2><code>{change.jurisdictions.join(' / ')}</code>
       <ul>{change.highlights.map(item => <li key={item}>{item}</li>)}</ul>

@@ -348,7 +348,7 @@ it('keeps all four comparison tables accessible and links the UCITS flow',async(
     await user.click(screen.getByRole('link',{name:tab.name}))
     expect(screen.getAllByRole('columnheader')).toHaveLength(Object.keys(tab.fields).length)
     if(tab.id==='dta'){
-      expect(screen.getAllByRole('rowheader')).toHaveLength(12)
+      expect(screen.getAllByRole('rowheader')).toHaveLength(13)
       expect(screen.getByRole('link',{name:/UCITS/}).getAttribute('href')).toContain('us-nra-ucits')
     }
   }
@@ -388,7 +388,7 @@ it('features the smart diagnostic on the home page and as the first of six Chine
   const user=visit()
   const portalStats=screen.getByRole('link',{name:/财税专业知识库/}).textContent
   for(const count of coverageStats) expect(portalStats).toContain(count)
-  for(const hint of ['法定 18 税种 100% 独立成章','美国联邦全税种 + 7 重点州（CA/NY/TX/FL/WA/DE/NV）','英・法・德・西个人全税种与跨境协定']){
+  for(const hint of ['法定 18 税种 100% 独立成章','美国联邦常见税务与 7 个州（CA/NY/TX/FL/WA/DE/NV）','英・法・德・西个人税务要点与跨境协定']){
     expect(screen.getByText(hint)).toBeTruthy()
   }
   expect(screen.getByRole('contentinfo').textContent).toContain('所有数据、法条整理与判断仅供学习研究参考，实务落地必须经执业税务师、注册会计师或税法律师独立判断，绝不可直接作为合规准绳。')
@@ -410,7 +410,7 @@ it('features the smart diagnostic on the home page and as the first of six Chine
   await screen.findByRole('heading',{name:'联邦与州投资税'})
   expect(tools()).toHaveLength(5)
   expect(tools()[4].getAttribute('href')).toBe('/planners?tool=us-equity-comp')
-  await user.click(screen.getByRole('link',{name:/中国个人全覆盖/}))
+  await user.click(screen.getByRole('link',{name:/中国个人与企业/}))
   expect(await screen.findByRole('heading',{name:'智能综合评估'})).toBeTruthy()
 })
 

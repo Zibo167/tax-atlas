@@ -57,20 +57,22 @@ export function Badge({e}:{e:Entry}){
 }
 
 function hits(entries:Entry[], query:string, full:boolean, scope:Scope, filters: URLSearchParams) {
-  const {knowledge, regulations, tools, tables}=discover(entries,query,scope,filters)
+  const {guides, knowledge, regulations, tools, tables}=discover(entries,query,scope,filters)
+  const moreTools=tools.filter(t=>!guides.some(g=>g.to===t.to))
   const article = (id:string) => discoveryPath('/library',filters,query) + '&entry=' + encodeURIComponent(id)
   const list: {title:string; to:string; Icon:typeof BookOpen; group:string; type:string; entry?:Entry; detail?:string; external?:boolean}[]=[
+    ...guides.map(g=>({...g,Icon:g.to.startsWith('/planners')?Calculator:BookOpen,group:'按任务查找',type:'直达'})),
     ...regulations.slice(0,full?12:3).map(s=>({
       title:s.docNumber, detail:s.authority+' · '+validity(s)+' · '+s.title+' '+(s.clause || ''), to:s.url, Icon:BookOpen,
       group:'法规', type:linkLabels[s.linkType],external:true,
     })),
-    ...tools.slice(0,full?undefined:3).map(t=>({...t,Icon:t.to.startsWith('/compliance')?ShieldCheck:Calculator,group:'工具',type:t.to.startsWith('/compare')?'跨境对比':'本地测算'})),
+    ...moreTools.slice(0,full?undefined:3).map(t=>({...t,Icon:t.to.startsWith('/compliance')?ShieldCheck:Calculator,group:'工具',type:t.to.startsWith('/compare')?'跨境对比':'本地测算'})),
     ...knowledge.slice(0,full?15:5).map(e=>({title:e.title,to:scoped(article(e.id),scope),Icon:BookOpen,group:'解读',type:e.jurisdiction,entry:e})),
     ...tables.slice(0,full?10:3).map(e=>({
       title:e.rateTable.caption, to:scoped(article(e.id)+'#rates',scope), Icon:Columns3, group:'速查', type:e.jurisdiction,
     })),
   ]
-  return {list,count:knowledge.length + regulations.length + tools.length + tables.length}
+  return {list,count:guides.length + knowledge.length + regulations.length + moreTools.length + tables.length}
 }
 
 export function SearchBox({close}:{close?:()=>void}){

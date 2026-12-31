@@ -1,9 +1,16 @@
+import Applicability from './planners/Applicability'
+import { PeriodContext } from './planners/plannerPeriod'
+import EvidenceOverview from './EvidenceOverview'
+import RuleControls from './RuleControls'
+import { cnRule, diagnosticKeys, draftLabel, ruleNotices } from './engines/ruleResolver'
+import PlannerSources from './planners/PlannerSources'
+import { releaseLabel } from './releaseInfo'
 import { ruleVersion } from './studioModel'
 import { Link, useSearchParams } from 'react-router-dom'
 import ScopeBar from './ScopeBar'
 import { scopeOf, scoped } from './scope'
-import { DraftScope, plannerKey } from './planners/usePlannerDraft'
-import { lazy, useState } from 'react'
+import { DraftWarning, DraftScope, plannerKey, SimulationNotice } from './planners/usePlannerDraft'
+import { lazy, useCallback, useState } from 'react'
 import { LockKeyhole } from 'lucide-react'
 import { sources, useData } from './data'
 import { defaultCnPlanner, plannerCount, plannerNames } from './catalog'
@@ -16,24 +23,41 @@ const OwnerCompany = lazy(()=>import('./planners/OwnerCompany'))
 const China = lazy(()=>import('./planners/China'))
 const USA = lazy(()=>import('./planners/USA'))
 const suites = [
-  { id:'cn', name:'中国个人全覆盖', first:defaultCnPlanner },
+  { id:'cn', name:'中国个人与企业', first:defaultCnPlanner },
   { id:'us', name:'美国投资专项', first:'us-invest-tax' },
 ].map(suite=>({...suite, tools:Object.entries(plannerNames).filter(([id])=>id.startsWith(suite.id+'-'))}))
 
 export default function Planners() {
   const [params,setParams] = useSearchParams()
   const scope = scopeOf('/planners',params)
+  const [period,setPeriod]=useState<{tool:string;year:string}>()
+  const [warningKey,warn]=useState('')
   const [copied,setCopied] = useState('')
-  const requested=params.get('tool') ?? ''
-  const tool = Object.hasOwn(plannerNames,requested)?requested:defaultCnPlanner
-  const isCN = tool.startsWith('cn-')
   const {cn,us,cnDraft,usDraft,entries} = useData()
+  const tool = params.get('tool') || defaultCnPlanner
+  const publishYear=useCallback((year:string)=>setPeriod({tool,year}),[tool])
+  if (!Object.hasOwn(plannerNames,tool)) return <section className="surface missing-tool">
+    <h1>未找到该测算工具（{tool}）</h1>
+    <p>请核对链接，或从以下 {plannerCount} 个工具中选择。</p>
+    <nav aria-label="全部测算工具">
+      {Object.entries(plannerNames).map(([id,name])=>
+        <Link key={id} className="btn" to={scoped('/planners?tool='+id,scope)}>{name}</Link>)}
+    </nav>
+    <Link className="btn primary" to={scope==='all' ? '/' : '/'+scope}>返回{scope==='all' ? '首页' : '专区'}</Link>
+  </section>
+  const isCN = tool.startsWith('cn-')
   const rules = isCN ? cn : us
   const draft = isCN ? cnDraft : usDraft
   const group = tool === 'us-equity-comp' ? (params.get('mode') === 'iso' ? 'federal.amt' : 'federal.equityComp') : ''
   const studio = '/studio?tab=rules&region=' + (isCN ? 'cn' : 'us') + (group ? '&group=' + group : '')
   const href = scoped('/planners?tool='+tool,scope)
   const key = plannerKey(tool,rules)
+  const affected: Record<string, string[]> = {
+    'cn-salary-bonus': ['exp-cn-bonus'], 'cn-entity-switch': ['exp-cn-indbiz', 'exp-cn-slpe'],
+    'cn-smart-diagnostic': diagnosticKeys,
+  }
+  const keys = affected[tool] ?? []
+  const paused = keys.some(key => cnRule(cn, key).status === 'pending_review')
   const salary = tool==='cn-salary-bonus'
   const entity = tool==='cn-entity-switch'
   async function copyLink() {
@@ -70,6 +94,11 @@ export default function Planners() {
       </select>
       <Link className={'tag '+(draft?'caution':'')} to={studio}>{draft?'本地草稿':'规则版本'} · {rules.jurisdiction} {rules.version}</Link>
     </div>
+    <Applicability tool={tool} year={rules.taxYear} paused={paused} draft={draft}
+      simulation={isCN && cn.simulationMode==='assume_extension'} period={period?.tool===tool ? period.year : undefined}/>
+    <RuleControls region={isCN ? 'cn' : 'us'}/>
+    {(paused || tool !== defaultCnPlanner) && ruleNotices(cn, keys).map(line =>
+      <p role="status" className="rule-alert" key={line}>{line}</p>)}
     <p className="small rule-changes">{ruleVersion(isCN ? 'cn' : 'us', rules, draft)}</p>
     <div className="tool-context">
       <ScopeBar scope={scope} change={next=>{
@@ -84,15 +113,25 @@ export default function Planners() {
         <Link to={scoped('/library?entry='+(salary?'cn-iit-bonus-equity':'cn-vat-2026-core')+'#sources',scope)}>官方依据 →</Link>
       </>}
     </div>
+    {warningKey===key && <p className="rule-alert" role="alert">部分会话草稿无效或存储不可用，原记录未覆盖。请核对输入，本次更改可能仅在当前页面有效。</p>}
+    <DraftWarning.Provider value={warn}>
+    <PeriodContext.Provider value={publishYear}>
     <DraftScope.Provider key={key} value={key}>
+    <SimulationNotice.Provider value={isCN && cn.simulationMode === 'assume_extension' ? draftLabel : ''}>
     <Currency.Provider value={isCN?'¥':'$'}>
-      {tool===defaultCnPlanner ? <SmartDiagnostic rules={cn} draft={cnDraft}/> :
+      {paused ? null : tool===defaultCnPlanner ? <SmartDiagnostic rules={cn} draft={cnDraft}/> :
         tool==='cn-owner-company' ? <OwnerCompany rules={cn} draft={cnDraft} scope={scope}/> :
         isCN ? <China key={tool} tool={tool} rules={cn}/> : <USA key={tool+(params.get('state') || '')} tool={tool} rules={us}/>}
     </Currency.Provider>
+    </SimulationNotice.Provider>
     </DraftScope.Provider>
+    </PeriodContext.Provider>
+    </DraftWarning.Provider>
+    <p className="small">{releaseLabel} · 初始预设为示例数据，请核对当前输入</p>
+    <EvidenceOverview/>
+    {tool!=='cn-owner-company' && <PlannerSources tool={tool} year={rules.taxYear}/>}
     <div className="planner-share">
-      <span>输入仅在当前标签页会话内保留。复制链接只含工具和视角，不含金额、身份或计算条件。</span>
+      <span>输入仅在当前标签页会话内保留。复制链接只含工具和视角，不含金额、身份或计算条件。请勿将真实个人敏感税号或财务隐私写入可分享链接。</span>
       <button className="btn" onClick={copyLink}>复制工具链接</button>
       <span role="status">{copied===href?'链接已复制':copied==='failed'?'请手动复制 '+href:''}</span>
     </div>

@@ -1,4 +1,5 @@
-import type { SmartDiagnosticInput as Input } from '../engines/cnSmartDiagnosticEngine'
+import { houseFacts } from '../engines/cnHouseLifecycle'
+import { actualDefaults, type SmartDiagnosticInput as Input } from '../engines/cnSmartDiagnosticEngine'
 import { transactions } from '../engines/cnVat'
 import { housingLabels } from './smartReport'
 import { smartPresets } from './smartPresets'
@@ -7,8 +8,8 @@ import { smartPresets } from './smartPresets'
 export function isInput(value: unknown): value is Input {
   if (!value || typeof value !== 'object') return false
   const v = value as Input
-  const sample = { ...smartPresets[0].input, transaction: 'ordinary_taxable_goods', housingFundBaseMonthly: 0, annualPrivateCarLease: 0, personalHouseDeedRate: 0 }
-  const optional = ['infantsCount', 'annualSoleMaintenance', 'onlyResidence', 'transaction',
+  const sample = { ...houseFacts, ...actualDefaults, ...smartPresets[0].input, transaction: 'ordinary_taxable_goods', housingFundBaseMonthly: 0, annualPrivateCarLease: 0, personalHouseDeedRate: 0 }
+  const optional = [...Object.keys(houseFacts), ...Object.keys(actualDefaults), 'infantsCount', 'annualSoleMaintenance', 'onlyResidence', 'transaction',
     'housingFundBaseMonthly', 'annualPrivateCarLease', 'personalHouseDeedRate']
   return Object.keys(v).every(key => Object.hasOwn(sample, key)) && Object.entries(sample).every(([key, example]) => {
     const field = v[key as keyof Input]

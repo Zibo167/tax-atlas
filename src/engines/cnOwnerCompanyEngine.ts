@@ -1,5 +1,7 @@
+import { distributionCeiling, distributionRestriction } from './distribution'
 import type { CnRules } from '../data'
 import { ownerPolicy, ownerRules, reviewedFor } from '../ownerPolicy'
+import { cnRule } from './ruleResolver'
 import { annualTaxFen, corporateRate } from './cnTaxEngine'
 import { applyRate, divide, scaled, yuan } from './fen'
 
@@ -22,6 +24,7 @@ export const ownerExample = {
   unitRateA:'',unitRateB:'',personalRateA:'',personalRateB:'',
   dividendA:'0', dividendC:'240000', dividendD:'120000',
   opening:'160000', cashAdjustment:'-35000', capital:'1000000', reserve:'100000', loss:'0',
+  reduction:'none', discretionaryReserve:'0',
   extraA:'0',extraB:'0',extraC:'0',extraD:'0',
   limitA:'none',limitB:'none',limitC:'none',limitD:'none',capA:'',capB:'',capC:'',capD:'',
 }
@@ -31,7 +34,32 @@ export type Errors = Partial<Record<Field,string>>
 export function isOwnerInput(value: unknown): value is OwnerInput {
   if (!value || typeof value !== 'object') return false
   return Object.keys(value).length === Object.keys(ownerExample).length &&
-    Object.keys(ownerExample).every(k => Object.hasOwn(value,k) && typeof Reflect.get(value,k) === 'string')
+    Object.keys(ownerExample).every(k => Object.hasOwn(value,k) && typeof Reflect.get(value,k) === 'string' &&
+      Reflect.get(value,k).length <= (k==='region'?60:32))
+}
+
+// Only upgrade a complete pre-3.0.1 draft. Never infer a missing answer on a new draft.
+export function migrateOwnerInput(value:unknown) {
+  if (value && typeof value==='object' && !('reduction' in value) && !('discretionaryReserve' in value)) {
+    return {...value,reduction:'unknown',discretionaryReserve:''}
+  }
+  return value
+}
+
+export const reductionChoices={none:'无此情形', applies:'适用（曾按第 225 条减资补亏）', unknown:'待核实'}
+const reviewImpact: Record<string,string> = {
+  profit:'补亏、公积金与分配限制待复核 · 影响不得分配额 L 和分配上限',
+  cit:'企业所得税税基与标准税率待复核 · 影响企业所得税 T 与税后利润 N',
+  small:'小型微利企业优惠期间待复核 · 影响企业所得税 T 与税后利润 N',
+  cost:'工资和单位缴费扣除待复核 · 影响企业所得税 T',
+  pay:'薪酬合理性待复核 · 影响企业所得税 T',
+  salary:'综合所得税率待复核 · 影响工资个税 S',
+  personal:'个人缴费扣除待复核 · 影响工资个税 S',
+  dividend:'股息税率待复核 · 影响分红个税与个人实收',
+  withholding:'股息扣缴依据待复核 · 影响分红个税与个人实收',
+  social:'社保缴费依据待复核 · 影响企业所得税 T 与工资个税 S',
+  fund:'公积金缴存依据待复核 · 影响企业所得税 T 与工资个税 S',
+  fundOld:'公积金缴存依据待复核 · 影响企业所得税 T 与工资个税 S',
 }
 
 export interface OwnerTaxes {
@@ -81,6 +109,8 @@ export function calculateOwner(input: OwnerInput, rules:CnRules, options:Options
   const adjustment=optional('adjustment',true), people=optional('people'), assets=optional('assets')
   const opening=optional('opening'), cashAdjustment=optional('cashAdjustment',true)
   const capital=optional('capital'), reserve=optional('reserve'), loss=optional('loss')
+  const discretionary=optional('discretionaryReserve')
+  if (!Object.hasOwn(reductionChoices,input.reduction)) errors.reduction='请核实特殊减资情况'
   if (capital === 0n) errors.capital='注册资本必须大于零'
   const wages={A:read('wageA'),B:read('wageB')}
   const dividends={A:read('dividendA'),C:read('dividendC'),D:read('dividendD')}
@@ -134,7 +164,7 @@ export function calculateOwner(input: OwnerInput, rules:CnRules, options:Options
 
   function checked(key:string) {
     const ok=reviewedFor(input.year,key,options.directory) && rules.taxYear===ownerPolicy.taxYear
-    if (!ok) problems.push('owner-'+key+' 待复核')
+    if (!ok && !problems.includes(reviewImpact[key])) problems.push(reviewImpact[key])
     return ok
   }
   const available = Object.fromEntries(ownerPolicy.rules.map(r=>[r.key,checked(r.key)]))
@@ -146,8 +176,8 @@ export function calculateOwner(input: OwnerInput, rules:CnRules, options:Options
   if (!qualified) problems.push('行业、全年平均人数或资产总额待补充')
   if (adjustment===null) problems.push('纳税调整净额待补充')
   const rates=rules.smallLowProfitEnterprise
-  const period=rates.effectiveFrom<=input.year+'-01-01' && rates.effectiveTo>=input.year+'-12-31'
-  if (!period) problems.push('小微优惠期间待复核')
+  const period=cnRule(rules,'exp-cn-slpe',input.year).applicable
+  if (!period && available.small) problems.push(reviewImpact.small)
   // Studio also permits experimental overrides. Never round a changed boundary
   // into a different tax bracket or let unusable numeric parameters crash a form.
   const validAmount=(n:number)=>scaled(String(n))!==null
@@ -183,16 +213,22 @@ export function calculateOwner(input: OwnerInput, rules:CnRules, options:Options
       ? reserveRequired(n,loss,capital,reserve) : null
     const l=appropriation===null || loss===null || extra===null?null:loss+appropriation+extra
     const distributable=n===null || l===null?null:positive(n-l)
-    const ceiling=distributable===null || f===null || unknown?null:
-      min(min(distributable,positive(f)),cap ?? distributable)
+    // Article 210 determines the statutory appropriation. Article 225 tests both reserves
+    // after that appropriation. Compare integer fen without rounding half a fen down.
+    const reserves=reserve===null || appropriation===null || discretionary===null ? null : reserve+appropriation+discretionary
+    const restriction=distributionRestriction(input.reduction,capital,reserves)
+    if (restriction==='blocked') issues.push('公司法第 225 条减资补亏后禁分限制尚未解除')
+    if (restriction==='unknown') issues.push('第 225 条限制待核实，请核对减资记录、注册资本及两项公积金')
+    const ceiling=distributionCeiling(restriction,distributable,f,cap,unknown)
     const limits:string[]=[]
     if (distributable!==null && g>distributable) limits.push('本年可分配利润')
     if (f!==null && g>positive(f)) limits.push('分红前现金')
     if (cap!==null && g>cap) limits.push('其他上限 H')
     if (limits.length) issues.push('拟分红超限 · '+limits.join('、')+'不足，未执行')
+    if (restriction==='blocked' && g>0n) limits.push('第 225 条禁分')
     const gap=f===null?null:positive(-f)
     if (gap) issues.push('分红前已有现金缺口')
-    const executed=g===0n || (ceiling!==null && g<=ceiling) ? g : null
+    const executed=ceiling!==null && g<=ceiling ? g : null
     const dt=executed===null || !dividendOK?null:taxes.dividend(executed)
     const salaryNet=s===null || i===null?null:w-i-s
     const received=executed===null || dt===null || salaryNet===null?null:salaryNet+executed-dt
@@ -202,7 +238,7 @@ export function calculateOwner(input: OwnerInput, rules:CnRules, options:Options
     const burden=base>0n && total!==null?divide(total*10000n,base):null
     const feasible=!problems.length && !issues.length && total!==null && received!==null && cash!==null
     return {code,w,e,i,g,payroll:rows[1].fixed+w,profit,taxable,small,t,s,n,f,appropriation,l,cap,
-      distributable,ceiling,limits,executed,dt,gap,salaryNet,received,retained,cash,total,burden,issues,feasible}
+      reserves,restriction,distributable,ceiling,limits,executed,dt,gap,salaryNet,received,retained,cash,total,burden,issues,feasible}
   })
   const ranking=plans.filter(p=>p.feasible).sort((a,b)=>a.received===b.received?0:a.received!>b.received!?-1:1).map(p=>p.code)
   return {status:'ready',errors,plans,ranking,problems,base,k,rows,sumW,sumE,opening,cashAdjustment,adjustment} as const

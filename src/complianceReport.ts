@@ -1,5 +1,6 @@
+import { releaseLabel } from './releaseInfo'
 import { officialById, sources } from './studioModel'
-import { levels, mandatoryDisclaimer, severityOrder, type ComplianceAssessment, type RiskFinding } from './engines/complianceEngine'
+import { progressSummary, reviewLabels, levels, mandatoryDisclaimer, severityOrder, type ComplianceAssessment, type RiskFinding } from './engines/complianceEngine'
 
 const bySource = new Map(sources.map(s => [s.id, s]))
 export function findingReferences(finding: RiskFinding) {
@@ -25,13 +26,20 @@ function markdownLink(label: string, url: string) {
 }
 
 export function buildComplianceMarkdown(report: ComplianceAssessment, siteOrigin = '') {
+  // Never append caller-supplied paths, query strings or fragments to internal references.
+  try {
+    const url = new URL(siteOrigin)
+    siteOrigin = ['http:','https:'].includes(url.protocol) ? url.origin : ''
+  } catch { siteOrigin='' }
   const level = levels[report.overallLevel]
   const notice = '> ' + mandatoryDisclaimer
   const lines = [
     notice, '', '# TaxAtlas · 合规风险预判底稿', '',
-    report.scopeLabel + ' · 规则 v' + report.version, '', assessmentContext(report), '',
+    releaseLabel, '', report.scopeLabel + ' · 规则 v' + report.version, '', assessmentContext(report), '',
     '## ' + level.light + ' · ' + level.label + ' · ' + report.verdictHeadline, '',
-    report.verdictSummary, '',
+    report.verdictSummary, '', report.coverage, '',
+    '明确否 · '+(report.negativeLabels.join('、') || '无')+'。未回答 '+report.unanswered+' 项，未勾选不等于否。', '',
+    progressSummary(report)+'。核查进度仅为本人记录，不抵销风险提示。', '',
     severityOrder.map(key => levels[key].light + ' ' + report.counts[key] + ' 项').join(' / '), '',
   ]
   if (report.timeWindowAlerts.length) {
@@ -42,6 +50,7 @@ export function buildComplianceMarkdown(report: ComplianceAssessment, siteOrigin
     lines.push(
       '## ' + (idx+1) + '. ' + levels[finding.severity].light + ' · ' + finding.title, '',
       finding.category + ' · 规则 `' + finding.id + '`', '',
+      '**核查进度** '+reviewLabels[report.input.reviews[finding.id]??'unknown'], '',
       '**适用原因** ' + finding.whyItApplies, '',
       '**法律后果** ' + finding.legalConsequence, '',
       '**法律依据** ' + finding.legalBasis, '',

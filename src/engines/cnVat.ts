@@ -1,5 +1,5 @@
 import type { CnRules } from '../data'
-import published from '../../data/rules/cn-2026.json'
+import { cnRule } from './ruleResolver'
 
 export const transactions = {
   ordinary_taxable_goods: '普通应税货物或服务',
@@ -35,11 +35,15 @@ export function vatPolicy({ year, frequency, index }: VatPeriod, rules: CnRules)
   const r = rules.smallScaleVat
   // A local expiry edit can shorten the simulation, never extend published coverage.
   const policy = [r.historical, r].find(p => first >= p.effectiveFrom && last <= p.effectiveTo)
-  if (!policy || last > r.effectiveTo || last > published.smallScaleVat.effectiveTo) return null
+  const period = { from: first, to: last }
+  const resolution = cnRule(rules, 'exp-cn-smallvat', period)
+  const relief = cnRule(rules, 'exp-cn-slpe', period)
+  if (!policy || !resolution.applicable || relief.status === 'pending_review') return null
   return {
+    resolution, relief, halfRelief: relief.applicable && r.sixTaxesTwoFeesHalfRelief,
     threshold: frequency === 'quarterly' ? r.quarterlyExemptionSales : r.monthlyExemptionSales,
     taxableWhen: policy.taxableWhen, basis: policy.docNumber, rate: r.reducedRate,
-    from: policy.effectiveFrom, to: [policy.effectiveTo, r.effectiveTo, published.smallScaleVat.effectiveTo].sort()[0],
+    from: policy.effectiveFrom, to: resolution.effectiveTo,
   }
 }
 
@@ -69,7 +73,7 @@ export function vatForPeriod(input: VatInput, rules: CnRules) {
   // 财税〔2016〕12号第一条 uses inclusive limits independent of the VAT draft thresholds.
   const educationExempt = salesFen <= (input.frequency === 'monthly' ? 10_000_000 : 30_000_000)
   const combined = educationExempt ? Math.min(r.cityMaintenanceRate, r.surtaxCombinedRate) : r.surtaxCombinedRate
-  const factor = r.sixTaxesTwoFeesHalfRelief ? 1 - r.sixTaxesTwoFeesReliefFactor : 1
+  const factor = policy.halfRelief ? 1 - r.sixTaxesTwoFeesReliefFactor : 1
   const surtaxFen = Math.round(vatFen * combined * factor)
   return { ok: true, policy, sales: salesFen / 100, taxable, educationExempt, vatFen, surtaxFen,
     vat: vatFen / 100, surtax: surtaxFen / 100 } as const

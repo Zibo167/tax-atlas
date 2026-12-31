@@ -1,3 +1,4 @@
+import { annualRule } from './ruleResolver'
 import { applyRate, yuan } from './fen'
 import type { CnRules } from '../data'
 import { estimatedQuarters, quarterlyVat, taxableAt, vatPolicy, type Transaction } from './cnVat'
@@ -29,6 +30,13 @@ export function annualTax(taxable: number, rules: CnRules) {
 }
 
 export function bonusTax(bonus: number, rules: CnRules) {
+  const resolution = annualRule(rules, 'exp-cn-bonus')
+  if (!resolution.applicable) throw new RangeError(resolution.reason + '请用含奖年薪合并计税。')
+  return bonusTableTax(bonus, rules)
+}
+
+// Solver candidates only run after checking the annual period.
+function bonusTableTax(bonus: number, rules: CnRules) {
   return tax(bonus, rules.annualBonusSeparate.monthlyBrackets, 12)
 }
 
@@ -46,18 +54,19 @@ export function salaryEdges(donation: number, rules: CnRules) {
 // affect the salary bracket but can never be converted into a bonus.
 export function optimizeSalaryBonus(wages: number, base: number, rules: CnRules,
   { donation = 0, capRate = 1, current = 0, enabled = rules.annualBonusSeparate.enabled } = {}) {
+  const allowed = annualRule(rules, 'exp-cn-bonus').applicable
   function evaluate(bonus: number) {
     const beforeGift = positive(base - bonus)
     const charity = cents(Math.min(donation, beforeGift * rules.smartPlanning.charityDeductionIncomeRatio))
     const taxable = cents(beforeGift - charity)
     const grossTax = cents(annualTax(taxable, rules))
     const salaryTax = Math.min(grossTax, cents(taxable * capRate))
-    const separateTax = cents(bonusTax(bonus, rules))
+    const separateTax = cents(bonusTableTax(bonus, rules))
     return { bonus, salary: cents(wages - bonus), taxable, charity, salaryTax, separateTax,
       hainanSaving: cents(grossTax - salaryTax), tax: cents(salaryTax + separateTax) }
   }
   let best = evaluate(0)
-  if (!enabled || !wages) return best
+  if (!enabled || !wages || !allowed) return best
   // Between adjacent salary and bonus edges the objective is affine, or
   // the minimum of two affine functions under a regional cap. In either
   // case the minimum is attained at an endpoint. Include both sides of jumps.
@@ -85,6 +94,7 @@ export interface SalaryInput {
 
 export function salaryBonus(input: SalaryInput, rules: CnRules) {
   const { annualBonusSeparate: bonusRule, comprehensiveIncome: income, personalPension } = rules
+  const resolution = annualRule(rules, 'exp-cn-bonus')
   const total = positive(input.total)
   const pension = Math.min(positive(input.pension), personalPension.annualCap)
   const beforePension = total - income.basicDeductionAnnual - input.insurance - input.special - input.other
@@ -92,7 +102,7 @@ export function salaryBonus(input: SalaryInput, rules: CnRules) {
 
   function split(bonus: number, contribution: number) {
     const salaryTax = cents(annualTax(beforePension - bonus - contribution, rules))
-    const separateTax = cents(bonusTax(bonus, rules))
+    const separateTax = cents(bonusTableTax(bonus, rules))
     return { bonus, salary: total - bonus, salaryTax, separateTax, tax: cents(salaryTax + separateTax) }
   }
 
@@ -102,12 +112,12 @@ export function salaryBonus(input: SalaryInput, rules: CnRules) {
   }
 
   const combined = split(0, pension)
-  const current = split(bonusRule.enabled ? Math.min(total, positive(input.bonus)) : 0, pension)
+  const current = split(resolution.applicable ? Math.min(total, positive(input.bonus)) : 0, pension)
   const optimal = optimize(pension)
   const pensionSaving = pension ? cents(optimize(0).tax - optimal.tax) : 0
   const withdrawalTax = cents(pension * personalPension.withdrawalTaxRate)
   const samples = new Set([0, total, current.bonus, optimal.bonus])
-  if (bonusRule.enabled) {
+  if (resolution.applicable) {
     for (let i = 1; i < 80; i++) samples.add(Math.floor(total * i / 80))
     for (const edge of cliffs) {
       if (edge <= total) samples.add(edge)
@@ -115,10 +125,10 @@ export function salaryBonus(input: SalaryInput, rules: CnRules) {
     }
   }
   return {
-    combined, current, optimal, pension, pensionSaving, withdrawalTax,
+    resolution, combined, current, optimal, pension, pensionSaving, withdrawalTax,
     saving: cents(current.tax - optimal.tax),
     netPensionBenefit: cents(pensionSaving - withdrawalTax),
-    curve: bonusRule.enabled ? [...samples].sort((a, b) => a - b).map(bonus => split(bonus, pension)) : [],
+    curve: resolution.applicable ? [...samples].sort((a, b) => a - b).map(bonus => split(bonus, pension)) : [],
   }
 }
 
@@ -179,20 +189,23 @@ export function coupleAllocation(input: CoupleInput, rules: CnRules) {
 export function businessTax(taxable: number, rules: CnRules) {
   const r = rules.individualBusiness
   const gross = tax(taxable, r.brackets)
-  const relief = tax(Math.min(taxable, r.halfReductionCap), r.brackets) * r.halfReductionFactor
-  return { gross, relief, tax: gross - relief }
+  const resolution = annualRule(rules, 'exp-cn-indbiz')
+  const relief = resolution.applicable ? tax(Math.min(taxable, r.halfReductionCap), r.brackets) * r.halfReductionFactor : 0
+  return { resolution, gross, relief, tax: gross - relief }
 }
 
 export function corporateRate(rules: CnRules, eligible: boolean) {
   const r = rules.smallLowProfitEnterprise
-  return eligible ? r.effectiveCitRate : r.standardCitRate
+  return annualRule(rules, 'exp-cn-slpe').applicable && eligible ? r.effectiveCitRate : r.standardCitRate
 }
 
 export function corporateTax(profit: number, rules: CnRules) {
   const r = rules.smallLowProfitEnterprise
   const overCap = profit > r.taxableIncomeCap
-  const rate = corporateRate(rules, !overCap)
-  return { overCap, rate, tax: positive(profit) * rate }
+  const resolution = annualRule(rules, 'exp-cn-slpe')
+  const rate = !overCap && resolution.applicable ? r.effectiveCitRate : r.standardCitRate
+  const note = !resolution.applicable || overCap ? '标准税率情景，其他优惠另核。' : ''
+  return { resolution, note, overCap, rate, tax: positive(profit) * rate }
 }
 
 export function salaryDividendMix(profit: number, existingSalary: number, rules: CnRules) {
@@ -378,28 +391,46 @@ export function aShareDividend(amount: number, months: number, rules: CnRules) {
 export function equityIncentive(taxableSalary: number, award: number, rules: CnRules) {
   const salaryTax = annualTax(taxableSalary, rules)
   const combined = annualTax(taxableSalary + award, rules)
-  const separate = rules.propertyAndInvestment.equityIncentiveSeparateEnabled
+  const resolution = annualRule(rules, 'exp-cn-equity')
+  const separate = resolution.applicable
     ? salaryTax + annualTax(award, rules) : combined
-  return { combined, separate, saving: combined - separate, salaryTax }
+  return { resolution, combined, separate, saving: combined - separate, salaryTax }
 }
 
-export function housingRental(monthlyRent: number, repairs: number, rules: CnRules, month = 1) {
+export interface RentalOptions {
+  halfRelief?: boolean
+  sublet?: boolean
+  originalRent?: number
+  otherPaidTaxes?: number
+  otherSales?: number
+}
+export function housingRental(monthlyRent: number, repairs: number, rules: CnRules, month = 1, options: RentalOptions = {}) {
+  if ([monthlyRent, repairs, options.originalRent ?? 0, options.otherPaidTaxes ?? 0, options.otherSales ?? 0].some(n=>!Number.isFinite(n) || n<0))
+    throw new RangeError('住房出租金额须为非负数')
   const r = rules.propertyAndInvestment.housingRental
-  // All inputs exclude VAT. The threshold applies to the aggregate monthly
-  // sales of the landlord, assuming no other taxable activities here.
+  // Aggregate monthly sales determine VAT liability on this rental only.
   const period = vatPolicy({ year: rules.taxYear, frequency: 'monthly', index: month }, rules)
   if (!period) throw new RangeError('请复核该月住房租赁增值税政策。')
-  const vat = taxableAt(Math.round(monthlyRent * 100), r.monthlyVatThreshold, period.taxableWhen)
+  const vat = taxableAt(Math.round(monthlyRent * 100) + Math.round((options.otherSales ?? 0) * 100), r.monthlyVatThreshold, period.taxableWhen)
     ? cents(cents(monthlyRent) * r.reducedVatRate) : 0
-  const propertyTax = monthlyRent * r.residentialPropertyTaxRate
-  const repairsDeducted = Math.min(repairs, r.monthlyRepairCap)
-  const afterCosts = positive(monthlyRent - propertyTax - repairsDeducted)
-  const taxable = monthlyRent <= r.standardExpenseThreshold ? positive(afterCosts - r.standardFlatDeduction)
-    : afterCosts * (1 - r.standardPercentDeduction)
-  const iit = taxable * r.residentialIitRate
+  // The month-specific resolution of 2023 No.12 is shared with the VAT calculator.
+  const halfApplied = !!options.halfRelief && period.halfRelief && !options.sublet
+  const propertyRate = options.sublet ? 0 : r.residentialPropertyTaxRate *
+    (halfApplied ? 1 - rules.smallScaleVat.sixTaxesTwoFeesReliefFactor : 1)
+  const propertyTax = cents(monthlyRent * propertyRate)
+  // 国税函〔2009〕639号 and 财税〔2016〕43号. Do not deduct output VAT again.
+  const paidTaxes = cents(options.otherPaidTaxes ?? 0)
+  const originalRent = options.sublet ? cents(options.originalRent ?? 0) : 0
+  const beforeRepairs = positive(cents(monthlyRent - propertyTax - paidTaxes - originalRent))
+  const repairsDeducted = cents(Math.min(repairs, r.monthlyRepairCap, beforeRepairs))
+  const afterCosts = cents(beforeRepairs - repairsDeducted)
+  const flat = afterCosts <= r.standardExpenseThreshold
+  const taxable = cents(flat ? positive(afterCosts - r.standardFlatDeduction) : afterCosts * (1 - r.standardPercentDeduction))
+  const iit = cents(taxable * r.residentialIitRate)
   return {
-    vat, propertyTax, iit, repairsDeducted, repairsCarried: repairs - repairsDeducted,
-    total: vat + propertyTax + iit, assessed: monthlyRent * r.typicalComprehensiveRate,
+    halfApplied, relief: period.relief, propertyRate, originalRent, paidTaxes, afterCosts, flat, taxable,
+    vat, propertyTax, iit, repairsDeducted, repairsCarried: cents(repairs - repairsDeducted),
+    total: cents(vat + propertyTax + iit), assessed: monthlyRent * r.typicalComprehensiveRate,
   }
 }
 

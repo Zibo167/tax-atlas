@@ -62,3 +62,61 @@ it('V12/V24 isolates planner drafts by edition, year and tool', () => {
     plannerKey('a',{...rules,taxYear:2027})]
   expect(new Set(keys).size).toBe(4)
 })
+
+const corpus=[
+  '分红','股东分红','公司分红','利润分配','老板工资','给自己发工资还是分红','老板与企业','年终奖怎么发',
+  '年终奖','研发费用加计扣除','小规模纳税人 季度30万','2026年第10号','财税〔2016〕101号','财税[2016]101号','财税2016年101号','TaxAtlas无结果样本Q73',
+]
+it.each(corpus.map((q,i)=>[i+1,q] as const))('D06 Q%i · %s',(id,q)=>{
+  for(const scope of ['all','business','personal'] as const) {
+    const {guides,tools,knowledge,regulations,tables}=discover(library,q,scope)
+    const links=guides.map(g=>g.to).join(' ')
+    const titles=guides.map(g=>g.title).join(' ')
+    if (id<=7) {
+      expect(links).toContain('cn-owner-company')
+      expect(knowledge[0]?.jurisdiction).toBe('CN')
+      if (id<=4) {
+        expect(titles).toMatch(/自然人股东.*居民企业股东.*不得套用.*跨境股息/)
+        if(id===4) expect(guides[0].title).toMatch(/法定与任意公积金.*决议.*扣缴.*应付股利/)
+      } else {
+        expect(links).toContain('cn-entity-switch')
+        expect(titles).toContain('国税函〔2009〕3号')
+        expect(titles).toContain('主体未确定')
+      }
+    } else if (id<=9) {
+      expect(guides[0].to).toContain(scope==='business'?'cn-acc-payroll-sharebased':'cn-salary-bonus')
+      expect(tools[0].to).toContain('cn-salary-bonus')
+      expect(titles).toContain('扣缴')
+    } else if (id===10) {
+      expect(knowledge[0].id).toBe('cn-cit-assets-rd')
+      expect(titles).toContain('行业')
+      expect(titles).not.toContain('%')
+    } else if (id===11) {
+      expect(tools.some(t=>t.to.includes('cn-entity-switch'))).toBe(true)
+      expect(regulations.map(s=>s.id)).toContain('cn-2026-10')
+    } else if(id<=15) {
+      expect(guides).toEqual([])
+      expect(regulations[0].id).toBe(id===12?'cn-2026-10':'cn-2016-101')
+    } else expect([...guides,...tools,...knowledge,...regulations,...tables]).toEqual([])
+  }
+})
+it.each(['股东薪酬','负责人薪资','发薪与分红比较','给自己开工资还是拿分红？','公司给股东分红','全年一次性奖金怎么发','年终奖金如何计税'])('D06 maps oral phrasing %s with a China filter',q=>{
+  const params=new URLSearchParams('group=T1')
+  const rows=filterEntries(library,params,new Set())
+  const hit=discover(rows,q,'business',params)
+  expect(hit.guides.some(g=>g.to.includes(q.includes('奖')?'cn-salary-bonus':'cn-owner-company'))).toBe(true)
+  expect(hit.knowledge.length).toBeGreaterThan(0)
+})
+it('D06 keeps international material reachable and avoids the individual simulator for corporate recipients',()=>{
+  expect(discover(library,'利润分配','all').knowledge.some(e=>/反避税/.test(e.title))).toBe(true)
+  const result=discover(library,'居民企业间股息','business')
+  expect(result.guides[0].to).toContain('cn-cit-core-income')
+  expect([...result.guides,...result.tools].some(t=>t.to.includes('cn-owner-company'))).toBe(false)
+})
+
+it('D06 normalizes spoken VAT thresholds without overriding document numbers',()=>{
+  const r=discover(library,'小规模按季三十万怎么交税','business')
+  expect(r.regulations.map(s=>s.id)).toContain('cn-2026-10')
+  expect(r.tools.some(t=>t.to.includes('cn-entity-switch'))).toBe(true)
+  expect(discover(library,'财政部 税务总局公告2023年第30号','business').regulations[0].id).toBe('cn-2023-30')
+})

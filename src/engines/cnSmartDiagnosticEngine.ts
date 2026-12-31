@@ -1,14 +1,20 @@
 import type { CnRules } from '../data'
+import { annualRule, ruleNotices, resolveRule } from './ruleResolver'
 import { smartDefaults } from '../smartDefaults'
 import { calculateHouseLifecycle, type HouseLifecycleInput } from './cnHouseLifecycle'
 import {
-  annualTax, businessTax, corporateTax, coupleAllocation, optimizeSalaryBonus, salaryEdges,
+  annualTax, bonusTax, businessTax, corporateRate, corporateTax, coupleAllocation, optimizeSalaryBonus, salaryEdges,
   sideSettlement,
 } from './cnTaxEngine'
 import { estimatedQuarters, quarterlyVat, type Transaction } from './cnVat'
 import { buildPlaybook } from './cnSmartPlaybook'
 
-export interface SmartDiagnosticInput extends HouseLifecycleInput {
+export const actualDefaults = {
+  actualEnabled:false, actualSeparateBonus:false, actualUseKnownTax:false, actualKnownTax:0,
+  actualChildren:0, actualElderly:0, actualHousing:0, actualOther:0, actualPension:0, actualAnnuity:0,
+  spouseChildren:0, spouseElderly:0, spouseHousing:0, spouseOther:0, spousePension:0, spouseAnnuity:0,
+}
+export interface SmartDiagnosticInput extends HouseLifecycleInput, Partial<typeof actualDefaults> {
   annualSalary: number
   annualBonus: number
   sideBusinessIncome: number
@@ -211,10 +217,30 @@ function optimizeCompany(profit: number, v: SmartDiagnosticInput, cn: CnRules, d
     const candidate = evaluate(pay)
     if (candidate.tax < optimal.tax || candidate.tax === optimal.tax && pay < optimal.pay) optimal = candidate
   }
-  return { ...optimal, profit, mixSaving: cents(allDividend.tax - optimal.tax), cliff: profit > cit.taxableIncomeCap }
+  return { ...optimal, profit, mixSaving: cents(allDividend.tax - optimal.tax), cliff: profit > cit.taxableIncomeCap && annualRule(cn, 'exp-cn-slpe').applicable }
 }
 
 export type Priority = 'tax' | 'net' | 'original'
+
+// Rebuild what was claimed without re-optimising the split or the allocation.
+function currentBaseline(v:SmartDiagnosticInput, cn:CnRules, labor:number, disposable:number, planTax:number, planNet:number) {
+  if (!v.actualEnabled) return null
+  const a = { ...actualDefaults, ...v }
+  const separate = a.actualSeparateBonus && cn.annualBonusSeparate.enabled
+  const basic = cn.comprehensiveIncome.basicDeductionAnnual
+  const pension = (paid:number)=>Math.min(paid,cn.personalPension.annualCap)
+  const own = a.actualChildren+a.actualElderly+a.actualHousing+a.actualOther+pension(a.actualPension)+a.actualAnnuity
+  const spouse = a.spouseChildren+a.spouseElderly+a.spouseHousing+a.spouseOther+pension(a.spousePension)+a.spouseAnnuity
+  const bonus = separate ? bonusTax(a.annualBonus,cn) : 0
+  const wageTax = annualTax(positive(a.annualSalary+(separate?0:a.annualBonus)+labor-basic-a.annualSocialSecurityPersonal-own),cn)
+  const spouseTax = annualTax(positive(a.spouseTaxableBase-basic-spouse),cn)
+  const tax = cents(a.actualUseKnownTax?a.actualKnownTax:wageTax+bonus+spouseTax)
+  const payments = cents(a.actualPension+a.actualAnnuity+a.spousePension+a.spouseAnnuity)
+  const net = cents(disposable-tax-payments)
+  const basis = a.actualUseKnownTax ? '按已知家庭全年实际税额' : separate ? '按已单独计税的原奖金金额' :
+    a.actualSeparateBonus ? '单独计税不在有效期，已并入重算' : '奖金并入'
+  return {tax, net, payments, basis, own, spouse, savingVsB:cents(tax-planTax), cashChangeVsB:cents(planNet-net)}
+}
 
 function assessPlans(v: SmartDiagnosticInput, cn: CnRules, priority: Priority) {
   const s = { ...smartDefaults, ...cn.smartPlanning }
@@ -291,7 +317,7 @@ function assessPlans(v: SmartDiagnosticInput, cn: CnRules, priority: Priority) {
       officeSaving: cents(neither.tax - noCar.tax),
       plan: plan('D', '公司薪红组合', mix.tax + carTax + surtax, mix.personal.extraPayments, fees) }
   }
-  const baseline = plan('A', '现状基线', baselineTax)
+  const baseline = plan('A', '未优化假设参照', baselineTax)
   const optimized = plan('B', '个人法定抵扣', personal.total, personal.extraPayments)
   const sole = soleReason ? null : solePlan()
   const company = companyReason ? null : companyPlan()
@@ -313,10 +339,11 @@ function assessPlans(v: SmartDiagnosticInput, cn: CnRules, priority: Priority) {
     businessExpenses: cents(salesCost + car + office),
   }
   const house = v.companyBuyHousePrice > 0
-    ? calculateHouseLifecycle(v, company?.citRate ?? cn.smallLowProfitEnterprise.effectiveCitRate, cn) : null
+    ? calculateHouseLifecycle(v, corporateRate(cn, !v.houseStandardCit), cn) : null
   const { family, options: _options, ...fixed } = d
   const allocation = family.allocationFor(personal.deductionA)
   return {
+    actual: currentBaseline(v,cn,labor,disposable,optimized.tax,optimized.net),
     gross, household, taxable, tier, baseline, optimized, personal, sole, company, soleReason, companyReason,
     plans, best, flow, priority, order, saving: cents(baseline.tax - best.tax), rateDrop: baseline.rate - best.rate,
     deductions: { ...fixed, allocation }, effects, house, vat, surtax, settlement,
@@ -327,6 +354,18 @@ function assessPlans(v: SmartDiagnosticInput, cn: CnRules, priority: Priority) {
 export type SmartAssessment = ReturnType<typeof assessPlans>
 
 export function smartDiagnostic(input: SmartDiagnosticInput, rules: CnRules, priority: Priority = 'original') {
-  const result = assessPlans(input, rules, priority)
-  return { ...result, playbook: buildPlaybook(input, rules, result) }
+  // Apply the same eligibility to grid vertices, marginal deductions and advice.
+  const hainan = resolveRule({ key: 'exp-cn-hainan-15', jurisdiction: 'CN', period: rules.taxYear,
+    facts: { eligible: input.hainanEligible }, rules })
+  if (hainan.status === 'pending_review') throw new RangeError(hainan.reason)
+  const facts = { ...input, hainanEligible: hainan.applicable }
+  const active = {
+    ...rules,
+    annualBonusSeparate: { ...rules.annualBonusSeparate, enabled: annualRule(rules, 'exp-cn-bonus').applicable },
+    individualBusiness: { ...rules.individualBusiness, halfReductionFactor:
+      annualRule(rules, 'exp-cn-indbiz').applicable ? rules.individualBusiness.halfReductionFactor : 0 },
+  }
+  annualRule(rules, 'exp-cn-slpe')
+  const result = assessPlans(facts, active, priority)
+  return { ...result, hainan, notices: ruleNotices(rules), playbook: buildPlaybook(facts, active, result) }
 }

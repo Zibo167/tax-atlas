@@ -1,6 +1,9 @@
+import { parseSafeJson } from '../safeData'
 import { createContext, useContext, useEffect, useState } from 'react'
 import { transactions } from '../engines/cnVat'
 
+export const SimulationNotice = createContext('')
+export const DraftWarning = createContext<((key:string)=>void)|null>(null)
 export const DraftScope = createContext<string | null>(null)
 
 export function plannerKey(tool: string, rules: {id: string; version: string; taxYear: number}) {
@@ -8,7 +11,7 @@ export function plannerKey(tool: string, rules: {id: string; version: string; ta
 }
 
 // Accept only the original flat form schema. Complex forms supply their own validator.
-function compatible(sample: unknown, saved: unknown): boolean {
+export function compatible(sample: unknown, saved: unknown, rawFields: readonly string[] = []): boolean {
   if (typeof saved !== typeof sample || saved == null) return false
   if (typeof saved === 'number') return Number.isFinite(saved) && Math.abs(saved) <= Number.MAX_SAFE_INTEGER
   if (typeof saved !== 'object') return true
@@ -17,10 +20,17 @@ function compatible(sample: unknown, saved: unknown): boolean {
   if (Object.keys(saved).length !== fields.length) return false
   return fields.every(([key,initial]) => {
     const v = (saved as Record<string,unknown>)[key]
+    // Only opted-in amounts can contain unfinished text. Accept existing numeric drafts too.
+    if (rawFields.includes(key)) return typeof v === 'string' || compatible(0,v)
     if (!compatible(initial,v)) return false
     switch (key) {
       case 'state': return ['CA','NY','NYC','TX','FL','WA','DE','NV'].includes(String(v))
       case 'status': return ['single','mfj','hoh'].includes(String(v))
+      case 'accountMode': return ['actual','theoretical'].includes(String(v))
+      case 'saleMode': return ['yearEnd','longTerm'].includes(String(v))
+      case 'funding': return ['wages','savings'].includes(String(v))
+      case 'hdhp': case 'employerPlan': case 'hsaEligible': case 'spousePlan': return ['yes','no','unknown'].includes(String(v))
+      case 'hsaUse': return ['medical','other','unknown'].includes(String(v))
       case 'transaction': return Object.hasOwn(transactions,String(v))
       case 'mode': return ['annual','monthly','quarterly'].includes(String(v))
       case 'loan': return ['single','both','none'].includes(String(v))
@@ -35,25 +45,30 @@ function compatible(sample: unknown, saved: unknown): boolean {
 
 // The provider remounts only when the tool or rules change. Never mirror financial
 // inputs to persistent storage, location state or the address bar.
-export function usePlannerDraft<T>(slot: string, initial: T, valid?: (saved: unknown) => boolean, override?: Partial<T>) {
+export function usePlannerDraft<T>(slot: string, initial: T, valid?: (saved: unknown) => boolean, override?: Partial<T>, migrate?:(value:unknown)=>unknown) {
+  const warn=useContext(DraftWarning)
   const prefix = useContext(DraftScope)
   const key = prefix && prefix + ':' + slot
-  const [value,setValue] = useState<T>(() => {
+  const [{loaded,blocked}] = useState(() => {
     try {
       const raw = key && sessionStorage.getItem(key)
-      if (raw) {
-        const saved: unknown = JSON.parse(raw)
+      if (raw!==null) {
+        const parsed: unknown = parseSafeJson(raw)
+        const saved = migrate ? migrate(parsed) : parsed
         if (valid ? valid(saved) : compatible(initial,saved)) {
-          return (override ? {...saved as T,...override} : saved) as T
+          return { loaded:(override ? {...saved as T,...override} : saved) as T, blocked:false }
         }
+        return {loaded:initial,blocked:true}
       }
-    } catch { /* Disabled storage or malformed data. */ }
-    return initial
+    } catch { return {loaded:initial,blocked:true} }
+    return {loaded:initial,blocked:false}
   })
+  const [value,setValue]=useState<T>(loaded)
   useEffect(() => {
     if (!key) return
+    if (blocked) { warn?.(prefix!); return }
     try { sessionStorage.setItem(key,JSON.stringify(value)) }
-    catch { /* Keep the active form usable even in a storage-restricted browser. */ }
-  },[key,value])
+    catch { warn?.(prefix!) }
+  },[key,value,blocked,warn,prefix])
   return [value,setValue] as const
 }

@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, useLocation } from 'react-router-dom'
+import { BrowserRouter, MemoryRouter, useLocation } from 'react-router-dom'
 import Compliance from './Compliance'
-import { disclaimerHeading, mandatoryDisclaimer, riskRules } from './engines/complianceEngine'
+import { localDate, dateForYear, disclaimerHeading, mandatoryDisclaimer, riskRules } from './engines/complianceEngine'
 import { sources } from './studioModel'
 
 function Location() {
@@ -24,8 +24,17 @@ const date = () => screen.getByLabelText<HTMLInputElement>('精确日期')
 const evaluate = () => screen.getByRole('button',{name:'确认“仅供参考”并一键判断合规风险'})
 const report = () => screen.getByRole('region',{name:'合规风险预判底稿'})
 
+beforeAll(()=>{
+  const browser = Reflect.get(globalThis,'jsdom').window
+  for (const name of ['localStorage','sessionStorage']) {
+    Object.defineProperty(globalThis,name,{configurable:true,value:browser[name]})
+  }
+})
+
 afterEach(()=>{
   cleanup()
+  vi.unstubAllGlobals()
+  sessionStorage.clear()
   vi.restoreAllMocks()
   delete document.documentElement.dataset.theme
 })
@@ -34,7 +43,8 @@ it('requires a fresh click, keeps the entire notice at both ends and supports an
   const user = visit()
   expect(Array.from(identity().querySelectorAll('optgroup'),g=>g.children.length)).toEqual([6,8])
   expect(Array.from(jurisdiction().querySelectorAll('optgroup'),g=>g.children.length)).toEqual([4,7,4])
-  expect(date().value).toBe('2026-12-29')
+  expect(date().value).toBe(localDate())
+  if (!localDate().startsWith("2026-")) await user.click(screen.getByRole("button",{name:/^2026/}))
   const banner = screen.getByRole('complementary',{name:disclaimerHeading})
   expect(banner.textContent).toBe(mandatoryDisclaimer)
   expect(banner.querySelector('button')).toBeNull()
@@ -42,13 +52,14 @@ it('requires a fresh click, keeps the entire notice at both ends and supports an
   expect(document.querySelector('.cr-report')).toBeNull()
   await user.click(evaluate())
   expect(report().textContent).toContain('当前设定下以常规法定合规义务为主')
-  expect(report().textContent).toContain('绿灯')
+  expect(report().textContent).not.toContain('绿灯')
+  expect(report().textContent).toContain('事实未确认')
   expect(report().firstElementChild?.textContent).toBe(mandatoryDisclaimer)
   expect(report().lastElementChild?.textContent).toBe(mandatoryDisclaimer)
   expect(screen.getAllByRole('complementary',{name:disclaimerHeading})).toHaveLength(3)
   await user.click(screen.getByRole('button',{name:/^2027/}))
   expect(document.querySelector('.cr-report')).toBeNull()
-  expect(date().value).toBe('2027-12-29')
+  expect(date().value).toBe(dateForYear(2027))
   await user.click(evaluate())
   expect(report().textContent).toContain('2027-12-31集中到期')
   expect(report().textContent).toContain('黄灯')
@@ -115,8 +126,13 @@ it('links a red finding to the official catalog and library, filters details and
   await user.click(screen.getByRole('button',{name:'园区公司私卡收款'}))
   expect(identity().value).toBe('cn-small-llc')
   expect(jurisdiction().value).toBe('CN-PARK')
-  expect(screen.getByLabelText('当前条件').textContent).toContain('#?identity=cn-small-llc')
-  expect(screen.getByLabelText('当前条件').textContent).toContain('cn-private-card')
+  expect(screen.getByLabelText('当前条件').textContent).toBe('')
+  await user.click(screen.getByRole('button',{name:'生成含条件的链接'}))
+  await user.click(screen.getByRole('button',{name:'确认生成并复制'}))
+  const link = await navigator.clipboard.readText()
+  expect(link).toContain('#?identity=cn-small-llc')
+  expect(link).toContain('cn-private-card')
+  expect(screen.getByLabelText('当前条件').textContent).toBe('')
   expect(document.querySelector('.cr-report')).toBeNull()
   await user.click(evaluate())
   const panel = within(report())
@@ -150,7 +166,7 @@ it('links a red finding to the official catalog and library, filters details and
 
 it('accepts share links without treating them as consent and exposes a selectable fallback on clipboard denial',async()=>{
   const user = visit('/compliance?identity=us-smllc-foreign&jurisdiction=US-DE&year=2025&scenarios=us-5472,us-5472,cn-fake-invoice')
-  expect(date().value).toBe('2025-12-29')
+  expect(date().value).toBe(dateForYear(2025))
   expect(screen.getByRole<HTMLInputElement>('checkbox',{name:/Form 5472/}).checked).toBe(true)
   expect(document.querySelector('.cr-report')).toBeNull()
   await user.click(evaluate())
@@ -206,5 +222,183 @@ it('uses light and dark theme colors, keeps the top notice visible and folds onl
     expect(report().lastElementChild?.textContent).toBe(mandatoryDisclaimer)
   } finally {
     sheet.remove()
+  }
+})
+
+const business = '/compliance?scope=business'
+const loan = () => screen.getByRole<HTMLInputElement>('checkbox',{name:/个人股东借款跨年/})
+const route = () => screen.getByLabelText('当前条件').textContent
+const share = () => screen.getByRole('button',{name:'生成含条件的链接'})
+const copyBase = () => screen.getByRole('button',{name:'复制工具链接'})
+
+it('D03 V25 S4 · 自查与判断不写网址、跨会话存储或分析事件，刷新保留草稿，独立标签隔离',async()=>{
+  const user=visit(business)
+  const copy=vi.spyOn(navigator.clipboard,'writeText')
+  const request=vi.fn()
+  vi.stubGlobal('fetch',request)
+  const beacon=vi.fn()
+  Object.defineProperty(navigator,'sendBeacon',{configurable:true,value:beacon})
+  const xhr=vi.spyOn(XMLHttpRequest.prototype,'send')
+  try {
+    await user.selectOptions(identity(),'cn-general-llc')
+    expect(route()).toBe('?scope=business')
+    await user.click(loan())
+    expect(route()).toBe('?scope=business')
+    expect(loan().checked).toBe(true)
+    await user.click(evaluate())
+    expect(report().textContent).toContain('cn-shareholder-loan')
+    expect(route()).toBe('?scope=business')
+    expect(copy).not.toHaveBeenCalled()
+    expect(request).not.toHaveBeenCalled()
+    expect(beacon).not.toHaveBeenCalled()
+    expect(xhr).not.toHaveBeenCalled()
+    expect(JSON.stringify(window.localStorage)).not.toMatch(/cn-general-llc|cn-shareholder-loan/)
+    expect(JSON.stringify(sessionStorage)).toContain('cn-shareholder-loan')
+    cleanup()
+    visit(business)
+    expect(identity().value).toBe('cn-general-llc')
+    expect(loan().checked).toBe(true)
+    expect(document.querySelector('.cr-report')).toBeNull()
+    expect(route()).toBe('?scope=business')
+    cleanup()
+    vi.stubGlobal('sessionStorage',{getItem:()=>null})
+    visit(business)
+    expect(identity().value).toBe('cn-sole-prop')
+    expect(document.querySelector('.cr-options :checked')).toBeNull()
+    cleanup()
+    vi.unstubAllGlobals()
+    visit(business)
+    expect(loan().checked).toBe(true)
+    fireEvent.click(screen.getByText('清空自查草稿'))
+    expect(identity().value).toBe('cn-sole-prop')
+    expect(JSON.stringify(sessionStorage)).not.toContain('cn-shareholder-loan')
+  } finally {
+    Reflect.deleteProperty(navigator,'sendBeacon')
+  }
+})
+
+it('D03 · 仅确认后复制含条件链接，列明每个值，取消及更改条件均撤销预览',async()=>{
+  const user=visit(business)
+  const copy=vi.spyOn(navigator.clipboard,'writeText')
+  await user.selectOptions(identity(),'cn-general-llc')
+  await user.click(loan())
+  await user.click(copyBase())
+  expect(copy).toHaveBeenCalledWith(location.origin+business)
+  await user.click(share())
+  const preview=screen.getByRole('region',{name:'核对分享条件'})
+  for(const item of ['scope','business','identity','中国一般纳税人有限公司','cn-general-llc',
+    'jurisdiction','CN-MAINLAND','year',localDate().slice(0,4),'date',localDate(),'scenarios','cn-shareholder-loan',
+    '个人股东借款跨年未还且与经营无关']) expect(preview.textContent).toContain(item)
+  await user.click(within(preview).getByText('取消'))
+  expect(document.activeElement).toBe(share())
+  expect(copy).toHaveBeenCalledOnce()
+  expect(route()).toBe('?scope=business')
+  await user.click(share())
+  fireEvent.change(date(),{target:{value:'2025-02-28'}})
+  expect(screen.queryByText('确认生成并复制')).toBeNull()
+  expect(copy).toHaveBeenCalledOnce()
+  await user.click(share())
+  await user.click(screen.getByText('确认生成并复制'))
+  expect(copy).toHaveBeenCalledTimes(2)
+  const url=new URL(await navigator.clipboard.readText())
+  expect(url.origin+url.pathname+url.search).toBe(location.origin+business)
+  expect(Object.fromEntries(new URLSearchParams(url.hash.slice(1)))).toEqual({
+    identity:'cn-general-llc',jurisdiction:'CN-MAINLAND',year:'2025',date:'2025-02-28',scenarios:'cn-shareholder-loan',
+  })
+  expect(route()).toBe('?scope=business')
+  cleanup()
+  sessionStorage.clear()
+  visit(url.pathname+url.search+url.hash)
+  expect(loan().checked).toBe(true)
+  expect(date().value).toBe('2025-02-28')
+  expect(document.querySelector('.cr-report')).toBeNull()
+})
+
+it.each(['&','#?','#'])('D03 V03 V11 · %s 旧链接优先，普通复制脱敏，可清空网址、草稿与结果',async(separator)=>{
+  visit(business)
+  fireEvent.click(screen.getByText('外资 LLC 漏报 5472'))
+  cleanup()
+  const path=business+separator+'identity=cn-general-llc&jurisdiction=CN-GBA&taxYear=2024&assessmentDate=2024-02-29&scenarios=cn-shareholder-loan'
+  const user=visit(path)
+  expect(identity().value).toBe('cn-general-llc')
+  expect(jurisdiction().value).toBe('CN-GBA')
+  expect(date().value).toBe('2024-02-29')
+  expect(loan().checked).toBe(true)
+  expect(screen.getByText(/已从网址读取/)).toBeTruthy()
+  await user.click(copyBase())
+  expect(await navigator.clipboard.readText()).toBe(location.origin+business)
+  await user.click(share())
+  await user.click(screen.getByText('取消'))
+  expect(route()).toBe(path.slice('/compliance'.length))
+  expect(await navigator.clipboard.readText()).toBe(location.origin+business)
+  await user.click(evaluate())
+  expect(report().textContent).toContain('cn-shareholder-loan')
+  await user.click(screen.getByText('一键清空并移出网址'))
+  expect(route()).toBe('?scope=business')
+  expect(identity().value).toBe('cn-sole-prop')
+  expect(document.querySelector('.cr-report,.cr-options :checked')).toBeNull()
+  cleanup()
+  visit(business)
+  expect(identity().value).toBe('cn-sole-prop')
+})
+
+it('D03 · 旧链接编辑后回到安全地址，日期不完整禁用判断和分享，拒绝剪贴板时只显示已确认的内容',async()=>{
+  visit('/compliance#identity=cn-general-llc')
+  fireEvent.click(loan())
+  expect(route()).toBe('')
+  fireEvent.change(date(),{target:{value:''}})
+  cleanup()
+  const user=visit()
+  expect(date().value).toBe('')
+  await user.click(loan())
+  await user.click(loan())
+  expect(date().value).toBe('')
+  expect(share().hasAttribute('disabled')).toBe(true)
+  expect(evaluate().hasAttribute('disabled')).toBe(true)
+  vi.spyOn(navigator.clipboard,'writeText').mockRejectedValue(new Error('denied'))
+  await user.click(copyBase())
+  const fallback=()=>screen.findByLabelText<HTMLInputElement>(/手动复制链接/)
+  expect((await fallback()).value).toBe(location.origin+'/compliance')
+  await user.click(screen.getByRole('button',{name:/^2026/}))
+  await user.click(share())
+  expect(screen.queryByLabelText(/手动复制链接/)).toBeNull()
+  await user.click(screen.getByText('确认生成并复制'))
+  expect((await fallback()).value).toContain('cn-shareholder-loan')
+  expect(route()).toBe('')
+})
+
+it('D03 · 复制进行中不并发生成其他链接，完成后恢复普通复制',async()=>{
+  const user=visit(business)
+  let finish!:()=>void
+  const pending=new Promise<void>(resolve=>{finish=resolve})
+  const copy=vi.spyOn(navigator.clipboard,'writeText').mockReturnValueOnce(pending)
+  await user.click(share())
+  await user.click(screen.getByText('确认生成并复制'))
+  expect(copyBase().hasAttribute('disabled')).toBe(true)
+  await user.click(copyBase())
+  expect(copy).toHaveBeenCalledOnce()
+  finish()
+  await screen.findByText(/已复制含条件的链接/)
+  expect(document.activeElement).toBe(share())
+  await user.click(copyBase())
+  expect(copy).toHaveBeenLastCalledWith(location.origin+business)
+})
+
+it('D03 · 同一标签页只改片段且历史标识复用时，原报告失效，必须重新确认',async()=>{
+  const original=window.location.href
+  try {
+    window.history.replaceState(null,'',business)
+    render(<BrowserRouter><Compliance/></BrowserRouter>)
+    fireEvent.click(evaluate())
+    expect(report()).toBeTruthy()
+    window.history.replaceState(null,'',business+'#identity=cn-general-llc&scenarios=cn-shareholder-loan')
+    fireEvent(window,new PopStateEvent('popstate'))
+    await screen.findByText('一键清空并移出网址')
+    expect(loan().checked).toBe(true)
+    expect(document.querySelector('.cr-report')).toBeNull()
+    fireEvent.click(evaluate())
+    expect(report().textContent).toContain('cn-shareholder-loan')
+  } finally {
+    window.history.replaceState(null,'',original)
   }
 })

@@ -16,6 +16,7 @@
 .owner-row{background:var(--soft);border-radius:9px;padding:10px}
 .owner-field{display:flex;flex-direction:column;justify-content:end;gap:5px;font-size:13px;min-width:0}
 .owner-field input,.owner-field select{width:100%;border:1px solid var(--line);background:var(--card);border-radius:7px;padding:9px 7px;color:var(--ink);font-variant-numeric:tabular-nums}
+.owner-field:has(#owner-reduction){grid-column:1/-1}
 .owner-field strong,.owner .owner-risk,.owner-message h3{color:var(--red)}
 .owner-field [aria-invalid=true]{border-color:var(--red)}
 .owner-link,.owner-notes a,.owner-message a,.owner-message button{color:var(--green);font-size:13px;font-weight:600}
@@ -73,7 +74,10 @@
   .owner .metrics dd{font-size:16px}
   .owner .owner-chart,.owner-notes{padding:13px}
 }
+.owner-sort{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.owner-sort select{background:var(--card);color:var(--ink);padding:9px 12px;border:1px solid var(--line);border-radius:8px}
 @media print{
+  .owner-sort,.owner-notes details{display:none}
   body:has(.owner){--paper:white;--text:black;--muted:#333;--brand:#101d32;--ink:black;--green:#124235;--red:#741927;--card:white;--line:#999;--soft:white;--pale:white;background:white;color:black;color-scheme:light}
   body:has(.owner) :is(.masthead,.site-end,.suite-row,.suite-tabs,.tool-name,.tool-context,.rule-changes,.planner-share,.owner-intro,.owner-editor,.owner-choices,.owner-actions,.owner-chart){display:none!important}
   body:has(.owner) :is(#root,main.wrap,.owner-layout,.owner-output,.owner-table){display:block;width:100%;max-width:none;padding:0;margin:0;overflow:visible}

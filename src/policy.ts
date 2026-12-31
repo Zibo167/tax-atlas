@@ -1,16 +1,16 @@
-import { baseline, sources } from './studioModel'
+import { baseline, sources, annualSources } from './studioModel'
 
 export const linkLabels: Record<string, string> = {
   direct: '原文直链', topic: '专题入口', search: '检索入口', pending: '待复核',
 }
-export type Source = typeof sources[number]
+export type Source = typeof sources[number] | typeof annualSources[number]
 
-export function validity(s: Pick<Source, 'effectiveFrom' | 'effectiveTo' | 'endStatus'>) {
-  return (s.effectiveFrom || '起日待核') + ' 至 ' +
+export function validity(s: Pick<Source, 'effectiveFrom' | 'effectiveTo' | 'endStatus'> & { startStatus?: string }) {
+  return (s.effectiveFrom || (s.startStatus==='not_specified' ? '原文未列起日' : '起日待核')) + ' 至 ' +
     (s.effectiveTo || (s.endStatus === 'not_specified' ? '原文未列截止日' : '截止日待核'))
 }
 export function sourceById(id: string) {
-  const source = sources.find(item => item.id === id)
+  const source = sources.find(item => item.id === id) ?? annualSources.find(item => item.id === id)
   if (!source) throw new Error('缺少来源 ' + id)
   return source
 }

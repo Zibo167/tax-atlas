@@ -230,3 +230,21 @@ kbd{font-size:12px;color:var(--muted)}
 .atlas-hits a{display:block;padding:10px 0;color:var(--green);border-top:1px solid var(--line);margin-top:6px;overflow-wrap:anywhere}
 .atlas-hits a:hover{text-decoration:underline}
 .atlas-hits span{font-size:14px}
+
+.rule-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1rem;
+  padding: .8rem 1rem;
+  margin: .6rem 0;
+  font-size: .875rem;
+  color: var(--muted);
+  background: var(--soft);
+  border-radius: .65rem;
+  overflow-wrap: anywhere;
+}
+.rule-controls label { font-weight: 650; color: var(--ink); cursor: pointer }
+.rule-controls input { accent-color: var(--brand); vertical-align: middle }
+.rule-controls select { padding: .25rem .5rem; background: var(--card); border: 1px solid var(--line); border-radius: .4rem }
+.rule-controls strong { color: var(--red) }

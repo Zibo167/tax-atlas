@@ -8,12 +8,7 @@ import CrossBorderWizard from './CrossBorderWizard'
 import { Rich } from './Search'
 import { comparisons, useData } from './data'
 import { VatReferences } from './VatReferences'
-
-// Derive the choices from the published pairs so new treaties need no second country list.
-const treaties = comparisons.dtaMatrix.map(row=>({
-  row, parties:row.pair.split('(')[0].split('↔').map(name=>name.trim()),
-  text:normalizeTreaty(Object.values(row).join(' ')),
-}))
+import { coverage, coverageNote, treatyPairs as treaties } from './treaties'
 const countries = [...new Set(treaties.flatMap(t=>t.parties))]
 const categories = [...new Set(treaties.map(t=>t.row.corridor))]
 
@@ -46,12 +41,14 @@ function ComparisonTable({index,scope}:{index:number; scope:Scope}) {
   const [keyword,setKeyword]=useState('')
   const query=normalizeTreaty(keyword)
   const rows:Record<string,string>[]=tab.id==='dta'
-    ? treaties.filter(({row,parties,text})=>
-      (!country || parties.includes(country)) && (!category || row.corridor===category) && text.includes(query)
-    ).map(t=>t.row)
-    : [comparisons.jurisdictionMatrix,comparisons.accountingMatrix,comparisons.dtaMatrix,comparisons.vatLaw2026Diff][index]
+    ? treaties.filter(({row,parties,route,personal})=>
+      (!country || parties.includes(country)) && (!category || row.corridor===category) &&
+      normalizeTreaty([...Object.values(scope==='personal'?personal:row),route].join(' ')).includes(query)
+    ).map(t=>({...(scope==='personal'?t.personal:t.row),route:t.route}))
+    : [comparisons.jurisdictionMatrix,comparisons.accountingMatrix,[],comparisons.vatLaw2026Diff][index]
   const fields=Object.entries(tab.fields)
   return <>
+    {tab.id==='dta' && <p className="scope-hint">{coverage} · {scope==='personal'?'个人适用条件，企业持股与实体测试请切换企业范围。':'表内企业优惠须独立核验持股与实体条件。'}{coverageNote}</p>}
     {tab.id==='dta' && <section className="surface dta-filters" aria-label="筛选双边税收协定">
       <label>国家或地区
         <select value={country} onChange={e=>setCountry(e.target.value)}>
@@ -86,7 +83,7 @@ function ComparisonTable({index,scope}:{index:number; scope:Scope}) {
       <table className={'atlas-table matrix '+tab.id} aria-label={tab.name}>
         <thead><tr>{fields.map(([k,v])=><th key={k} scope="col">{v}</th>)}</tr></thead>
         <tbody>{rows.map((row,i)=><tr key={i}>{fields.map(([key],j)=>j===0?
-          <th key={key} scope="row">{row.corridor&&<small>{row.corridor}</small>}{row[key]}</th>:
+          <th key={key} scope="row">{row.corridor&&<small>{row.corridor}</small>}{row[key]}{row.route && <small>{row.route}</small>}</th>:
           <td key={key}><Rich value={row[key]}/></td>)}</tr>)}</tbody>
       </table>
     </div>}

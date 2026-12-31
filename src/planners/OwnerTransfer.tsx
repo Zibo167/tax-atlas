@@ -1,8 +1,9 @@
+import { parseSafeJson } from '../safeData'
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import type { CnRules } from '../data'
 import { scopeOf, scoped } from '../scope'
-import { isOwnerInput, ownerExample } from '../engines/cnOwnerCompanyEngine'
+import { isOwnerInput, migrateOwnerInput, ownerExample } from '../engines/cnOwnerCompanyEngine'
 import { applyRate, decimal, scaled } from '../engines/fen'
 import { plannerKey } from './usePlannerDraft'
 import { ownerSlot } from './ownerReport'
@@ -21,7 +22,7 @@ export default function OwnerTransfer({rules,year,revenue,costRate}:{
     try {
       const key=plannerKey('cn-owner-company',rules)+':'+ownerSlot
       const current=sessionStorage.getItem(key)
-      const prior=current===null?ownerExample:JSON.parse(current)
+      const prior=current===null?ownerExample:migrateOwnerInput(parseSafeJson(current))
       if (!isOwnerInput(prior)) throw new Error()
       const imported={...prior,year:String(year),revenue:decimal(sales),cost:decimal(cost),costW:'unknown',costE:'unknown'}
       sessionStorage.setItem(key,JSON.stringify(imported))

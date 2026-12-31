@@ -1,8 +1,13 @@
+import { usePlannerPeriod } from './plannerPeriod'
+import { cnRule } from '../engines/ruleResolver'
+import { Citation } from './PlannerSources'
 import OwnerTransfer from './OwnerTransfer'
-import { usePlannerDraft } from './usePlannerDraft'
+import { compatible, usePlannerDraft } from './usePlannerDraft'
+import { Amount } from './Amount'
+import { scaled } from '../engines/fen'
 import { type ComponentProps } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { sources, type CnRules } from '../data'
+import { type CnRules } from '../data'
 import {
   aShareDividend, compareEntities, coupleAllocation, entityCurve, entityVat, equityIncentive,
   foreignTaxCredit, housingRental, salaryBonus, secondHandHousing, sideSettlement,
@@ -20,8 +25,8 @@ type Rows = ComponentProps<typeof Details>['rows']
 const rate = (tax: number, gross: number) => gross > 0 ? pct(tax / gross) : '—'
 const percentage = (value: number) => Number((value * 100).toFixed(8))
 
-function useForm<T extends object>(initial: T, slot='main') {
-  const [v, set] = usePlannerDraft(slot,initial)
+function useForm<T extends object>(initial: T, slot='main', rawFields?: readonly string[]) {
+  const [v, set] = usePlannerDraft(slot,initial,rawFields && (saved => compatible(initial,saved,rawFields)))
   function change(patch: Partial<T>) {
     set(prev => ({ ...prev, ...patch }))
   }
@@ -32,41 +37,73 @@ function useForm<T extends object>(initial: T, slot='main') {
   return { v, set, change, num }
 }
 
+function amountError(raw: string | number, max?: number) {
+  const text = String(raw).trim()
+  if (!text) return '待填写，请输入金额。没有金额时请填 0。'
+  if (text.startsWith('-')) return '金额不能为负数。'
+  const fen = scaled(text)
+  if (fen === null || !Number.isSafeInteger(Number(fen)) || scaled(Number(text).toFixed(2)) !== fen) {
+    return '请输入有效金额，最多保留两位小数。'
+  }
+  if (max !== undefined && Number(text) > max) return '金额不能超过 ' + max.toLocaleString('zh-CN') + ' 元。'
+}
+
 function Salary({ rules }: Props) {
-  const r = rules.annualBonusSeparate
+  const r = { ...rules.annualBonusSeparate, enabled: cnRule(rules, 'exp-cn-bonus').applicable }
   const first = r.cliffThresholds[0]
   const scenario = { total: 320_000, bonus: 80_000, insurance: 24_000, special: 12_000, pension: 0, other: 0 }
-  const { v, set, num } = useForm<SalaryInput>(scenario)
-  const result = salaryBonus(v, rules)
-  const { current, optimal, combined } = result
+  type Draft = Record<keyof SalaryInput, string | number>
+  const { v, set, change } = useForm<Draft>(scenario, 'main', Object.keys(scenario))
   const pension = rules.personalPension
-  return <Planner
-    presets={<>
+  const errors = {
+    total: amountError(v.total), bonus: r.enabled ? amountError(v.bonus) : undefined,
+    insurance: amountError(v.insurance), special: amountError(v.special),
+    pension: amountError(v.pension, pension.annualCap), other: amountError(v.other),
+  }
+  if (r.enabled && !errors.total && !errors.bonus && Number(v.bonus) > Number(v.total)) {
+    errors.total = '含奖年薪不能低于当前年终奖。'
+    errors.bonus = '年终奖不能超过含奖年薪，请核对两项金额。'
+  }
+  const amount = (key: keyof Draft, label: string, sliderMax?: number) =>
+    <Amount label={label} raw={v[key]} change={value => change({ [key]: value })}
+      error={errors[key]} sliderMax={sliderMax}/>
+  const presets = <>
       <button onClick={() => set(scenario)}>月薪 2 万＋奖金 8 万</button>
       <button onClick={() => set({ ...scenario, total: 156_000 + first + 1, bonus: first + 1 })}>奖金刚超首档 1 元</button>
       <button onClick={() => set({ ...scenario, total: 650_000, bonus: 160_000, pension: pension.annualCap })}>高薪＋缴满养老金</button>
-    </>}
-    inputs={<>
-      {num('total', '年薪总额（含奖金）')}
-      {r.enabled ? num('bonus', '其中，当前年终奖', { max: v.total, slider: true }) : <p>当前规则已关闭奖金单独计税。</p>}
-      {r.enabled && v.bonus > v.total && <p>奖金超过总额，按全部年薪作为奖金试算。</p>}
-      {num('insurance', '个人三险一金 · 全年')}
-      {num('special', '专项附加扣除 · 全年')}
-      {num('pension', '个人养老金缴存', { max: pension.annualCap, slider: true })}
-      {num('other', '其他合法扣除')}
-    </>}
-    metrics={[
+    </>
+  const inputs = <>
+      {amount('total', '年薪总额（含奖金）')}
+      {r.enabled ? amount('bonus', '其中，当前年终奖', errors.total ? undefined : Number(v.total)) : <p>当前规则已关闭奖金单独计税。</p>}
+      {amount('insurance', '个人三险一金 · 全年')}
+      {amount('special', '专项附加扣除 · 全年')}
+      {amount('pension', '个人养老金缴存', pension.annualCap)}
+      {amount('other', '其他合法扣除')}
+    </>
+  const common = {
+    inputs, presets, basis: <><Citation id="cn-2023-30"/> · <Citation id="cn-2024-21"/></>,
+    warning: !r.enabled ? '暂停奖金单独路径，仅按合并计税估算。' : '奖金单独计税每人每年限用一次。须由单位按真实薪酬方案发放，不可在申报时自行改写收入性质。',
+  }
+  if (Object.values(errors).some(Boolean)) return <Planner {...common} metrics={[]}>
+    <p role="status" className="rule-alert">待修正。请核对标出的金额，修正后恢复测算。</p>
+  </Planner>
+  const total = Number(v.total)
+  const result = salaryBonus({
+    total, bonus: r.enabled ? Number(v.bonus) : 0, insurance: Number(v.insurance),
+    special: Number(v.special), pension: Number(v.pension), other: Number(v.other),
+  }, rules)
+  const { current, optimal, combined } = result
+  return <Planner {...common}
+    metrics={!r.enabled ? [['合并计税估算', money(combined.tax)]] : [
       ['当前方案个税', money(current.tax)], ['最优方案个税', money(optimal.tax)],
-      ['较当前节税', money(result.saving)], ['最优有效税率', rate(optimal.tax, v.total)],
+      ['较当前节税', money(result.saving)], ['最优有效税率', rate(optimal.tax, total)],
     ]}
-    basis={r.docNumber + ' · ' + pension.docNumber}
-    warning="奖金单独计税每人每年限用一次。须由单位按真实薪酬方案发放，不可在申报时自行改写收入性质。"
   >
-    <Details rows={[
+    {r.enabled && <Details rows={[
       ['建议全年工资', money(optimal.salary)], ['建议年终奖', money(optimal.bonus)],
       ['全部并入个税', money(combined.tax)], ['当前奖金单独税额', money(current.separateTax)],
-    ]}/>
-    {r.enabled && v.total > 0 && <Chart title="奖金分配对全年税额的影响" data={result.curve} x="bonus"
+    ]}/>}
+    {r.enabled && total > 0 && <Chart title="奖金分配对全年税额的影响" data={result.curve} x="bonus"
       marker={{ x: optimal.bonus, label: '最优' }} series={{ tax: '全年个税', separateTax: '奖金个税' }}/>}
     {r.enabled && <p>横轴为奖金金额，年薪总额保持不变。奖金刚超过临界点时，整笔奖金适用更高税率。若多个拆分方案税额相同，优先显示奖金较低的一组。</p>}
     <Details rows={[
@@ -104,7 +141,7 @@ function Couple({ rules }: Props) {
       ['甲全扣家庭税', money(allA.tax)], ['最优家庭税', money(optimal.tax)],
       ['较甲全扣节税', money(saving)], ['家庭税额占比', rate(optimal.tax, v.taxableA + v.taxableB)],
     ]}
-    basis={r.docNumber + ' · 《个人所得税专项附加扣除暂行办法》'}
+    basis={<><Citation id="cn-gf-2023-13"/> · <a className="underline" href="https://app.www.gov.cn/govdata/gov/201812/22/433342/article.html" target="_blank" rel="noreferrer">《个人所得税专项附加扣除暂行办法》</a></>}
     warning="同一子女同一月份不可重复填报教育与照护。贷款利息与住房租金不得同时扣除，年度内不得随意变更分配方式。"
   >
     <Details rows={[['可分配合计', money(total)], ...rows, ['甲方扣除', money(optimal.deductionA)], ['乙方扣除', money(optimal.deductionB)]]}/>
@@ -117,12 +154,17 @@ function Couple({ rules }: Props) {
 function Entity({ rules }: Props) {
   const vat = rules.smallScaleVat
   const cit = rules.smallLowProfitEnterprise
-  const scenario: Required<EntityInput> & { mode: Frequency | 'annual', period: number, sales: number } = {
-    revenue: 350_000, salary: 0, costRate: 0.1, soleFees: 3000, companyFees: 12_000, peakShare: 0.25,
-    year: rules.taxYear, transaction: ordinarySale.transaction, mode: 'annual', period: 1, sales: 0,
+  type Draft = Omit<Required<EntityInput>, 'revenue'> & {
+    mode: Frequency | 'annual'; period: number; revenue: number | string; sales: number | string
   }
-  const { v, set, num, change } = useForm(scenario)
+  const scenario: Draft = {
+    revenue: 350_000, salary: 0, costRate: 0.1, soleFees: 3000, companyFees: 12_000, peakShare: 0.25,
+    year: rules.taxYear, transaction: ordinarySale.transaction, mode: 'annual', period: 1, sales: '',
+  }
+  const { v, set, num, change } = useForm(scenario, 'main', ['revenue', 'sales'])
+  usePlannerPeriod(v.year)
   const monthly = v.mode === 'monthly'
+  const error = amountError(v.mode === 'annual' ? v.revenue : v.sales, vat.annualSmallScaleLimit)
   const presets = <>
       <button onClick={() => set(scenario)}>年入 35 万自由职业者</button>
       <button onClick={() => set({ ...scenario, salary: 260_000, revenue: 800_000, peakShare: 0.5 })}>旺季集中收款</button>
@@ -133,13 +175,12 @@ function Entity({ rules }: Props) {
       onChange={year => change({ year: Number(year) })}/>
     <Choice label="申报周期与测算范围" value={v.mode}
       options={{ annual: '按季申报 · 全年身份对比', quarterly: '按季申报 · 单季核算', monthly: '按月申报 · 单月核算' }}
-      onChange={mode => change({ mode: mode as typeof v.mode, period: 1, sales: 0 })}/>
+      onChange={mode => change({ mode: mode as typeof v.mode, period: 1, sales: '' })}/>
     <Choice label="交易类型" value={v.transaction} options={transactions}
       onChange={transaction => change({ transaction: transaction as Transaction })}/>
     {v.mode === 'annual' ? <>
-      {num('revenue', '全年不含税销售额', { step: 0.01 })}
-      <input type="range" className="w-full" min={0} max={vat.annualSmallScaleLimit} aria-label="全年不含税销售额滑块"
-        value={v.revenue} onChange={e => change({ revenue: Number(e.target.value) })}/>
+      <Amount label="全年不含税销售额" raw={v.revenue} error={error} change={revenue => change({ revenue })}
+        step={0.01} sliderMax={vat.annualSmallScaleLimit}/>
       {num('salary', '已有税前年薪')}
       <Num label="可凭票扣除的成本率" unit="%" max={100} value={percentage(v.costRate)} onChange={n => change({ costRate: n / 100 })}/>
       {num('soleFees', '个体户年度运营与记账费')}
@@ -149,7 +190,8 @@ function Entity({ rules }: Props) {
     </> : <>
       <Choice label="所属期" value={String(v.period)} onChange={period => change({ period: Number(period) })}
         options={Object.fromEntries(Array.from({ length: monthly ? 12 : 4 }, (_, i) => [i + 1, (i + 1) + (monthly ? ' 月' : ' 季度')]))}/>
-      {num('sales', monthly ? '当月不含税销售额' : '当季不含税销售额', { step: 0.01 })}
+      <Amount label={monthly ? '当月不含税销售额' : '当季不含税销售额'} raw={v.sales} error={error}
+        step={0.01} change={sales => change({ sales })}/>
       <p>填写该期全部不含税销售额。单期核算不推算全年收入或净到手。</p>
     </>}
     <p>仅限小规模纳税人、普通应税交易、仅开普票、符合减征且无其他增值税优惠。</p>
@@ -157,8 +199,12 @@ function Entity({ rules }: Props) {
   const basis = <><VatReferences rules={rules} charges/><br/>{rules.individualBusiness.docNumber} · 《企业所得税法》</>
   const warning = '雇佣工资不得伪装成经营所得。禁止虚开发票或拆分主体套用优惠。公司薪酬须与真实工作匹配，分红需满足法定条件。'
   const common = { presets, inputs, basis, warning }
-  const assessment = v.mode === 'annual' ? entityVat(v, rules) : vatForPeriod({
-    ...ordinarySale, transaction: v.transaction, sales: v.sales, year: v.year, frequency: v.mode, index: v.period,
+  if (error) return <Planner {...common} metrics={[]}>
+    <p role="status" className="rule-alert">测算已暂停。请核对不含税销售额，填入有效金额后恢复测算。</p>
+  </Planner>
+  const annual = { ...v, revenue: Number(v.revenue) }
+  const assessment = v.mode === 'annual' ? entityVat(annual, rules) : vatForPeriod({
+    ...ordinarySale, transaction: v.transaction, sales: Number(v.sales), year: v.year, frequency: v.mode, index: v.period,
   }, rules)
   if (!assessment.ok) return <Planner {...common} metrics={[]}>
     <p role="alert" className="rule-alert">{assessment.reason}</p>
@@ -167,24 +213,25 @@ function Entity({ rules }: Props) {
   const explanation = <p className="rule-alert"><strong>{v.year} 年 · 按{monthly ? '月' : '季'}申报</strong>　
     {policy.taxableWhen === '>=' ? '未达到起征点免征，达到' : '不超过门槛免征，超过'} {money(policy.threshold)} 即全额按 {pct(policy.rate)} 计税。
     依据{policy.basis}。附加按综合 {pct(vat.surtaxCombinedRate)} 估算，月不超过 10 万元或季不超过 30 万元免两项教育附加，仅计城建税
-    （按 {pct(Math.min(vat.cityMaintenanceRate, vat.surtaxCombinedRate))} 估算）。{vat.sixTaxesTwoFeesHalfRelief && '六税两费减征 ' + pct(vat.sixTaxesTwoFeesReliefFactor) + '。'}请核对所在地税率。</p>
+    （按 {pct(Math.min(vat.cityMaintenanceRate, vat.surtaxCombinedRate))} 估算）。{policy.halfRelief && '六税两费减征 ' + pct(vat.sixTaxesTwoFeesReliefFactor) + '。'}请核对所在地税率。</p>
   if (!('periods' in assessment)) return <Planner {...common} metrics={[
     ['当期代收增值税', money(assessment.vat)], ['当期附加税费', money(assessment.surtax)],
     ['当期不含税销售额', money(assessment.sales)], ['增值税判断', assessment.taxable ? '全额计税' : '免征'],
   ]}>{explanation}</Planner>
-  const result = compareEntities(v, rules)
+  const result = compareEntities(annual, rules)
   const { personal, sole, company } = result
   const { optimal, allDividend } = company
-  const { curve, breakEven } = entityCurve(v, rules)
+  const { curve, breakEven } = entityCurve(annual, rules)
   const best = Math.max(personal.net, sole.net, optimal.net)
   const bestName = best === personal.net ? '个人' : best === sole.net ? '个体户' : '公司'
   const bestTax = best === personal.net ? personal.tax : result.surtax + (best === sole.net ? sole.tax : optimal.tax)
   return <Planner {...common}
     metrics={[
       ['个人净到手', money(personal.net)], [bestName + '最高净到手', money(best)],
-      ['较个人增加', money(best - personal.net)], ['最优路径税负率', rate(bestTax, v.revenue)],
+      ['较个人增加', money(best - personal.net)], ['最优路径税负率', rate(bestTax, annual.revenue)],
     ]}
   >
+    <p className="rule-alert">年度切换仅变更增值税所属期（{v.year} 年），其余税种继续沿用 {rules.taxYear} 年规则参数。</p>
     <Details rows={[
       ['经营主体代收增值税', money(result.vat)], ['经营主体附加税费', money(result.surtax)],
       ['个人新增个税', money(personal.tax)], ['个体户净到手', money(sole.net)],
@@ -198,19 +245,21 @@ function Entity({ rules }: Props) {
           <td>{money(p.sales)}</td><td>{money(p.vat)}</td><td>{money(p.surtax)}</td></tr>)}</tbody>
       </table>
     </div>
-    <OwnerTransfer year={v.year} revenue={v.revenue} costRate={v.costRate} rules={rules}/>
+    <p className="rule-alert">个人路径仅算新增综合个税，不含自然人代开增值税、附加与核定征收。各路径未按全税费统一核算。</p>
+    <p>可迁移年度、销售额和有票成本。完整薪酬、社保、公积金、利润分配、现金流与公司法第 225 条约束以四方案为准。</p>
+    <OwnerTransfer year={v.year} revenue={annual.revenue} costRate={v.costRate} rules={rules}/>
     <Chart title="年销售额与各路径净到手" data={curve} x="revenue" series={{ personal: '个人劳务', sole: '个体户', company: '一人公司' }}
       marker={breakEven !== null && curve.length > 0 && breakEven >= curve[0].revenue ? { x: breakEven, label: '拐点' } : undefined}/>
     <p>横轴为全年不含税销售额。转为个体户后，净到手首次超过个人的收入按整元计算。跨过增值税起征点后优势可能再次变化。</p>
     <Details rows={[
       ['个体户经营所得税', money(sole.tax)], ['其中已减免', money(sole.relief)],
       ['公司不发薪时利润', money(result.profit)], ['不发薪时企业所得税', money(allDividend.cit.tax)],
-      ['建议年薪', money(optimal.salary)], ['新增工资个税', money(optimal.salaryTax)],
+      ['建议年薪', money(optimal.salary) + ' · 简化理论上限（未计社保公积金、法定公积金及合理薪酬真实性核查）'], ['新增工资个税', money(optimal.salaryTax)],
       ['发薪后企业所得税', money(optimal.cit.tax)], ['税后可分红', money(optimal.dividend)],
       ['分红个税', money(optimal.dividendTax)], ['比全分红节税', money(company.saving)],
     ]}/>
-    <p><strong>{allDividend.cit.overCap ? '未发薪利润已越过小微门槛。' : '小微临界点。'}</strong>
-      假定行业、人数及资产均符合条件。利润超过 {money(cit.taxableIncomeCap)} 后，整笔利润税率从 {pct(cit.effectiveCitRate)} 跳至 {pct(cit.standardCitRate)}。发薪后利润为 {money(optimal.remaining)}。</p>
+    {allDividend.cit.resolution.applicable ? <p><strong>{allDividend.cit.overCap ? '未发薪利润已越过小微门槛。' : '小微临界点。'}</strong>
+      假定行业、人数及资产均符合条件。利润超过 {money(cit.taxableIncomeCap)} 后，整笔利润税率从 {pct(cit.effectiveCitRate)} 跳至 {pct(cit.standardCitRate)}。发薪后利润为 {money(optimal.remaining)}。</p> : <p>{allDividend.cit.note}</p>}
     <p>另三季收入均分。经营主体按小规模普票、查账征收模拟，增值税价外收取并缴纳，净额和税负率仅计所得税、附加。个人路径只算新增综合个税。均扣除相同现金成本，运营费另计。未计额外社保和法定公积金。</p>
   </Planner>
 }
@@ -250,7 +299,7 @@ function Side({ rules }: Props) {
       ['全年已预扣', money(prepaid)], ['汇算应纳税额', money(taxDue)],
       [refund >= 0 ? '预计退税' : '预计补税', money(Math.abs(refund))], ['有效税率', rate(taxDue, gross)],
     ]}
-    basis="《个人所得税法》 · 国家税务总局公告2018年第61号"
+    basis={<><Citation id="cn-iit-law"/> · <Citation id="cn-sta-2018-61"/></>}
     warning="同一项目连续取得的收入需按规定合并，不得拆分付款以规避预扣义务。退补差额未考虑特殊免办汇算情形。"
   >
     <Chart title="预扣与汇算对比" kind="bar" data={[{ name: '全年预扣', tax: prepaid }, { name: '汇算应纳', tax: taxDue }]} x="name" series={{ tax: '税额' }}/>
@@ -287,7 +336,7 @@ function Dividends({ rules }: Props) {
       ['本次股息个税', money(result.tax)], ['长期持股税额', money(data[2].tax)],
       ['税后股息', money(result.net)], ['适用税率', pct(result.rate)],
     ]}
-    basis={r.docNumber}
+    basis={<Citation id="cn-2015-101"/>}
     warning="适用于境内公开发行和转让市场取得的上市公司股票。限售股等特殊情形需另行复核，交易时点还应考虑市场风险。"
   >
     <Chart title="不同持有期的股息税额" data={data} kind="bar" x="name" series={{ tax: '股息个税' }}/>
@@ -296,6 +345,8 @@ function Dividends({ rules }: Props) {
 
 function Equity({ rules }: Props) {
   const { v, num, set } = useForm({ taxable: 300_000, award: 100_000 },'equity')
+  const eligibility = cnRule(rules, 'exp-cn-equity')
+  if (eligibility.status === 'pending_review') return <p className="rule-alert">{eligibility.reason}</p>
   const r = equityIncentive(v.taxable, v.award, rules)
   return <Planner
     presets={<>
@@ -307,21 +358,26 @@ function Equity({ rules }: Props) {
       {num('award', '符合条件的全年激励所得')}
       <p>按全年合计的应纳税所得额填写。工资已扣除基本费用及其他合法扣除，激励不得重复扣减。</p>
     </>}
-    metrics={[
+    metrics={!r.resolution.applicable ? [['并入全年个税估算', money(r.combined)]] : [
       ['并入全年个税', money(r.combined)], ['当前规则个税', money(r.separate)],
       ['单独计税节税', money(r.saving)], ['激励实际税率', rate(r.separate - r.salaryTax, v.award)],
     ]}
-    basis={rules.propertyAndInvestment.equityIncentiveDocNumber}
+    basis={<Citation id="cn-2023-25"/>}
     warning="仅适用符合规定条件的上市公司股权激励。一个纳税年度内多次取得的激励应合并计算，不得逐次套用低档税率。"
   >
-    {rules.propertyAndInvestment.equityIncentiveSeparateEnabled
+    {r.resolution.applicable
       ? <Chart title="含工资的全年个税" kind="bar" data={[{ name: '并入综合所得', tax: r.combined }, { name: '单独计税', tax: r.separate }]} x="name" series={{ tax: '全年个税' }}/>
-      : <p>当前规则已关闭股权激励单独计税，将全部并入综合所得。</p>}
+      : <p>{eligibility.reason} 当前规则已关闭股权激励单独计税，将全部并入综合所得估算。</p>}
   </Planner>
 }
 
 function Rental({ rules }: Props) {
-  const { v, num, set } = useForm({ rent: 6000, repairs: 1200 },'rental')
+  const initial = { rent: 6000, repairs: 1200, halfRelief: false, sublet: false, originalRent: 0, otherPaidTaxes: 0, otherSales: 0 }
+  const [saved,set] = usePlannerDraft('rental',initial,raw=>compatible(initial,raw) || compatible({rent:0,repairs:0},raw))
+  const v = { ...initial, ...saved }
+  const change = (patch:Partial<typeof initial>) => set({...v,...patch})
+  const num = (key:NumericKeys<typeof initial>,label:string) =>
+    <Num label={label} value={v[key]} unit="元" onChange={n=>change({[key]:n})}/>
   const [month, setMonth] = usePlannerDraft('month',1,v=>Number.isInteger(v) && Number(v)>0 && Number(v)<=12)
   const r = rules.propertyAndInvestment.housingRental
   const selector = <Num label={rules.taxYear + ' 年所属月份'} value={month} min={1} max={12} step={1} onChange={setMonth}/>
@@ -330,33 +386,42 @@ function Rental({ rules }: Props) {
       <p role="alert">该月超出已核实或本地设定的适用期间，请复核住房租赁政策。</p>
     </Planner>
   }
-  const result = housingRental(v.rent, v.repairs, rules, month)
+  const result = housingRental(v.rent, v.repairs, rules, month, v)
   return <Planner
     presets={<>
-      <button onClick={() => set({ rent: 3500, repairs: 0 })}>月租 3500 元</button>
-      <button onClick={() => set({ rent: 6000, repairs: 1200 })}>本月有修缮支出</button>
-      <button onClick={() => set({ rent: 120_000, repairs: 0 })}>高额月租</button>
+      <button onClick={() => set({ ...initial, rent: 3500, repairs: 0 })}>月租 3500 元</button>
+      <button onClick={() => set(initial)}>本月有修缮支出</button>
+      <button onClick={() => set({ ...initial, rent: 120_000, repairs: 0 })}>高额月租</button>
     </>}
     inputs={<>
       {selector}
       {num('rent', '月均不含税住房租金')}
+      {num('otherSales','当月其他计入起征点的不含税销售额')}
+      <Check label="转租（非产权人）" checked={v.sublet} onChange={sublet=>change({sublet,halfRelief:false})}/>
+      {v.sublet ? <>{num('originalRent','凭合同和合法凭据支付的本月原租金（含税）')}
+        <p>按无产权转租人不负担房产税估算，代缴及特殊权属另核。</p></> :
+        <Check label="符合自然人小规模条件并叠加六税两费减半" checked={v.halfRelief} onChange={halfRelief=>change({halfRelief})}/>}
+      {num('otherPaidTaxes','已实缴其他相关税费（不含本次增值税、房产税和个税）')}
       {num('repairs', '当月可扣修缮费（含结转）')}
-      <p>仅估算自然人出租住房，假设当月仅有这笔交易。一次收租按租赁期月均分摊。月销售额达到 {money(r.monthlyVatThreshold)} 时，按住房专门规则减按 {pct(r.reducedVatRate)} 计增值税。</p>
+      <p>仅估算自然人出租住房，按当月合计销售额判断起征点，仅计算此笔租赁。一次收租按租赁期月均分摊。月销售额达到 {money(r.monthlyVatThreshold)} 时，按住房专门规则减按 {pct(r.reducedVatRate)} 计增值税。</p>
     </>}
     metrics={[
       ['查账三税合计', money(result.total)], ['核定综合参考', money(result.assessed)],
       ['当月修缮扣除', money(result.repairsDeducted)], ['查账税负率', rate(result.total, v.rent)],
     ]}
-    basis={<><a className="underline" href={rules.smallScaleVat.transitionUrl} target="_blank" rel="noreferrer">财政部 税务总局公告2026年第10号第一条、第三条第（三）项第4点</a> · <a className="underline" href={rules.smallScaleVat.administrationUrl} target="_blank" rel="noreferrer">税务总局公告2026年第4号第二条</a> · 财税〔2008〕24号</>}
+    basis={<><a className="underline" href={rules.smallScaleVat.transitionUrl} target="_blank" rel="noreferrer">财政部 税务总局公告2026年第10号第一条、第三条第（三）项第4点</a> · <a className="underline" href={rules.smallScaleVat.administrationUrl} target="_blank" rel="noreferrer">税务总局公告2026年第4号第二条</a> · <a className="underline" href="https://www.mof.gov.cn/gp/xxgkml/szs/200806/t20080624_2497130.htm" target="_blank" rel="noreferrer">财税〔2008〕24号</a></>}
     warning="修缮费须有真实凭证。核定综合征收率仅作地区参考，适用条件与计税方式由主管税务机关确定。"
   >
     <Chart title="查账税费构成" kind="bar" x="name" series={{ tax: '当月税额' }}
       data={[{ name: '增值税', tax: result.vat }, { name: '房产税', tax: result.propertyTax }, { name: '个人所得税', tax: result.iit }]}/>
     <Details rows={[
-      ['当月增值税', money(result.vat)], ['房产税 ' + pct(r.residentialPropertyTaxRate), money(result.propertyTax)],
+      ['当月增值税', money(result.vat)], ['房产税 ' + pct(result.propertyRate), money(result.propertyTax)],
       ['租赁个税 ' + pct(r.residentialIitRate), money(result.iit)], ['修缮费结转', money(result.repairsCarried)],
     ]}/>
-    <p>查账按优惠房产税率和租赁所得税率计算，未叠加六税两费减免或其他附加税费。核定示例按租金的 {pct(r.typicalComprehensiveRate)} 估算。</p>
+    <p className="rule-alert">2023 年第 12 号 · {result.halfApplied?'已叠加房产税减半':'未叠加六税两费减半'}。{result.relief.reason}</p>
+    <p>先扣房产税与其他实缴税费，再扣合规转租租金及自负修缮费。修缮费每月最多扣 {money(r.monthlyRepairCap)}，余款结转下月。余额 {money(result.afterCosts)}，
+      不超过 {money(r.standardExpenseThreshold)} 减 {money(r.standardFlatDeduction)}，超过减 {pct(r.standardPercentDeduction)}，应税所得 {money(result.taxable)}。</p>
+    <p>按属地据实核对征税区域、凭证与附加税费。三税合计不重复加计另填的实缴税费，核定参考按租金的 {pct(r.typicalComprehensiveRate)} 估算。</p>
   </Planner>
 }
 
@@ -432,7 +497,7 @@ function Foreign({ rules }: Props) {
       ['抵免前个税', money(result.limit)], ['境内应补税', money(result.due)],
       ['实际抵免', money(result.credit)], ['境内补税率', rate(result.due, income)],
     ]}
-    basis={sources.find(s => s.id === 'cn-2020-3')?.docNumber}
+    basis={<Citation id="cn-2020-3"/>}
     warning="居民个人须依法申报境外所得并保留完税证明。不同来源国的抵免余额不得互相冲抵。"
   >
     <Chart title="各国所得抵免与补税" kind="bar" x="country" data={result.countries} series={{ credit: '本期抵免', due: '应补税', carry: '超额结转' }}/>

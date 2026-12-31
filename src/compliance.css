@@ -18,6 +18,14 @@
 .cr-banner{box-shadow:var(--shadow)}
 .cr-setup,.cr-verdict,.cr-finding{box-shadow:var(--shadow)}
 .cr-setup{margin-top:18px}
+.cr-draft,.cr-share{padding:14px var(--pad);border-block:1px solid var(--line)}
+.cr-draft{background:var(--pale);border-radius:12px 12px 0 0}
+.cr-share .cr-line{justify-content:flex-start}
+.cr-share button:disabled{opacity:.55}
+.cr-share input{display:block;width:100%;padding:8px;border:1px solid var(--line);border-radius:6px}
+.cr-preview{margin-top:12px;padding:16px;border:1px solid var(--rule);border-radius:8px;overflow-wrap:anywhere}
+.cr-preview strong{color:var(--amber)}
+.cr-preview ul{margin-block:10px;line-height:1.9}
 .cr-examples,.cr-step,.cr-line,.cr-date,.cr-confirm,.cr-confirm p,.cr-export,.cr-counts,.cr-outcome,
 .cr-alerts h4,.cr-toggle,.cr-actions li,.cr-evidence a,.cr-badge{display:flex;align-items:center;gap:9px}
 .cr-examples,.cr-confirm,.cr-export{flex-wrap:wrap}
@@ -70,7 +78,7 @@
 [data-severity=critical]{--signal:var(--red)}
 [data-severity=high]{--signal:var(--amber)}
 [data-severity=moderate]{--signal:var(--yellow)}
-[data-severity=low]{--signal:var(--green)}
+[data-severity=low]{--signal:var(--muted)}
 .cr-verdict{border-top:3px solid var(--signal);padding:var(--pad)}
 .cr-verdict h2{font:700 23px/1.5 var(--serif);color:var(--brand)}
 .cr-verdict .cr-line{margin-bottom:7px}
@@ -164,4 +172,20 @@
   .cr-evidence a{display:block}
   .cr-evidence a svg{display:none}
   .cr-evidence a[target]:after{content:' (' attr(href) ')';font:8pt/1.45 var(--mono);word-break:break-all}
+}
+
+.cr-sites {margin-top:10px;font-size:14px}
+.cr-sites summary {cursor:pointer;color:var(--brand)}
+.cr-sites label {display:block;margin-top:8px}
+.cr-choice {display:flex;align-items:center;gap:5px;min-width:0}
+.cr-choice label {flex:1;min-width:0;height:100%}
+.cr-choice button {padding:6px 8px;border:1px solid var(--line);border-radius:6px;color:var(--muted);font-size:13px}
+.cr-choice button[aria-pressed=true] {background:var(--soft);color:var(--brand);font-weight:bold}
+.cr-progress {padding:0 16px 12px;font-size:14px;color:var(--muted)}
+.cr-progress select {padding:4px 8px}
+.cr-progress span {display:none}
+.cr-progress-summary {margin-top:12px;font-weight:600}
+@media print {
+  .cr-progress label {display:none}
+  .cr-progress span {display:block}
 }

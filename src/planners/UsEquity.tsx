@@ -83,7 +83,7 @@ function Rsu({ rules, p, edit, set }: Scenario<RsuInput>) {
       ['预计补税缺口', <span key="gap" className={r.withholdingGap > 0 ? 'caution' : ''}>{usd(r.withholdingGap)}</span>],
       ['归属后净额', usd(r.net)],
     ]}
-    basis={<>IRC §83 · <a className="underline" href="https://www.irs.gov/pub/irs-prior/p15--2026.pdf#page=23" target="_blank" rel="noreferrer">IRS Publication 15 (2026) §7</a>
+    basis={<>IRC §83 · <a className="underline" href={rules.taxYear === 2027 ? 'https://www.irs.gov/pub/irs-pdf/p15.pdf#page=24' : 'https://www.irs.gov/pub/irs-prior/p15--2026.pdf#page=23'} target="_blank" rel="noreferrer">IRS Publication 15 ({rules.taxYear}) §7</a>
       {' · '}<a className="underline" href="https://www.irs.gov/instructions/i8959" target="_blank" rel="noreferrer">Form 8959</a></>}
     warning="核对工资单上的州税、市税和额外医保税预扣，再估算尚需补缴的金额。出售时请核对成本基础，避免已计入 W-2 的归属收入重复纳税。"
   >
@@ -176,7 +176,7 @@ function Iso({ rules, p, edit, set }: Scenario<IsoInput>) {
       ['最大安全股数', baselineAmt > 0 ? '无' : maxSafeShares === null ? '不限' : shareCount(maxSafeShares)],
       ['最大安全价差', baselineAmt > 0 ? '无' : maxSafeSpread === null ? '不限' : usd(maxSafeSpread)],
     ]}
-    basis={<><a className="underline" href="https://www.irs.gov/irb/2025-45_IRB" target="_blank" rel="noreferrer">{policy.docNumber}</a>
+    basis={<><a className="underline" href={rules.taxYear === 2027 ? 'https://www.irs.gov/pub/irs-drop/rp-26-35.pdf' : 'https://www.irs.gov/irb/2025-45_IRB'} target="_blank" rel="noreferrer">{policy.docNumber}</a>
       {' · '}<a className="underline" href="https://www.irs.gov/instructions/i6251" target="_blank" rel="noreferrer">Form 6251 · Line 2i</a></>}
     warning="安全额度仅指本模型下联邦 AMT 为零。未计其他 AMT 调整、优惠税率所得、抵免或州税。若行权当年卖出，需重新判断处置所得。"
   >

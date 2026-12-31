@@ -1,3 +1,4 @@
+import { parseSafeJson } from './safeData'
 import { useEffect, useState } from 'react'
 import type { Entry } from './data'
 
@@ -8,7 +9,7 @@ let pending: Set<string> | undefined
 function readBookmarks() {
   if (pending) return pending
   try {
-    const saved: unknown = JSON.parse(window.localStorage.getItem(storageKey) ?? '[]')
+    const saved: unknown = parseSafeJson(window.localStorage.getItem(storageKey) ?? '[]')
     if (Array.isArray(saved)) return new Set(saved.filter(id => typeof id === 'string'))
   } catch { /* Blocked storage or malformed JSON. */ }
   return new Set<string>()
@@ -37,6 +38,8 @@ export function useBookmarks(entries: Entry[]): Bookmarks {
     if (next.has(id)) next.delete(id)
     else next.add(id)
     try {
+      // The user explicitly changed a bookmark. Only known IDs from the
+      // in-memory set are written, so a malformed list can be rebuilt.
       window.localStorage.setItem(storageKey, JSON.stringify([...next]))
       pending = undefined
     } catch {

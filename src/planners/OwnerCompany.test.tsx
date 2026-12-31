@@ -246,3 +246,49 @@ it('V13 transfers only declared entity fields after explicit consent',async()=>{
   expect(input('costE').value).toBe('unknown')
   expect(table()).toBeUndefined()
 })
+
+it.each([
+  ['none','0','无此情形','¥488,632.50'],
+  ['applies','0','公司法第 225 条减资补亏后禁分限制尚未解除','¥0.00'],
+  ['applies','400000','第 225 条禁分阈值已达，但仍须核实股东会决议等其余分配条件','¥488,632.50'],
+  ['unknown','400000','第 225 条限制待核实','待核实'],
+])('D07 synchronizes %s across screen, printable content and downloaded report',async(state,reserve,reason,ceiling)=>{
+  const download=vi.spyOn(model,'downloadFile').mockImplementation(()=>{})
+  await loadOwner()
+  edit('reduction',state)
+  edit('discretionaryReserve',reserve)
+  expect(amount('ceiling')).toBe(ceiling)
+  expect(input('dividendC').value).toBe('240000')
+  expect(document.querySelector('.owner-output')?.textContent).toContain(reason)
+  fireEvent.click(button('下载 Markdown 报告'))
+  const md=download.mock.calls[0][1]
+  expect(md).toContain(reason)
+  expect(md).toContain('任意公积金累计额 '+reserve)
+  expect(md).toContain(ceiling)
+})
+
+it('D09 explains a stale year above the results without raw IDs',async()=>{
+  await loadOwner()
+  edit('year','2028')
+  const status=document.querySelector('.owner-status')!.textContent
+  expect(status).toContain('小型微利企业优惠期间待复核 · 影响企业所得税 T 与税后利润 N')
+  expect(status).not.toContain('owner-')
+  expect(document.querySelector('.owner-notes details')?.textContent).toContain('owner-')
+})
+
+it('D11 switches the business ranking only, preserving every row, decision and input',async()=>{
+  const download=vi.spyOn(model,'downloadFile').mockImplementation(()=>{})
+  visit(path+'&scope=business')
+  await screen.findByText('四方案对照',{exact:false})
+  const snapshot=()=>[table(),window.sessionStorage.getItem(key),...Array.from(document.querySelectorAll('.owner-status p'),p=>p.textContent)]
+  const before=snapshot()
+  const order=()=>document.querySelector('.owner-status strong')!.textContent!
+  expect(order()).toContain('按个人税后实收')
+  change(screen.getByLabelText('可行方案排序'),'cash')
+  expect(order()).toContain('按企业期末现金排序 · A')
+  expect(snapshot()).toEqual(before)
+  fireEvent.click(button('下载 Markdown 报告'))
+  expect(download.mock.calls[0][1]).toContain(order())
+  change(screen.getByLabelText('可行方案排序'),'received')
+  expect(snapshot()).toEqual(before)
+})

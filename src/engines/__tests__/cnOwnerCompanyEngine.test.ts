@@ -1,5 +1,5 @@
 import { describe,expect,it } from 'vitest'
-import { calculateOwner, ownerExample, reserveRequired, type OwnerInput, type OwnerTaxes } from '../cnOwnerCompanyEngine'
+import { migrateOwnerInput, calculateOwner, ownerExample, reserveRequired, type OwnerInput, type OwnerTaxes } from '../cnOwnerCompanyEngine'
 import { annualTax } from '../cnTaxEngine'
 import { scaled, yuan } from '../fen'
 import { ownerRules } from '../../ownerPolicy'
@@ -142,5 +142,68 @@ describe('2026 official parameters and eligibility',()=>{
   })
   it.each([{form:'multi'},{form:'other'},{territory:'cross'},{profits:'prior'},{share:'99.9999'}])('refuses outside scope %j',patch=>{
     expect(calculateOwner({...ownerExample,...patch},rules).status).toBe('outside')
+  })
+})
+
+const audited:Partial<OwnerInput>={
+  people:'20',assets:'8000000',deductions:'0',wageB:'300000',
+  unitA:'50000',unitB:'50000',personalA:'30000',personalB:'30000',
+  opening:'100000',cashAdjustment:'-50000',dividendC:'100000',dividendD:'0',
+}
+describe('3.0.1 · 2026 real schedules',()=>{
+  it('H01 deducts embedded salary and contributions exactly once',()=>{
+    for (const result of [real(audited),real({...audited,staff:'1150000',staffW:'full',staffE:'full'})]) {
+      expect(result.k).toBe(400000000n)
+      expect(result.plans[0]).toMatchObject({profit:65000000n,taxable:65000000n})
+    }
+  })
+  it('H02 applies small enterprise and comprehensive income rates',()=>{
+    expect(real(audited).plans[0]).toMatchObject({small:true,t:3250000n,n:61750000n,s:2508000n,received:24492000n})
+  })
+  it('H03 reconciles cash, tax, profit and the inclusive ceiling to the fen',()=>{
+    expect(real(audited).plans[2]).toMatchObject({
+      appropriation:6175000n,f:66750000n,ceiling:55575000n,dt:2000000n,received:32492000n,
+      retained:51750000n,cash:56750000n,total:7758000n,feasible:true,
+    })
+    expect(real({...audited,dividendC:'555750'}).plans[2].feasible).toBe(true)
+    const over=real({...audited,dividendC:'555750.01'})
+    expect(over.plans[2]).toMatchObject({g:55575001n,executed:null,feasible:false})
+    expect(over.ranking).not.toContain('C')
+  })
+  it.each([{industry:''},{assets:''},{year:'2028'},{opening:''},{cashAdjustment:''}])('H04 freezes dependent amounts for %j',patch=>{
+    const result=real({...audited,...patch})
+    expect(result.ranking).toEqual([])
+    for (const plan of result.plans) {
+      expect(plan.executed).toBeNull()
+      expect(plan.t).toBe('opening' in patch || 'cashAdjustment' in patch ? 3250000n:null)
+    }
+  })
+  it.each([
+    ['none','0','none',55575000n,true],
+    ['applies','338249.99','blocked',0n,false],
+    ['applies','338250','released',55575000n,true],
+    ['unknown','338250','unknown',null,false],
+    ['applies','','unknown',null,false],
+  ] as const)('D07 %s with reserve %s checks both reserves after appropriation',(reduction,discretionaryReserve,restriction,ceiling,feasible)=>{
+    const result=real({...audited,reduction,discretionaryReserve})
+    expect(result.plans[2]).toMatchObject({restriction,ceiling,feasible,g:10000000n,executed:feasible?10000000n:null})
+    expect(result.ranking.includes('C')).toBe(feasible)
+  })
+  it('D07 rejects negative reserves and requests confirmation for old drafts',()=>{
+    expect(calculateOwner({...ownerExample,discretionaryReserve:'-1'},rules).status).toBe('invalid')
+    const old:Partial<OwnerInput>={...ownerExample}
+    delete old.reduction
+    delete old.discretionaryReserve
+    expect(migrateOwnerInput(old)).toMatchObject({reduction:'unknown',discretionaryReserve:''})
+    expect(real({reduction:'applies',discretionaryReserve:'338250',capital:'1000000.01',...audited}).ranking).toEqual([])
+  })
+  it('X10/X11 applies independent H and cash constraints to the isolated O02 fixture',()=>{
+    for (const [limitC,capC,expected] of [['amount','0',0n],['amount','',null],['none','',40100000n]] as const){
+      const c=stub({limitC,capC}).plans[2]
+      expect(c.ceiling).toBe(expected)
+      expect(c.feasible).toBe(limitC==='none')
+    }
+    expect(stub({extraC:''}).plans[2]).toMatchObject({ceiling:null,f:53600000n})
+    expect(stub({cashAdjustment:'-600000'}).plans[2]).toMatchObject({f:-1400000n,gap:1400000n,ceiling:0n,executed:null})
   })
 })

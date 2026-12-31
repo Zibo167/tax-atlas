@@ -1,3 +1,4 @@
+import { releaseLabel } from './releaseInfo'
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, Route, Routes, useLocation, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, Menu, Moon, Search, Sun, X } from 'lucide-react'
@@ -141,7 +142,7 @@ function App({zonesEnabled=true}:{zonesEnabled?:boolean}){
       </Suspense>
     </main>
     <footer className="wrap site-end">
-      <span>© TaxAtlas · 寰宇财税库</span>
+      <span>© TaxAtlas · 寰宇财税库 · {releaseLabel}</span>
       {zonesEnabled && <Link to="/library">知识库</Link>}
       <Link to="/studio?tab=sources">官方来源</Link>
       <Link to="/studio?tab=changelog">更新日志</Link>

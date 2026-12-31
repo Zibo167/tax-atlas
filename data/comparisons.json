@@ -237,6 +237,572 @@
       "impact": "提升企业资本开支与进项留抵现金流预期稳定性。"
     }
   ],
+  "treatyConditions": [
+    {
+      "source": "CN",
+      "recipient": "UK",
+      "year": 2026,
+      "conditions": [
+        {
+          "label": "持股比例",
+          "detail": "企业低档核直接持有 25%资本。",
+          "url": "https://www.chinatax.gov.cn/chinatax/n810341/n810770/common_list_ssty.html"
+        },
+        {
+          "label": "持有期间",
+          "detail": "核直接权益和表决权及取得前连续 12 个月，特殊规定另核。",
+          "url": "https://fgk.chinatax.gov.cn/zcfgk/c100012/c5194020/content.html"
+        },
+        {
+          "label": "议定书与 PPT",
+          "detail": "复核多边公约主要目的测试及修订文本。核特殊实体及持有条件。",
+          "url": "https://www.chinatax.gov.cn/chinatax/n810341/n810770/common_list_ssty.html"
+        },
+        {
+          "label": "受益所有人",
+          "detail": "第 10–12 条核收款人资格、所得类别及设备使用权的税基。",
+          "url": "https://www.chinatax.gov.cn/chinatax/n810341/n810770/common_list_ssty.html"
+        },
+        {
+          "label": "常设机构 PE",
+          "detail": "与常设机构或固定基地实际关联时，另核营业利润等条款。",
+          "url": "https://www.chinatax.gov.cn/chinatax/n810341/n810770/common_list_ssty.html"
+        },
+        {
+          "label": "基金类型",
+          "detail": "另核基金透明性、RIC、REIT 及不动产分配特殊条款，普通档不能直接套用。",
+          "url": "https://www.chinatax.gov.cn/chinatax/n810341/n810770/common_list_ssty.html"
+        }
+      ]
+    },
+    {
+      "source": "CN",
+      "recipient": "FR",
+      "year": 2026,
+      "conditions": [
+        {
+          "label": "持股比例",
+          "detail": "企业低档核直接持有 25%资本。",
+          "url": "https://www.chinatax.gov.cn/chinatax/n810341/n810770/common_list_ssty.html"
+        },
+        {
+          "label": "持有期间",
+          "detail": "核直接权益和表决权及取得前连续 12 个月，特殊规定另核。",
+          "url": "https://fgk.chinatax.gov.cn/zcfgk/c100012/c5194020/content.html"
+        },
+        {
+          "label": "议定书与 PPT",
+          "detail": "复核多边公约主要目的测试及修订文本。核含支付日在内连续 365 日。",
+          "url": "https://www.chinatax.gov.cn/chinatax/n810341/n810770/common_list_ssty.html"
+        },
+        {
+          "label": "受益所有人",
+          "detail": "第 10–12 条核收款人资格、所得类别及设备使用权的税基。",
+          "url": "https://www.chinatax.gov.cn/chinatax/n810341/n810770/common_list_ssty.html"
+        },
+        {
+          "label": "常设机构 PE",
+          "detail": "与常设机构或固定基地实际关联时，另核营业利润等条款。",
+          "url": "https://www.chinatax.gov.cn/chinatax/n810341/n810770/common_list_ssty.html"
+        },
+        {
+          "label": "基金类型",
+          "detail": "另核基金透明性、RIC、REIT 及不动产分配特殊条款，普通档不能直接套用。",
+          "url": "https://www.chinatax.gov.cn/chinatax/n810341/n810770/common_list_ssty.html"
+        }
+      ]
+    },
+    {
+      "source": "CN",
+      "recipient": "DE",
+      "year": 2026,
+      "conditions": [
+        {
+          "label": "持股比例",
+          "detail": "企业低档核直接持有 25%资本。",
+          "url": "https://www.chinatax.gov.cn/chinatax/n810341/n810770/common_list_ssty.html"
+        },
+        {
+          "label": "持有期间",
+          "detail": "核直接权益和表决权及取得前连续 12 个月，特殊规定另核。",
+          "url": "https://fgk.chinatax.gov.cn/zcfgk/c100012/c5194020/content.html"
+        },
+        {
+          "label": "议定书与 PPT",
+          "detail": "复核多边公约主要目的测试及修订文本。核特殊实体及持有条件。",
+          "url": "https://www.chinatax.gov.cn/chinatax/n810341/n810770/common_list_ssty.html"
+        },
+        {
+          "label": "受益所有人",
+          "detail": "第 10–12 条核收款人资格、所得类别及设备使用权的税基。",
+          "url": "https://www.chinatax.gov.cn/chinatax/n810341/n810770/common_list_ssty.html"
+        },
+        {
+          "label": "常设机构 PE",
+          "detail": "与常设机构或固定基地实际关联时，另核营业利润等条款。",
+          "url": "https://www.chinatax.gov.cn/chinatax/n810341/n810770/common_list_ssty.html"
+        },
+        {
+          "label": "基金类型",
+          "detail": "另核基金透明性、RIC、REIT 及不动产分配特殊条款，普通档不能直接套用。",
+          "url": "https://www.chinatax.gov.cn/chinatax/n810341/n810770/common_list_ssty.html"
+        }
+      ]
+    },
+    {
+      "source": "CN",
+      "recipient": "ES",
+      "year": 2026,
+      "conditions": [
+        {
+          "label": "持股比例",
+          "detail": "企业低档核直接持有 25%资本。",
+          "url": "https://www.chinatax.gov.cn/chinatax/n810341/n810770/common_list_ssty.html"
+        },
+        {
+          "label": "持有期间",
+          "detail": "核直接权益和表决权及取得前连续 12 个月，特殊规定另核。",
+          "url": "https://fgk.chinatax.gov.cn/zcfgk/c100012/c5194020/content.html"
+        },
+        {
+          "label": "议定书与 PPT",
+          "detail": "复核多边公约主要目的测试及修订文本。核含支付日在内连续 365 日。",
+          "url": "https://www.chinatax.gov.cn/chinatax/n810341/n810770/common_list_ssty.html"
+        },
+        {
+          "label": "受益所有人",
+          "detail": "第 10–12 条核收款人资格、所得类别及设备使用权的税基。",
+          "url": "https://www.chinatax.gov.cn/chinatax/n810341/n810770/common_list_ssty.html"
+        },
+        {
+          "label": "常设机构 PE",
+          "detail": "与常设机构或固定基地实际关联时，另核营业利润等条款。",
+          "url": "https://www.chinatax.gov.cn/chinatax/n810341/n810770/common_list_ssty.html"
+        },
+        {
+          "label": "基金类型",
+          "detail": "另核基金透明性、RIC、REIT 及不动产分配特殊条款，普通档不能直接套用。",
+          "url": "https://www.chinatax.gov.cn/chinatax/n810341/n810770/common_list_ssty.html"
+        }
+      ]
+    },
+    {
+      "source": "CN",
+      "recipient": "NL",
+      "year": 2026,
+      "conditions": [
+        {
+          "label": "持股比例",
+          "detail": "企业低档核直接持有 25%资本。",
+          "url": "https://www.chinatax.gov.cn/chinatax/n810341/n810770/common_list_ssty.html"
+        },
+        {
+          "label": "持有期间",
+          "detail": "核直接权益和表决权及取得前连续 12 个月，特殊规定另核。",
+          "url": "https://fgk.chinatax.gov.cn/zcfgk/c100012/c5194020/content.html"
+        },
+        {
+          "label": "议定书与 PPT",
+          "detail": "复核多边公约主要目的测试及修订文本。核含支付日在内连续 365 日。",
+          "url": "https://www.chinatax.gov.cn/chinatax/n810341/n810770/common_list_ssty.html"
+        },
+        {
+          "label": "受益所有人",
+          "detail": "第 10–12 条核收款人资格、所得类别及设备使用权的税基。",
+          "url": "https://www.chinatax.gov.cn/chinatax/n810341/n810770/common_list_ssty.html"
+        },
+        {
+          "label": "常设机构 PE",
+          "detail": "与常设机构或固定基地实际关联时，另核营业利润等条款。",
+          "url": "https://www.chinatax.gov.cn/chinatax/n810341/n810770/common_list_ssty.html"
+        },
+        {
+          "label": "基金类型",
+          "detail": "另核基金透明性、RIC、REIT 及不动产分配特殊条款，普通档不能直接套用。",
+          "url": "https://www.chinatax.gov.cn/chinatax/n810341/n810770/common_list_ssty.html"
+        }
+      ]
+    },
+    {
+      "source": "CN",
+      "recipient": "IE",
+      "year": 2026,
+      "conditions": [
+        {
+          "label": "持股比例",
+          "detail": "企业低档核直接持有 25%表决权。",
+          "url": "https://www.chinatax.gov.cn/chinatax/n810341/n810770/common_list_ssty.html"
+        },
+        {
+          "label": "持有期间",
+          "detail": "核直接权益和表决权及取得前连续 12 个月，特殊规定另核。",
+          "url": "https://fgk.chinatax.gov.cn/zcfgk/c100012/c5194020/content.html"
+        },
+        {
+          "label": "议定书与 PPT",
+          "detail": "复核多边公约主要目的测试及修订文本。核含支付日在内连续 365 日。",
+          "url": "https://www.chinatax.gov.cn/chinatax/n810341/n810770/common_list_ssty.html"
+        },
+        {
+          "label": "受益所有人",
+          "detail": "第 10–12 条核收款人资格、所得类别及设备使用权的税基。",
+          "url": "https://www.chinatax.gov.cn/chinatax/n810341/n810770/common_list_ssty.html"
+        },
+        {
+          "label": "常设机构 PE",
+          "detail": "与常设机构或固定基地实际关联时，另核营业利润等条款。",
+          "url": "https://www.chinatax.gov.cn/chinatax/n810341/n810770/common_list_ssty.html"
+        },
+        {
+          "label": "基金类型",
+          "detail": "另核基金透明性、RIC、REIT 及不动产分配特殊条款，普通档不能直接套用。",
+          "url": "https://www.chinatax.gov.cn/chinatax/n810341/n810770/common_list_ssty.html"
+        }
+      ]
+    },
+    {
+      "source": "CN",
+      "recipient": "US",
+      "year": 2026,
+      "conditions": [
+        {
+          "label": "持股与期间",
+          "detail": "协定第 9 条无持股降档，无企业低档持有期。",
+          "url": "https://www.irs.gov/pub/irs-trty/china.pdf"
+        },
+        {
+          "label": "受益所有人",
+          "detail": "第 9、10、11 条第 2 款以符合条件的受益所有人及毛额为基础，政府利息另核。",
+          "url": "https://www.irs.gov/pub/irs-trty/china.pdf"
+        },
+        {
+          "label": "适用限制",
+          "detail": "1986 议定书企业反滥用限制与美国公民保留条款另核。",
+          "url": "https://www.irs.gov/pub/irs-trty/china.pdf"
+        },
+        {
+          "label": "议定书",
+          "detail": "1984 议定书第 6 款限合格工业、商业或科研设备租赁，按 70% 税基 × 10% 算上限。",
+          "url": "https://www.irs.gov/pub/irs-trty/china.pdf"
+        },
+        {
+          "label": "常设机构 PE",
+          "detail": "与常设机构或固定基地实际关联时，另核营业利润等条款。",
+          "url": "https://www.irs.gov/pub/irs-trty/china.pdf"
+        },
+        {
+          "label": "基金类型",
+          "detail": "另核基金透明性、RIC、REIT 及不动产分配特殊条款，普通档不能直接套用。",
+          "url": "https://www.irs.gov/pub/irs-trty/china.pdf"
+        }
+      ]
+    },
+    {
+      "source": "US",
+      "recipient": "CN",
+      "year": 2026,
+      "conditions": [
+        {
+          "label": "持股与期间",
+          "detail": "协定第 9 条无持股降档，无企业低档持有期。",
+          "url": "https://www.irs.gov/pub/irs-trty/china.pdf"
+        },
+        {
+          "label": "受益所有人",
+          "detail": "第 9、10、11 条第 2 款以符合条件的受益所有人及毛额为基础，政府利息另核。",
+          "url": "https://www.irs.gov/pub/irs-trty/china.pdf"
+        },
+        {
+          "label": "适用限制",
+          "detail": "1986 议定书企业反滥用限制与美国公民保留条款另核。",
+          "url": "https://www.irs.gov/pub/irs-trty/china.pdf"
+        },
+        {
+          "label": "议定书",
+          "detail": "1984 议定书第 6 款限合格工业、商业或科研设备租赁，按 70% 税基 × 10% 算上限。",
+          "url": "https://www.irs.gov/pub/irs-trty/china.pdf"
+        },
+        {
+          "label": "常设机构 PE",
+          "detail": "与常设机构或固定基地实际关联时，另核营业利润等条款。",
+          "url": "https://www.irs.gov/pub/irs-trty/china.pdf"
+        },
+        {
+          "label": "基金类型",
+          "detail": "另核基金透明性、RIC、REIT 及不动产分配特殊条款，普通档不能直接套用。",
+          "url": "https://www.irs.gov/pub/irs-trty/china.pdf"
+        }
+      ]
+    },
+    {
+      "source": "US",
+      "recipient": "UK",
+      "year": 2026,
+      "conditions": [
+        {
+          "label": "持股比例",
+          "detail": "企业低档核直接表决权。免税档另核 80% 持有链。",
+          "url": "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf"
+        },
+        {
+          "label": "持有期间与议定书",
+          "detail": "按现行股息条款及脚注核对连续持有期间、修订议定书生效日，期间未核不得套用。",
+          "url": "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf"
+        },
+        {
+          "label": "受益所有人",
+          "detail": "股息第 10 条，利息和许可费第 11、12 条。核实际受益人及或有利息例外。",
+          "url": "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf"
+        },
+        {
+          "label": "利益限制 LOB",
+          "detail": "IRS 表 4 定位协定第 23 条。",
+          "url": "https://www.irs.gov/pub/irs-lbi/Tax_Treaty_Table_4.pdf"
+        },
+        {
+          "label": "常设机构 PE",
+          "detail": "与常设机构或固定基地实际关联时，另核营业利润等条款。",
+          "url": "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf"
+        },
+        {
+          "label": "基金类型",
+          "detail": "另核基金透明性、RIC、REIT 及不动产分配特殊条款，普通档不能直接套用。",
+          "url": "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf"
+        }
+      ]
+    },
+    {
+      "source": "US",
+      "recipient": "FR",
+      "year": 2026,
+      "conditions": [
+        {
+          "label": "持股比例",
+          "detail": "企业低档核直接表决权。免税档另核 80% 持有链。",
+          "url": "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf"
+        },
+        {
+          "label": "持有期间与议定书",
+          "detail": "按现行股息条款及脚注核对连续持有期间、修订议定书生效日，期间未核不得套用。",
+          "url": "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf"
+        },
+        {
+          "label": "受益所有人",
+          "detail": "股息第 10 条，利息和许可费第 11、12 条。核实际受益人及或有利息例外。",
+          "url": "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf"
+        },
+        {
+          "label": "利益限制 LOB",
+          "detail": "IRS 表 4 定位协定第 30 条。",
+          "url": "https://www.irs.gov/pub/irs-lbi/Tax_Treaty_Table_4.pdf"
+        },
+        {
+          "label": "常设机构 PE",
+          "detail": "与常设机构或固定基地实际关联时，另核营业利润等条款。",
+          "url": "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf"
+        },
+        {
+          "label": "基金类型",
+          "detail": "另核基金透明性、RIC、REIT 及不动产分配特殊条款，普通档不能直接套用。",
+          "url": "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf"
+        }
+      ]
+    },
+    {
+      "source": "US",
+      "recipient": "DE",
+      "year": 2026,
+      "conditions": [
+        {
+          "label": "持股比例",
+          "detail": "企业低档核直接表决权。免税档另核 80% 持有链。",
+          "url": "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf"
+        },
+        {
+          "label": "持有期间与议定书",
+          "detail": "按现行股息条款及脚注核对连续持有期间、修订议定书生效日，期间未核不得套用。",
+          "url": "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf"
+        },
+        {
+          "label": "受益所有人",
+          "detail": "股息第 10 条，利息和许可费第 11、12 条。核实际受益人及或有利息例外。",
+          "url": "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf"
+        },
+        {
+          "label": "利益限制 LOB",
+          "detail": "IRS 表 4 定位协定第 28 条。",
+          "url": "https://www.irs.gov/pub/irs-lbi/Tax_Treaty_Table_4.pdf"
+        },
+        {
+          "label": "常设机构 PE",
+          "detail": "与常设机构或固定基地实际关联时，另核营业利润等条款。",
+          "url": "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf"
+        },
+        {
+          "label": "基金类型",
+          "detail": "另核基金透明性、RIC、REIT 及不动产分配特殊条款，普通档不能直接套用。",
+          "url": "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf"
+        }
+      ]
+    },
+    {
+      "source": "US",
+      "recipient": "ES",
+      "year": 2026,
+      "conditions": [
+        {
+          "label": "持股比例",
+          "detail": "企业低档核直接表决权。免税档另核 80% 持有链。",
+          "url": "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf"
+        },
+        {
+          "label": "持有期间与议定书",
+          "detail": "按现行股息条款及脚注核对连续持有期间、修订议定书生效日，期间未核不得套用。",
+          "url": "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf"
+        },
+        {
+          "label": "受益所有人",
+          "detail": "股息第 10 条，利息和许可费第 11、12 条。核实际受益人及或有利息例外。",
+          "url": "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf"
+        },
+        {
+          "label": "利益限制 LOB",
+          "detail": "IRS 表 4 定位协定第 17 条。",
+          "url": "https://www.irs.gov/pub/irs-lbi/Tax_Treaty_Table_4.pdf"
+        },
+        {
+          "label": "常设机构 PE",
+          "detail": "与常设机构或固定基地实际关联时，另核营业利润等条款。",
+          "url": "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf"
+        },
+        {
+          "label": "基金类型",
+          "detail": "另核基金透明性、RIC、REIT 及不动产分配特殊条款，普通档不能直接套用。",
+          "url": "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf"
+        }
+      ]
+    },
+    {
+      "source": "US",
+      "recipient": "NL",
+      "year": 2026,
+      "conditions": [
+        {
+          "label": "持股比例",
+          "detail": "企业低档核直接表决权。免税档另核 80% 持有链。",
+          "url": "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf"
+        },
+        {
+          "label": "持有期间与议定书",
+          "detail": "按现行股息条款及脚注核对连续持有期间、修订议定书生效日，期间未核不得套用。",
+          "url": "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf"
+        },
+        {
+          "label": "受益所有人",
+          "detail": "股息第 10 条，利息和许可费第 12、13 条。核实际受益人及或有利息例外。",
+          "url": "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf"
+        },
+        {
+          "label": "利益限制 LOB",
+          "detail": "IRS 表 4 定位协定第 26 条。",
+          "url": "https://www.irs.gov/pub/irs-lbi/Tax_Treaty_Table_4.pdf"
+        },
+        {
+          "label": "常设机构 PE",
+          "detail": "与常设机构或固定基地实际关联时，另核营业利润等条款。",
+          "url": "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf"
+        },
+        {
+          "label": "基金类型",
+          "detail": "另核基金透明性、RIC、REIT 及不动产分配特殊条款，普通档不能直接套用。",
+          "url": "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf"
+        }
+      ]
+    },
+    {
+      "source": "US",
+      "recipient": "IE",
+      "year": 2026,
+      "conditions": [
+        {
+          "label": "持股比例",
+          "detail": "企业低档核直接表决权。无 80% 免税档。",
+          "url": "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf"
+        },
+        {
+          "label": "持有期间与议定书",
+          "detail": "按现行股息条款及脚注核对连续持有期间、修订议定书生效日，期间未核不得套用。",
+          "url": "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf"
+        },
+        {
+          "label": "受益所有人",
+          "detail": "股息第 10 条，利息和许可费第 11、12 条。核实际受益人及或有利息例外。",
+          "url": "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf"
+        },
+        {
+          "label": "利益限制 LOB",
+          "detail": "IRS 表 4 定位协定第 23 条。",
+          "url": "https://www.irs.gov/pub/irs-lbi/Tax_Treaty_Table_4.pdf"
+        },
+        {
+          "label": "常设机构 PE",
+          "detail": "与常设机构或固定基地实际关联时，另核营业利润等条款。",
+          "url": "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf"
+        },
+        {
+          "label": "基金类型",
+          "detail": "另核基金透明性、RIC、REIT 及不动产分配特殊条款，普通档不能直接套用。",
+          "url": "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf"
+        }
+      ]
+    }
+  ],
+  "domesticWithholding": [
+    {
+      "source": "CN",
+      "recipientType": "individual",
+      "fromYear": 2026,
+      "toYear": 2026,
+      "dividend": 0.2,
+      "interest": 0.2,
+      "royalty": null,
+      "equipment": null,
+      "authority": "个人所得税法第3、6条及总局2018年第61号第9–12条"
+    },
+    {
+      "source": "CN",
+      "recipientType": "company",
+      "fromYear": 2026,
+      "toYear": 2026,
+      "dividend": 0.1,
+      "interest": 0.1,
+      "royalty": 0.1,
+      "equipment": 0.1,
+      "authority": "企业所得税法实施条例第91条"
+    },
+    {
+      "source": "US",
+      "recipientType": "individual",
+      "fromYear": 2026,
+      "toYear": 2026,
+      "dividend": 0.3,
+      "interest": 0.3,
+      "royalty": 0.3,
+      "equipment": 0.3,
+      "authority": "IRS Pub. 515 · Chapter 3"
+    },
+    {
+      "source": "US",
+      "recipientType": "company",
+      "fromYear": 2026,
+      "toYear": 2026,
+      "dividend": 0.3,
+      "interest": 0.3,
+      "royalty": 0.3,
+      "equipment": 0.3,
+      "authority": "IRS Pub. 515 · Chapter 3"
+    }
+  ],
   "treatyLookup": [
     {
       "source": "CN",

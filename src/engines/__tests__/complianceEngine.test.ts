@@ -8,7 +8,9 @@ import {
   type Identity, type Jurisdiction, type RiskFinding,
 } from '../complianceEngine'
 
-function scan(identity:Identity, jurisdiction:Jurisdiction, assessmentDate = defaultDate, ...scenarios:string[]) {
+// Historical rule fixtures remain in their original tax year even when the local clock advances.
+const fixtureDay='2026-12-31'
+function scan(identity:Identity, jurisdiction:Jurisdiction, assessmentDate = fixtureDay, ...scenarios:string[]) {
   return assessCompliance({identity,jurisdiction,taxYear:2026,assessmentDate,scenarios})
 }
 function content(findings:RiskFinding[]) {
@@ -80,7 +82,7 @@ describe('compliance rule registry',()=>{
   it('uses exact valid dates, preserves leap months and rejects malformed deep links',()=>{
     expect(dateForYear(2026,'2024-02-29')).toBe('2026-02-28')
     expect(readComplianceParams('?identity=us-ccorp&year=2025&date=2025-02-29','')).toMatchObject({
-      identity:'us-ccorp',jurisdiction:'US-CA',assessmentDate:'2025-12-29',
+      identity:'us-ccorp',jurisdiction:'US-CA',assessmentDate:dateForYear(2025),
     })
     expect(readComplianceParams('?identity=bad&jurisdiction=bad&year=-1&scenarios=us-5472','')).toMatchObject({
       identity:'cn-employee',jurisdiction:'CN-MAINLAND',assessmentDate:defaultDate,scenarios:[],
@@ -199,7 +201,7 @@ const cases: [Identity,Jurisdiction,string,RegExp][] = [
   ['eu-individual','EU-ES','eu-es-beckham',/6 个月.*24%/],
 ]
 it.each(cases)('%s in %s flags %s with concrete consequences',(identity,jurisdiction,scenario,pattern)=>{
-  const result = scan(identity,jurisdiction,defaultDate,scenario)
+  const result = scan(identity,jurisdiction,fixtureDay,scenario)
   expect(result.hasLegalRisk).toBe(true)
   expect(['critical','high']).toContain(result.overallLevel)
   expect(result.findings[0].id).toBe(scenario)

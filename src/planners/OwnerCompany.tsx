@@ -1,10 +1,11 @@
+import { usePlannerPeriod } from './plannerPeriod'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Download, Printer, ArrowUpRight } from 'lucide-react'
 import { downloadFile, type CnRules } from '../studioModel'
 import { scopeLabels, type Scope } from '../scope'
 import { ownerPolicy } from '../ownerPolicy'
-import { calculateOwner, codes, costLabels, expenses, inclusion, isOwnerInput,
+import { calculateOwner, codes, costLabels, expenses, inclusion, isOwnerInput, migrateOwnerInput, reductionChoices,
   ownerExample, planNames, type Field, type OwnerInput, type OwnerPlan } from '../engines/cnOwnerCompanyEngine'
 import { decimal, divide } from '../engines/fen'
 import { usePlannerDraft } from './usePlannerDraft'
@@ -17,12 +18,14 @@ const choices = {none:'明确无额外上限', amount:'指定金额', unknown:'�
 const sectionNames = ['薪酬与分红','收入与费用','缴费与扣除','资格与主体','现金与分配']
 
 export default function OwnerCompany({rules,draft,scope}:Props) {
-  const [input,setInput]=usePlannerDraft(ownerSlot,ownerExample,isOwnerInput)
+  const [input,setInput]=usePlannerDraft(ownerSlot,ownerExample,isOwnerInput,undefined,migrateOwnerInput)
+  usePlannerPeriod(/^\d{4}$/.test(input.year)?input.year:'待核')
   const [index,setIndex]=usePlannerDraft(ownerSlot+'-selection',2,v=>typeof v==='number' && Number.isInteger(v) && v>=0 && v<codes.length)
   const [expanded,setExpanded]=useState([0])
+  const [cashFirst,setCashFirst]=useState(false)
   const result=calculateOwner(input,rules)
   const ready=result.status==='ready'?result:null
-  const report=ready && ownerReport(input,ready,rules,draft)
+  const report=ready && ownerReport(input,ready,rules,draft,scope==='business' && cashFirst)
   const labels=new Map<Field,string>()
   const change=(key:Field,value:string)=>setInput(prev=>({
     ...prev,[key]:value,...(key==='region'||key==='payment'?{verified:'unknown'}:{}),
@@ -100,7 +103,10 @@ export default function OwnerCompany({rules,draft,scope}:Props) {
     {section(4,<>
       {field('opening','期初可用现金 F₀')}{field('cashAdjustment','现金净调整 J（±）')}
       <p>J 包括非现金费用、应收应付及其他收支净调整。不确定请留空，确无调整请填 0。</p>
-      {field('capital','注册资本')}{field('reserve','累计法定公积金')}{field('loss','需用当年利润弥补的亏损')}
+      {field('capital','注册资本')}{field('reserve','累计法定公积金（本年提取前）')}{field('loss','需用当年利润弥补的亏损')}
+      {field('reduction','特殊减资弥补亏损后分配限制（公司法第 225 条）',reductionChoices)}
+      {field('discretionaryReserve','任意公积金累计额')}
+      <p>按各方案核对累计法定公积金（含本年提取）与任意公积金之和是否达到注册资本的 50%。若含本年新提任意公积，请将该笔提取额另计入下方其他不得分配额，避免重复分配。</p>
       <p>逐方案确认其他不得分配额和额外上限。L 已自动计入补亏与法定公积，请勿重复。</p>
       {codes.map(c=><div className="owner-row" key={c}>
         {field(`extra${c}`,c+' 其他不得分配额')}{field(`limit${c}`,c+' 其他上限 H',choices)}
@@ -154,6 +160,12 @@ export default function OwnerCompany({rules,draft,scope}:Props) {
             const cell=row.cells[index]
             return <div key={key}><dt>{row.label}</dt><dd>{cell.display}</dd><small>{cell.delta}</small></div>
           })}</dl>
+          {scope==='business' && <label className="owner-sort">可行方案排序
+            <select value={cashFirst?'cash':'received'} onChange={e=>setCashFirst(e.target.value==='cash')}>
+              <option value="received">按个人税后实收</option>
+              <option value="cash">按企业期末现金</option>
+            </select>
+          </label>}
           <div className="owner-status" role="status">
             <strong>{report.order}</strong>
             {ready.problems.length>0 && <p>{ready.problems.join(' · ')}</p>}
@@ -182,9 +194,9 @@ export default function OwnerCompany({rules,draft,scope}:Props) {
             <h3>官方政策依据</h3>
             {report.basis.map(b=><article key={b.id}>
               <strong>{b.label}</strong><p>{b.detail}</p><p>{b.exclusions}</p>
-              {b.source && <><a href={b.source.url} target="_blank" rel="noreferrer">官方原文 <ArrowUpRight size={14}/></a>
+              {b.source && <><a href={b.source.url} target="_blank" rel="noreferrer">{b.source.docNumber} · 官方原文 <ArrowUpRight size={14}/></a>
                 <Link to={'/studio?tab=sources&source='+b.source.id}>工作台记录</Link></>}
-              <small>{b.id}</small>
+              <details><summary>规则编号</summary><small>{b.id}</small></details>
             </article>)}
           </div>
         </>}

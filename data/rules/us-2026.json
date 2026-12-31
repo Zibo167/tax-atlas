@@ -80,7 +80,17 @@
       "iraCatchUp50": 1100,
       "hsaSelf": 4400,
       "hsaFamily": 8750,
-      "hsaCatchUp55": 1000
+      "hsaCatchUp55": 1000,
+      "k401RothCatchUpWages": 150000,
+      "rothSingleStart": 153000,
+      "rothSingleEnd": 168000,
+      "rothJointStart": 242000,
+      "rothJointEnd": 252000,
+      "iraCoveredSingleStart": 81000,
+      "iraCoveredSingleEnd": 91000,
+      "iraCoveredJointStart": 129000,
+      "iraCoveredJointEnd": 149000,
+      "iraMfsCohabitingEnd": 10000
     },
     "amt": {
       "docNumber": "IRC §55 / Rev. Proc. 2025-32 (2026 Post-OBBBA)",
@@ -345,7 +355,7 @@
       "title": "IRS 联邦税级、标准扣除、LTCG 门槛与 401(k)/IRA/HSA 年度通胀复核",
       "docNumber": "IRS Annual Revenue Procedure",
       "effectiveTo": "2026-12-31",
-      "impact": "每年秋季 IRS 发布次年通胀调整表后需在 Policy Studio 更新 2027 年度参数"
+      "impact": "2026 年度参数保留用于历史测算。2027 联邦参数已独立收录，请切换税年，州税仍需另核。"
     },
     {
       "id": "exp-us-wa-cpi",

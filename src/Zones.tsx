@@ -1,3 +1,4 @@
+import { radarPolicies, draftLabel } from './engines/ruleResolver'
 import { ArrowRight, Building2, UsersRound } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ownerTool } from './audienceCatalog'
@@ -117,8 +118,8 @@ export default function Zone({scope}: {scope: Audience}) {
     </section>
     <div className="section-title"><h2>政策时效提醒</h2><i/><Link to={link('/studio?tab=changelog')}>更新日志 →</Link></div>
     <div className="surface policy-dates">
-      {cn.expiringPolicies.filter(p => policies.includes(p.id)).map(p =>
-        <Link key={p.id} to={link('/studio?tab=expiry')}>{p.title}<strong>{p.effectiveTo} {daysLeft(p.effectiveTo) < 0 ? '已到期' : '到期'}</strong></Link>)}
+      {radarPolicies(cn).filter(p => policies.includes(p.id)).map(p =>
+        <Link key={p.id} to={link('/studio?tab=expiry')}>{p.title}<strong>{cn.simulationMode === 'assume_extension' && draftLabel + ' · '}{p.effectiveTo} {daysLeft(p.effectiveTo) < 0 ? '已到期' : '到期'}</strong></Link>)}
     </div>
   </div>
 }

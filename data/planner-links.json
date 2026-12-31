@@ -1,0 +1,112 @@
+{
+  "cn-gf-2023-13": [
+    [
+      "国发〔2018〕41号 · 第 20 条等",
+      "2019 年起，金额按后续调整文件核对",
+      "https://app.www.gov.cn/govdata/gov/201812/22/433342/article.html"
+    ]
+  ],
+  "cn-2015-101": [
+    [
+      "财税〔2008〕24号 · 第二条个人出租住房",
+      "2008-03-01 起，仅核个税等条款，营业税规定不用于增值税",
+      "https://www.mof.gov.cn/gp/xxgkml/szs/200806/t20080624_2497130.htm"
+    ]
+  ],
+  "us-irs-2026": [
+    [
+      "IRS Topic 559 · Individuals 净投资收益税",
+      "3.8% 及门槛另核个人申报身份",
+      "https://www.irs.gov/taxtopics/tc559",
+      "us-invest-tax"
+    ],
+    [
+      "Notice 2025-67 · 第 1、2、4 页",
+      "2026 年 401(k) 与 IRA 限额",
+      "https://www.irs.gov/pub/irs-drop/n-25-67.pdf",
+      "us-accounts-sim"
+    ],
+    [
+      "Rev. Proc. 2025-19 · §2.01(1)",
+      "2026 年 HSA 限额",
+      "https://www.irs.gov/pub/irs-drop/rp-25-19.pdf",
+      "us-accounts-sim"
+    ]
+  ],
+  "us-ca-ftb": [
+    [
+      "FTB · Capital gains and losses",
+      "资本利得按普通所得计税",
+      "https://www.ftb.ca.gov/file/personal/income-types/capital-gains-and-losses.html"
+    ],
+    [
+      "FTB · 2026 Tax News",
+      "2026 年标准扣除",
+      "https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2026/10.html"
+    ],
+    [
+      "540-ES · Section D",
+      "2026 年 Behavioral Health Services Tax",
+      "https://www.ftb.ca.gov/forms/2026/2026-540-es-instructions.html"
+    ]
+  ],
+  "us-wa-dor": [
+    [
+      "WA DOR · Tax Reference Manual 第 21 页",
+      "2026 年版，资本利得税率",
+      "https://dor.wa.gov/sites/default/files/2026-10/2026_TaxReferenceManual.pdf#page=21"
+    ]
+  ],
+  "us-ny-dtf": [
+    [
+      "纽约州 IT-201 说明 · 第 34、39、47a 行",
+      "2026 年州与市税表和扣除，高收入回补须另核",
+      "https://www.tax.ny.gov/forms/html-instructions/2026/it/it201i-2026.htm"
+    ]
+  ],
+  "us-fl-dor": [
+    [
+      "Florida DOR FAQ 1307",
+      "州个人所得与资本利得不征税，未单列起日",
+      "https://floridarevenue.com/faq/Pages/FAQDetails.aspx?FAQID=1307"
+    ]
+  ],
+  "us-tx-comptroller": [
+    [
+      "Texas Constitution Art. VIII §§24-a、24-b",
+      "个人所得税限制",
+      "https://www.sos.texas.gov/sites/default/files/form-library/documents/TxConst.pdf#page=170"
+    ]
+  ],
+  "us-de-rev": [
+    [
+      "30 Del. C. §1108(a)(3)",
+      "核对标准扣除",
+      "https://delcode.delaware.gov/title30/c011/sc02/index.html"
+    ]
+  ],
+  "us-irs-payroll-fica": [
+    [
+      "IRS Topic 560",
+      "附加 Medicare 税与雇主预扣",
+      "https://www.irs.gov/taxtopics/tc560"
+    ]
+  ],
+  "us-treasury-treaties": [
+    [
+      "中美协定 · 第 9 条第 2 款",
+      "股息上限，须另核居民与受益所有人资格",
+      "https://www.irs.gov/pub/irs-trty/china.pdf#page=8"
+    ],
+    [
+      "美爱协定 · 第 10 条第 2 款",
+      "股息上限，须另核适用条件",
+      "https://www.irs.gov/pub/irs-trty/ireland.pdf#page=14"
+    ],
+    [
+      "Form 706-NA · Who Must File",
+      "2025 年 9 月版，申报门槛须计相关赠与",
+      "https://www.irs.gov/instructions/i706na"
+    ]
+  ]
+}

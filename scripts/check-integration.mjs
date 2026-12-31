@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import { checkGains, checkPeriods, checkResidency, checkSources, checkVat } from './check-regression.mjs'
 import { checkZones, checkOwner, checkNewTab } from './check-zones.mjs'
 
-const evidence = 'v3-7950a4c.local/browser-f'
+const evidence = 'v310-dfcd85f.local/browser'
 await mkdir(evidence, { recursive: true })
 const server = await preview({ preview: { host: '127.0.0.1', port: 0, open: false } })
 const origin = 'http://127.0.0.1:' + server.httpServer.address().port
@@ -21,6 +21,7 @@ try {
     const output = evidence+'/'+width
     let requests = 0
     context.on('page', p=>{
+      p.on('console', msg=>{if(msg.type()==='error') unexpected.push(msg.text())})
       p.on('pageerror', err => unexpected.push(err.message))
       p.on('websocket', () => unexpected.push('websocket'))
     })
@@ -53,6 +54,23 @@ try {
       assert(geometry[0] <= width && geometry[1] >= -1 && geometry[2] <= width+1 && geometry[3] > 0,
         selector + ' overflow ' + geometry)
       log('S3',selector,geometry)
+    }
+    await go('/')
+    actual.shortcuts = []
+    for (const path of ['/','/personal','/business']) {
+      if(path!=='/') await go(path)
+      await layout('.task-links')
+      const geometry=await page.evaluate(()=>({
+        overflow:document.documentElement.scrollWidth-innerWidth,
+        heights:[...document.querySelectorAll('.task-links a,.topic-task,.zone-more a,.dual-topics a')].map(a=>a.getBoundingClientRect().height),
+        headings:[...document.querySelectorAll('.entrances h2')].map(h=>h.getBoundingClientRect().bottom),
+      }))
+      assert.equal(geometry.overflow,0)
+      if(width<=390) {
+        assert(Math.min(...geometry.heights)>=40)
+        if(path==='/') assert.equal(geometry.headings.filter(h=>h<800).length,2)
+      }
+      actual.shortcuts.push({path,...geometry})
     }
     await go('/')
     const slash = page.locator('dialog input:focus')
@@ -194,6 +212,33 @@ try {
     await button(/一键判断合规风险/).click()
     await layout('main')
     await shot('compliance')
+    assert.equal(await page.locator('meta[name=referrer]').getAttribute('content'),'no-referrer')
+    assert.doesNotMatch(await page.locator('.cr-report').innerText(),/绿灯|已合规通过/)
+    await button('外资 LLC 漏报 5472').click()
+    assert.match(await page.getByLabel('精确日期').inputValue(), /^2026-/)
+    await page.getByLabel('精确日期').fill('2026-12-31')
+    await button(/一键判断合规风险/).click()
+    const findings=page.locator('.cr-report')
+    assert.equal(await findings.locator('a[href="https://www.irs.gov/instructions/i5472"]').count()>=1,true)
+    await page.locator('#finding-us-5472 select').selectOption('todo')
+    assert.match(await findings.innerText(),/待处理 1 项/)
+    await page.emulateMedia({media:'print'})
+    assert.match(await findings.innerText(),/核查进度 · 待处理/)
+    await page.emulateMedia({media:'screen'})
+    await button(/清空已选/).click()
+    await button(/一键判断合规风险/).click()
+    assert.match(await findings.innerText(),/事实未确认 2 项/)
+    await page.locator('.cr-sites summary').click()
+    await page.getByLabel('实际经营地',{exact:true}).selectOption('US-CA')
+    await page.getByLabel('税务居民地',{exact:true}).selectOption('CN-MAINLAND')
+    await page.getByLabel('精确日期').fill('2028-01-01')
+    await button(/一键判断合规风险/).click()
+    await layout('.cr-report')
+    assert.match(await findings.innerText(),/来源覆盖缺口/)
+    assert.equal(await findings.locator('#finding-cross-cn-us').count(),1)
+    assert.equal(new URL(page.url()).hash,'')
+    await button('清空自查草稿').click()
+    log('T-10 Form 5472, progress, print, multi-region and coverage verified')
     await go('/planners?tool=cn-entity-switch')
     const sales = page.getByRole('spinbutton',{name:/全年不含税销售额/}).first()
     const metric = label => page.locator('dt').filter({hasText:label}).locator('..').locator('dd').first().innerText()
@@ -215,6 +260,14 @@ try {
     actual.zones = await checkZones({page,go,layout,shot})
     await go('/planners?tool=cn-smart-diagnostic')
     await dark()
+    const checkApplicability = async () => {
+      const scope = page.locator('.planner-scope')
+      await layout('.planner-scope')
+      assert.deepEqual(await scope.locator('dt').allTextContents(),['适用对象','适用税年','计入税种','未计事项','来源可靠等级'])
+      assert((await scope.locator('dd').allTextContents()).every(Boolean))
+      assert(await scope.evaluate(el=>el.getBoundingClientRect().bottom <= innerHeight))
+    }
+    await checkApplicability()
     await layout('.cash-overview')
     const metrics = page.locator('.cash-pair')
     assert.match(await metrics.innerText(),/当年税负减少 21,680 元/)
@@ -278,6 +331,7 @@ try {
       if (await opts.isVisible()) await opts.selectOption(id)
       else await go('/planners?tool='+id)
       await page.waitForURL('**/planners?tool='+id)
+      await checkApplicability()
       await page.getByText(id === 'cn-smart-diagnostic' ? '车/房公司化合规账本' : '合规防坑盾与法条依据',{exact:true}).first().waitFor()
       await layout('.tool-name')
     }

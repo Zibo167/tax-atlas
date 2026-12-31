@@ -149,7 +149,8 @@ export default function Library() {
     : value('mode') === 'stream' || ((query || value('kind')) && !value('entry')) ? 'stream' : 'handbook'
   const filtered = filterEntries(entries,params,saved.ids)
   const all = taxonomy(filtered).flatMap(m => m.chapters.flatMap(([, items]) => items))
-  const {knowledge:results, regulations, tools, tables} = discover(all, query, scope, params)
+  const {guides, knowledge:results, regulations, tools:matchedTools, tables} = discover(all, query, scope, params)
+  const tools=matchedTools.filter(t=>!guides.some(g=>g.to===t.to))
   const visible = new Set([...results, ...tables])
   const modules = taxonomy(filtered.filter(e => e.id === value('entry') || inScope('entries',e.id,scope) || visible.has(e)))
   // Use the same order in the tree, the unranked stream and the chapter pager, including local drafts.
@@ -246,8 +247,12 @@ export default function Library() {
         </>}
       </div>
     }
-    if (mode === 'stream' && (query || value('kind')) && (regulations.length || tools.length || results.length || tables.length)) {
+    if (mode === 'stream' && (query || value('kind')) && (guides.length || regulations.length || tools.length || results.length || tables.length)) {
       return <>
+        {!!guides.length && <section className="surface atlas-hits">
+          <h2>按任务查找</h2>
+          {guides.map(g=><Link key={g.to} to={g.to}>{g.title} →</Link>)}
+        </section>}
         {!!regulations.length && <section className="surface atlas-hits">
           <h2>法规</h2>
           {regulations.map(s => <div className="result-source" key={s.id}><a href={s.url} target="_blank" rel="noreferrer">

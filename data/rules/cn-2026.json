@@ -5,7 +5,7 @@
   "taxYear": 2026,
   "currency": "CNY",
   "lastUpdated": "2026-12-29",
-  "sourceIds": ["cn-npc-vat-law-2026", "cn-2023-12", "cn-2023-19", "cn-2023-30", "cn-2023-25", "cn-gf-2023-13", "cn-vat-826", "cn-2026-10", "cn-sta-2026-4", "cn-2023-1", "cn-sta-2023-1", "cn-2016-12", "cn-city-tax", "cn-2024-21", "cn-2018-164", "cn-sta-2016-62", "cn-2016-101", "cn-2006-10", "cn-caishui-2013-103", "cn-caishui-2017-39", "cn-iit-law", "cn-2015-101"],
+  "sourceIds": ["cn-npc-vat-law-2026", "cn-2023-12", "cn-2023-19", "cn-2023-30", "cn-2023-25", "cn-gf-2023-13", "cn-vat-826", "cn-2026-10", "cn-sta-2026-4", "cn-2023-1", "cn-sta-2023-1", "cn-2016-12", "cn-city-tax", "cn-2024-21", "cn-2018-164", "cn-sta-2016-62", "cn-2016-101", "cn-2006-10", "cn-caishui-2013-103", "cn-caishui-2017-39", "cn-iit-law", "cn-2015-101", "cn-caishui-2025-4"],
   "comprehensiveIncome": {
     "basicDeductionAnnual": 60000,
     "brackets": [

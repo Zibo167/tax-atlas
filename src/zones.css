@@ -101,7 +101,9 @@
   .zone-card h2{font-size:21px}
   .zone-card p{font-size:13px;margin:4px 0 8px}
   .task-links,.zone-more{gap:8px 12px}
-  .task-links a,.zone-more a{font-size:13px}
+  .task-links a,.zone-more a,.topic-task,.dual-topics a{
+    display:inline-flex;align-items:center;min-height:42px;padding:3px 4px;font-size:14px
+  }
   .zone-card small{font-size:12px}
   .zone-top h1{font-size:34px}
   .zone-top{margin-bottom:22px}

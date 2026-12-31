@@ -1,3 +1,5 @@
+import { readImport } from './safeData'
+import { releaseLabel } from './releaseInfo'
 import { useRef, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowUpRight, Download, FilePlus2, Plus, Save, Trash2, Upload, X } from 'lucide-react'
@@ -16,20 +18,9 @@ function newEntry(): Entry {
   }
 }
 
-function issueUrl(entry: Entry) {
-  const original = officialById.get(entry.id)
-  const kind = original ? '纠错' : '投稿'
-  const body = [
-    '## ' + kind + ' · ' + entry.id,
-    entry.tier + ' / ' + entry.jurisdiction + ' / ' + entry.taxType,
-    original ? '## 现有摘要\n' + original.summary : '',
-    '## 建议内容\n' + entry.summary,
-    '## 依据\n' + entry.docNumber,
-    ...sources.filter(s => entry.sourceIds.includes(s.id)).map(s => '- ' + s.url),
-    '## 适用时间\n' + entry.effectiveFrom + ' 至 ' + (entry.effectiveTo || '长期'),
-    '## 变更理由与核验说明\n请补充具体修改位置及原文依据，移除个人财务信息。',
-  ].filter(Boolean).join('\n\n')
-  const params = new URLSearchParams({ title: '[' + kind + '] ' + entry.title, body })
+function issueUrl(entry:Entry) {
+  const kind=officialById.has(entry.id)?'纠错':'投稿'
+  const params=new URLSearchParams({title:'['+kind+'] ',body:'请填写脱敏后的修改建议与公开原文依据，勿附个人税号或财务信息。'})
   return 'https://github.com/Zibo167/tax-atlas/issues/new?' + params
 }
 
@@ -190,7 +181,7 @@ function EntryForm({ initial, onSelect }: { initial?: Entry; onSelect: (id: stri
       <a className="btn" rel="noopener noreferrer" target="_blank" href={issueUrl(entry)}>
         生成 GitHub Issue <ArrowUpRight size={15} /></a>
     </div>
-    <p className="ps-muted">打开 GitHub 会将词条摘要和依据带入提案模板，需在新窗口自行确认提交。请勿填写个人财务信息。</p>
+    <p className="ps-muted">打开 GitHub 仅带入空白提案模板。请勿将真实个人敏感税号或财务隐私写入可分享链接。</p>
   </form>
 }
 
@@ -206,15 +197,21 @@ export function KnowledgeEditor() {
   function onSelect(id: string) {
     setParams(id ? { tab: 'knowledge', entry: id } : { tab: 'knowledge', new: '1' })
   }
+  const selection = useRef(0)
   async function readFile(file: File) {
+    const request=++selection.current
     setError('')
     setIncoming([])
     setMessage('')
-    try { setIncoming(parseEntries(await file.text())) }
-    catch (err) { setError((err as Error).message) }
+    try {
+      const text=await readImport(file)
+      if (request===selection.current) setIncoming(parseEntries(text))
+    } catch (err) {
+      if (request===selection.current) setError((err as Error).message)
+    }
   }
   function merge() {
-    saveEntries(incoming)
+    try { saveEntries(incoming) } catch (err) { setError((err as Error).message); return }
     setRevision(v => v + 1)
     setMessage('已合并 ' + incoming.length + ' 条记录')
     onSelect(incoming[0].id)
@@ -232,12 +229,13 @@ export function KnowledgeEditor() {
           e.target.value = ''
         }} />
         <button className="btn" onClick={() => fileInput.current?.click()}><Upload size={15} />导入</button>
-        <button className="btn" onClick={() => downloadFile('taxatlas.json', JSON.stringify({ entries }, null, 2))}>
+        <button className="btn" onClick={() => downloadFile('taxatlas.json', JSON.stringify({ entries, releaseLabel }, null, 2))}>
           <Download size={15} />整库 JSON</button>
         <button className="btn" onClick={() => downloadFile('taxatlas.md', toMarkdown(entries))}>
           <Download size={15} />整库 Markdown</button>
       </div>
     </div>
+    <p className="ps-muted ps-pad">导入上限 2 MiB。JSON 与 Markdown 是可还原的完整本地备份，包含原始草稿，请勿公开分享。</p>
     <div className="ps-chooser">
       <select aria-label="选择要编辑的词条" value={selected?.id ?? ''} onChange={e => onSelect(e.target.value)}>
         <option value="">新词条</option>

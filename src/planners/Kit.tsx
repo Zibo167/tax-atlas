@@ -2,12 +2,14 @@ import { useContext, useState, type ReactNode } from 'react'
 import { ShieldCheck, SlidersHorizontal } from 'lucide-react'
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
+import { SimulationNotice } from './usePlannerDraft'
 import { Currency, money } from './format'
 type Rows = [string,ReactNode][]
 
 export function Planner({presets,inputs,metrics,basis,warning,children}:{
   presets: ReactNode,inputs: ReactNode,metrics:Rows,basis: ReactNode,warning: ReactNode,children:ReactNode
 }) {
+  const notice = useContext(SimulationNotice)
   return <>
     <div className="presets flex flex-wrap items-center gap-2"><span>典型场景</span>{presets}</div>
     <div className="tool-layout">
@@ -16,6 +18,7 @@ export function Planner({presets,inputs,metrics,basis,warning,children}:{
         {inputs}
       </section>
       <section className="tool-results">
+        {notice && <strong className="rule-alert">{notice}</strong>}
         {metrics.length > 0 && <dl className="metrics surface" aria-live="polite">
           {metrics.map(([label,value],i)=><div key={i}><dt>{label}</dt><dd>{value}</dd></div>)}
         </dl>}
@@ -24,6 +27,7 @@ export function Planner({presets,inputs,metrics,basis,warning,children}:{
     </div>
     <aside className="surface tool-compliance">
       <h3 className="flex items-center gap-2"><ShieldCheck size={19}/> 合规防坑盾与法条依据</h3>
+      {notice && <strong>{notice}</strong>}
       <div>{basis}</div><div className="redline">{warning}</div>
     </aside>
   </>

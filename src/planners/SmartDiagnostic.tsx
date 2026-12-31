@@ -1,3 +1,4 @@
+import { draftLabel } from '../engines/ruleResolver'
 import { usePlannerDraft } from './usePlannerDraft'
 import { isInput } from './smartInputValidation'
 import { useMemo, useState } from 'react'
@@ -9,7 +10,7 @@ import { smartDiagnostic, type SmartAssessment, type SmartDiagnosticInput } from
 import { money, pct } from './format'
 import { smartPresets } from './smartPresets'
 import { SmartInputs } from './SmartInputs'
-import { businessVatSummary, comparisonSummary, cashBasis, effect, fmt, risks, tiers, type SmartReport as Report } from './smartReport'
+import { houseSummary, businessVatSummary, comparisonSummary, cashBasis, effect, fmt, risks, tiers, type SmartReport as Report } from './smartReport'
 import { ReportFooter, ReportHeader, ReportTable, ReportTools } from './SmartReportTools'
 import './smart.css'
 import './smartReport.css'
@@ -24,13 +25,13 @@ function Summary({ r }: { r: SmartAssessment }) {
     <div className="smart-banner">
       <h3>{tiers[r.tier]}<span>{r.priority === 'net' ? '现金优先' : '最低税负'} {best.id} · {best.name}</span></h3>
       <p>{r.household > r.gross ? '家庭' : '个人'}综合税率{saving > 0
-        ? <>从 {pct(baseline.rate)} 降至 {pct(best.rate)}，全年预计节省 {fmt(saving)}。</>
+        ? <>从 {pct(baseline.rate)} 降至 {pct(best.rate)}，较未优化参照 A 减税 {fmt(saving)}。</>
         : <>为 {pct(best.rate)}，按当前优先项排序。</>}</p>
       <div className="smart-tier" aria-hidden="true">{Object.keys(tiers).map((key, i, keys) =>
         <i key={key} data-active={i <= keys.indexOf(r.tier)}/>)}</div>
     </div>
     <dl className="metrics">
-      <div><dt>现状税负</dt><dd>{fmt(baseline.tax)}</dd></div>
+      <div><dt>未优化参照 A 税负</dt><dd>{fmt(baseline.tax)}</dd></div>
       <div><dt>方案税负</dt><dd>{fmt(best.tax)}</dd></div>
       <div><dt>{saving < 0 ? '税负增加' : '预计合法节税'}</dt><dd>{fmt(Math.abs(saving))}</dd></div>
       <div><dt>{rateDrop < 0 ? '综合税率升幅' : '综合税率降幅'}</dt><dd>{pct(Math.abs(rateDrop)).slice(0, -1)}<small> 个百分点</small></dd></div>
@@ -65,7 +66,7 @@ function Comparison({ r, rules }: SummaryProps) {
   const vat = rules.smallScaleVat
   const cit = rules.smallLowProfitEnterprise
   return <section className="surface tool-chart smart-chart">
-    <div className="smart-heading"><h3>四方案对比</h3><span>人民币 · 元 / 年</span></div>
+    <div className="smart-heading"><h3>四方案对比{rules.simulationMode === 'assume_extension' && ' · ' + draftLabel}</h3><span>人民币 · 元 / 年</span></div>
     <ReportTable r={r}/>
     <div className="smart-plot">
       <div className="smart-names"><h4>方案</h4>
@@ -76,7 +77,7 @@ function Comparison({ r, rules }: SummaryProps) {
       <Measure r={r} metric="tax"/><Measure r={r} metric="net"/>
     </div>
     {r.companyReason && <p className="smart-ineligible">{r.soleReason ? 'C / D ' : 'D '}{r.companyReason}</p>}
-    {best.net < r.baseline.net && <p className="smart-cash">缴存、保费或维护费会占用现金。最低税负方案比现状少 {fmt(r.baseline.net - best.net)} 可支配现金。</p>}
+    {best.net < r.baseline.net && <p className="smart-cash">缴存、保费或维护费会占用现金。最低税负方案比未优化参照 A 少 {fmt(r.baseline.net - best.net)} 可支配现金。</p>}
     {best.maintenance > 0 && best.maintenance > r.optimized.tax - best.tax && <p className="smart-ineligible">与 B 相比，节税额不足以覆盖年维护费，不建议仅为节税改变经营身份。</p>}
     {r.tier === 'low' && personal.marginalRate <= rules.personalPension.withdrawalTaxRate &&
       <p className="smart-ineligible">个人养老金没有净税收收益，建议优先核对专项附加扣除。</p>}
@@ -86,7 +87,7 @@ function Comparison({ r, rules }: SummaryProps) {
       </button>
       <div id="smart-tax-details">
         <h4 className="report-print">税额明细与现金流口径</h4>
-        <p><strong>A · 现状基线</strong>　工资与奖金合并，劳务收入按 {pct(1 - rules.laborRemunerationPrepayment.percentDeductionRate)} 并入。本人应纳税所得额 {fmt(r.taxable)}。</p>
+        <p><strong>A · 未优化假设参照</strong>　工资与奖金合并，劳务收入按 {pct(1 - rules.laborRemunerationPrepayment.percentDeductionRate)} 并入。本人应纳税所得额 {fmt(r.taxable)}。</p>
         <p><strong>B · 个人法定抵扣</strong>　专项附加扣除 {fmt(r.deductions.special)}，其中配偶申报 {fmt(personal.deductionB)}。
           本人综合所得税 {fmt(personal.salaryTax)}，奖金税 {fmt(personal.separateTax)}，配偶个税 {fmt(personal.spouseTax)}。新增缴存及保费 {fmt(personal.extraPayments)}。</p>
         {sole && <p><strong>C · 个体户组合</strong>　经营应税所得 {fmt(sole.taxable)}，经营个税 {fmt(sole.iit)}，已减免 {fmt(sole.relief)}。工资及奖金税 {fmt(sole.personal.salaryTax + sole.personal.separateTax)}，配偶个税 {fmt(sole.personal.spouseTax)}。</p>}
@@ -105,8 +106,8 @@ function Comparison({ r, rules }: SummaryProps) {
 
 function Playbook({ r }: { r: Report }) {
   return <section className="smart-book">
-    <div className="smart-heading"><h3>可执行筹划清单</h3><span>按年节税额排序</span></div>
-    <p>个人项目按单项调整前后比较。{r.sole && '经营方案与 B 比较。'}{r.company && '车与办公支出单列 D 内的节税额。'}各项金额不可相加。</p>
+    <div className="smart-heading"><h3>可执行筹划清单</h3><span>按测算差额排序</span></div>
+    <p>个人项目按单项调整前后比较。{r.sole && '经营方案与 B 比较。'}{r.company && '车与办公支出单列 D 内的节税额。'}养老金标题金额已减未来领取税。各项金额不可相加。</p>
     <ol className="surface">
       {r.playbook.map(item => <li key={item.id} data-risk={item.risk}>
         <div className="smart-action">
@@ -114,6 +115,7 @@ function Playbook({ r }: { r: Report }) {
           <strong data-loss={item.saving < 0}>{item.saving ? effect(item.saving) : item.risk === 'redline' ? '禁止' : '¥0'}</strong>
         </div>
         <p>{item.condition}</p>
+        <p className="small">{item.dimensions}</p>
         <div className="smart-basis"><span>{risks[item.risk]}</span>{item.citation}
           {item.id === 'redline' && <Link className="smart-auto underline" to={article}>查看车房筹划案例</Link>}
         </div>
@@ -132,7 +134,7 @@ function LedgerTable({ heading, rows }: { heading: [string, string, string], row
 }
 
 function HouseStress({ house, rules }: { house: NonNullable<SmartAssessment['house']>, rules: CnRules }) {
-  const { personal: p, company: c, difference: diff } = house
+  const { personal: p, company: c, stressDifference: diff } = house
   const s = rules.smartPlanning
   return <div className="smart-house">
     <h4>{house.years} 年持有与退出压力测试</h4>
@@ -140,20 +142,21 @@ function HouseStress({ house, rules }: { house: NonNullable<SmartAssessment['hou
     <LedgerTable heading={['全周期税费', '个人购房', '公司购房']} rows={[
       ['买入契税', p.deedTax, c.deedTax],
       ['持有房产税', p.propertyTax, c.propertyTax],
-      ['折旧抵减企税', 0, -c.depreciationSaving],
+      ['已计折旧税盾', 0, -(c.realizedShield??0)],
       ['土地增值税', 0, c.landValueTax],
       ['增值税及附加', p.vat, c.vatSurtax],
       ['转让所得税', p.iit, c.cit],
       ['分红个税', 0, c.dividendTax],
-      ['全周期合计', p.total, c.total],
+      ['全周期合计', p.total, house.stressTotal],
     ]}/>
     <div className={'smart-verdict ' + (diff > 0 ? 'more' : '')}>
       {diff > 0 ? <ArrowUpRight size={18}/> : <ArrowDownRight size={18}/>}
-      公司购房比个人购房{diff > 0 ? '多缴' : '少缴'} {money(Math.abs(diff))}
+      压力情景下公司购房比个人购房{diff > 0 ? '多缴' : '少缴'} {money(Math.abs(diff))}
     </div>
     <p>个人与公司契税按 {pct(p.deedRate)}、{pct(s.companyHouseDeedRate)}。公司房产原值扣减 {pct(s.companyHousePropertyTaxDiscount)} 后按 {pct(s.companyHousePropertyTaxRate)} 计税，年缴 {fmt(c.annualPropertyTax)}。
-      按 {s.companyHouseDepreciationYears} 年折旧，假设可按 {pct(house.citRate)} 足额抵税。</p>
-    <p>以购价近似土增税扣除基数，四级累进。差额增值税及附加按 {pct(s.companyHouseSellVatSurtaxRate)} 做压力假设。按账面净值计算退出收益，单独按 {pct(c.exitCitRate)} 计企税后全额分红。未计融资成本和地区差异，申报以当地核定为准。</p>
+      账面按 {s.companyHouseDepreciationYears} 年折旧，差额增值税及附加按 {pct(s.companyHouseSellVatSurtaxRate)} 估算。
+      小微门槛 {money(rules.smallLowProfitEnterprise.taxableIncomeCap)}，其他资格需另核。</p>
+    {houseSummary(house).map(line=><p key={line}>{line}</p>)}
   </div>
 }
 
@@ -197,6 +200,7 @@ export function SmartDiagnostic({ rules, draft = false }: { rules: CnRules, draf
   const summary = comparisonSummary(r, rules)
   const expanded = input.hasIndependentBusiness || r.tier === 'high' || r.tier === 'ultra'
   return <div className="smart">
+    {r.notices.map(line => <p key={line} className="rule-alert">{line}</p>)}
     <ReportHeader input={input} rules={rules} draft={draft}/>
     <section className="surface cash-overview" aria-label="税负与现金变化">
       <div className="smart-heading">
@@ -206,6 +210,10 @@ export function SmartDiagnostic({ rules, draft = false }: { rules: CnRules, draf
           <button aria-pressed={priority === 'net'} onClick={() => setPriority('net')}>可支配现金优先</button>
         </div>
       </div>
+      <p>{summary.references[0]}</p>
+      {r.actual && <section className="actual-baseline" aria-label="真实当前假设基线" aria-live="polite">
+        <strong>{summary.references[1]}</strong><p>{summary.references[2]}</p>
+      </section>}
       <div className="cash-pair" aria-live="polite">
         {summary.metrics.map(m => <div key={m.title}><strong>{m.title}</strong><span>{m.values}</span></div>)}
       </div>

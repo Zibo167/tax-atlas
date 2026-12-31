@@ -1,3 +1,5 @@
+import { parseSafeJson } from '../safeData'
+import { draftLabel } from '../engines/ruleResolver'
 import { useMemo, useState } from 'react'
 import { BookmarkPlus } from 'lucide-react'
 import type { CnRules } from '../data'
@@ -12,22 +14,27 @@ type Slots = (Input | null)[]
 type Props = { input: Input, rules: CnRules, onRestore: (input: Input) => void }
 
 
-function readSlots(): Slots {
+function readSlots() {
   try {
-    const saved: unknown = JSON.parse(window.sessionStorage.getItem(storageKey) ?? '[]')
-    if (Array.isArray(saved)) return Array.from({ length: limit }, (_, i) => isInput(saved[i]) ? saved[i] : null)
+    const saved: unknown = parseSafeJson(window.sessionStorage.getItem(storageKey) ?? '[]')
+    if (Array.isArray(saved)) return {
+      slots:Array.from({ length:limit },(_,i):Input|null=>isInput(saved[i])?saved[i]:null),
+      blocked:saved.length>limit || saved.some(value=>value!==null && !isInput(value)),
+    }
   } catch { /* Invalid or blocked session storage. */ }
-  return Array(limit).fill(null)
+  return {slots:Array<null>(limit).fill(null),blocked:true}
 }
 
 export function SmartSnapshots({ input, rules, onRestore }: Props) {
-  const [slots, setSlots] = useState(readSlots)
-  const [memoryOnly, setMemoryOnly] = useState(false)
+  const [initial]=useState(readSlots)
+  const [slots, setSlots] = useState<Slots>(initial.slots)
+  const [memoryOnly, setMemoryOnly] = useState(initial.blocked)
   // Reprice all saved assumptions under the same active rules, including Policy Studio edits.
   const pins = useMemo(() => slots.flatMap((values, index) => values
     ? [{ id: index + 1, values, report: smartDiagnostic(values, rules) }] : []), [slots, rules])
   function save(next: Slots) {
     setSlots(next)
+    if (initial.blocked) return
     try {
       if (next.some(Boolean)) window.sessionStorage.setItem(storageKey, JSON.stringify(next))
       else window.sessionStorage.removeItem(storageKey)
@@ -46,6 +53,9 @@ export function SmartSnapshots({ input, rules, onRestore }: Props) {
     ['住房扣除', p => housingLabels[p.values.housingMode]],
     ['年住房支出', p => fmt(p.values.monthlyHousingSpend * 12)],
   ]
+  if (pins.some(p=>p.report.actual)) rows.push(
+    ["真实基线 A' 税负", p=>p.report.actual?fmt(p.report.actual.tax):'未填'],
+    ["B 相对 A' 新增减税", p=>p.report.actual?fmt(p.report.actual.savingVsB):'未填'])
   if (pins.some(p => p.report.house)) rows.push(['模拟购房价', p => p.report.house ? fmt(p.report.house.price) : '—'])
   rows.push(
     ['现状税负', p => fmt(p.report.baseline.tax)],
@@ -71,10 +81,11 @@ export function SmartSnapshots({ input, rules, onRestore }: Props) {
     </div>}
     {pins.length >= 2 && <section className="snapshot-panel">
       <div className="snapshot-heading">
-        <h3 id="snapshot-comparison">我的自定义方案对比表</h3>
+        <h3 id="snapshot-comparison">我的自定义方案对比表{rules.simulationMode === 'assume_extension' && ' · ' + draftLabel}</h3>
         <button type="button" onClick={() => save(Array(limit).fill(null))}>清空快照</button>
       </div>
       <div className="snapshot-scroll">
+        <p>表内“现状税负”指未优化假设参照 A，预计节税仅与 A 比较，实际已报情况见原方案 A'。</p>
         <table aria-labelledby="snapshot-comparison">
           <thead><tr><th scope="col">人民币元</th>
             {pins.map(pin => <th scope="col" key={pin.id}>快照 {pin.id}</th>)}

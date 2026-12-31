@@ -16,6 +16,7 @@ export function reviewedFor(year: string, key: string, directory = ownerRules) {
   const end = key==='fundOld' ? '2026-09-19' : year+'-12-31'
   return year === String(config.taxYear) && !!s && s.id===rule?.sourceId && s.linkType === 'direct' &&
     !!s.linkCheckedAt && !!s.contentReviewedAt && !!s.clause && s.linkStatus === 'opened' &&
+    (!rule.contentReviewedAt || s.contentReviewedAt >= rule.contentReviewedAt) &&
     (!s.effectiveFrom || s.effectiveFrom <= start) &&
     (!s.effectiveTo || s.effectiveTo >= end)
 }

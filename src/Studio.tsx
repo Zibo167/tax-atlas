@@ -1,3 +1,8 @@
+import EvidenceOverview from './EvidenceOverview'
+import RuleControls from './RuleControls'
+import { radarPolicies } from './engines/ruleResolver'
+import { annualSources, ruleBase } from './studioModel'
+import { currentRelease, releaseLabel, releases } from './releaseInfo'
 import { PolicyList } from './PolicyList'
 import { linkLabels, validity } from './policy'
 import { matchSources } from './libraryIndex'
@@ -80,7 +85,15 @@ const names: Record<string, string> = {
   vatLegacyLevyRate: '2025 年增值税征收率（对照）', iitNetGainRate: '差额个税税率',
   typicalAssessedRate: '核定税率参考', upperAssessedRate: '核定税率上沿',
   onlyResidenceExemptYears: '免个税持有年数', fiveYearOnlyResidenceExempt: '唯一住房免个税',
-  foreignIncomeIitRate: '境外收入个税税率', single: '单身', mfj: '夫妻合报', hoh: '户主',
+  foreignIncomeIitRate: '境外收入个税税率', single: '单身', mfj: '夫妻合报', hoh: '户主', mfs: '夫妻分别申报',
+  k401Employee: '401(k) 雇员递延上限', k401CatchUp50: '401(k) 年满 50 岁追加', k401SuperCatchUp60To63: '401(k) 60 至 63 岁追加',
+  k401TotalDc: '固定缴款计划合计上限', k401RothCatchUpWages: '强制 Roth 追加工资门槛（上年）',
+  ira: 'IRA 共享限额', iraCatchUp50: 'IRA 年满 50 岁追加', hsaSelf: 'HSA 个人', hsaFamily: 'HSA 家庭', hsaCatchUp55: 'HSA 年满 55 岁追加',
+  rothSingleStart: 'Roth 单身或户主 MAGI 递减起点', rothSingleEnd: 'Roth 单身或户主禁入门槛',
+  rothJointStart: 'Roth 联合申报 MAGI 递减起点', rothJointEnd: 'Roth 联合申报禁入门槛',
+  iraCoveredSingleStart: '有雇主计划 · 单身 IRA 抵扣递减起点', iraCoveredSingleEnd: '有雇主计划 · 单身 IRA 抵扣递减终点',
+  iraCoveredJointStart: '有雇主计划 · 合报 IRA 抵扣递减起点', iraCoveredJointEnd: '有雇主计划 · 合报 IRA 抵扣递减终点',
+  iraMfsCohabitingEnd: '同住分报 IRA 递减终点', rate28ThresholdMfs: '分报 AMT 28% 起点',
   thresholds: '起征点', ordinaryIncomeOffsetCap: '抵减普通所得上限',
   exemption: 'AMT 免税额', phaseoutThreshold: '免税额递减起点', phaseoutRate: '免税额递减率',
   rate26: 'AMT 第一档税率', rate28: 'AMT 第二档税率', rate28Threshold: 'AMT 第二档起点',
@@ -100,8 +113,8 @@ const names: Record<string, string> = {
   nraEstateTaxBrackets: '遗产税',
 }
 
-function label(path: string, region: Region) {
-  if (path.startsWith('expiringPolicies.')) return baseline[region].expiringPolicies[Number(path.split('.')[1])].title
+function label(path: string, region: Region, year: number) {
+  if (path.startsWith('expiringPolicies.')) return ruleBase(region, year).expiringPolicies[Number(path.split('.')[1])].title
   const group = Object.keys(groups).find(g => path.startsWith(g + '.'))!
   return path.slice(group.length + 1).split('.').map(k =>
     /^\d+$/.test(k) ? '第 ' + (Number(k) + 1) + ' 档' : names[k] ?? k,
@@ -111,7 +124,7 @@ function label(path: string, region: Region) {
 function Parameter({ region, path, value, original }: {
   region: Region; path: string; value: Scalar; original: Scalar
 }) {
-  const { editRule } = useData()
+  const { editRule, usYear } = useData()
   const [invalid, setInvalid] = useState<{ text: string; error: string } | null>(null)
   function update(input: string | boolean) {
     try {
@@ -122,7 +135,7 @@ function Parameter({ region, path, value, original }: {
       setInvalid({ text: String(input), error: (err as Error).message })
     }
   }
-  const title = label(path, region)
+  const title = label(path, region, usYear)
   const percent = isFraction(path) || path.startsWith('smartPlanning.landValueTaxBrackets.')
   return <div className={'ps-param' + (original !== value ? ' ps-changed' : '')}>
     <label htmlFor={'ps-' + path}>{title}<code>{path}</code></label>
@@ -146,8 +159,10 @@ function RulesPanel({ region }: { region: Region }) {
   const { cn, us, cnDraft, usDraft, resetRules } = useData()
   const rules = region === 'cn' ? cn : us
   const draft = region === 'cn' ? cnDraft : usDraft
-  const defaults = parameters(baseline[region])
+  const defaults = parameters(ruleBase(region, rules.taxYear))
   const values = parameters(rules)
+  const exported = draft ? { ...rules, draft: true, notice: ruleVersion(region, rules, true),
+    ...(region === 'cn' && { coverage: radarPolicies(cn).map(p => p.resolution) }) } : rules
   const [search, setSearch] = useState('')
   const [resetKey, setResetKey] = useState(0)
   const available = Object.keys(groups).filter(g => Object.keys(values).some(path => path.startsWith(g + '.')))
@@ -157,23 +172,24 @@ function RulesPanel({ region }: { region: Region }) {
   const matching = Object.keys(values).filter(path => {
     if (!query) return path.startsWith(active + '.')
     const group = available.find(g => path.startsWith(g + '.'))!
-    return [path, groups[group], label(path, region)].join(' ').toLowerCase().includes(query)
+    return [path, groups[group], label(path, region, rules.taxYear)].join(' ').toLowerCase().includes(query)
   })
   return <section className="ps-box">
     <div className="ps-toolbar">
       <div className="ps-segment">
         {(['cn', 'us'] as const).map(r => <Link key={r} to={'?tab=rules&region=' + r}
-          aria-current={r === region ? 'page' : undefined}>{baseline[r].id.toUpperCase()}</Link>)}
+          aria-current={r === region ? 'page' : undefined}>{(r === 'cn' ? cn : us).id.toUpperCase()}</Link>)}
       </div>
       <span className={draft ? 'ps-alert' : 'ps-good'}>{draft ? '本地草稿已生效 · 已自定义' : '本站整理版'} · v{rules.version}</span>
       <p className="small rule-changes">{ruleVersion(region,rules,draft)}</p>
       <div className="ps-actions">
         <button className="btn" disabled={!draft} onClick={() => { resetRules(region); setResetKey(k => k + 1) }}>
           <RotateCcw size={15} />恢复本站整理版</button>
-        <button className="btn primary" onClick={() => downloadFile(rules.id + '.json', JSON.stringify(rules, null, 2))}>
+        <button className="btn primary" onClick={() => downloadFile(rules.id + '.json', JSON.stringify({...exported, releaseLabel, draft}, null, 2))}>
           <Download size={15} />导出 JSON</button>
       </div>
     </div>
+    <RuleControls region={region}/>
     <div className="ps-rulebody">
       <aside>
         <label className="ps-search"><Search size={16} /><input type="search" value={search} placeholder="查找参数"
@@ -185,7 +201,7 @@ function RulesPanel({ region }: { region: Region }) {
           }}>
             {groups[key]}<ChevronRight size={15} /></button>)}</div>
       </aside>
-      <div className="ps-fields" key={resetKey}>
+      <div className="ps-fields" key={rules.id + resetKey}>
         <h2>{query ? '匹配参数 · ' + matching.length : groups[active]}</h2>
         <p className="ps-muted">修改即时应用于本机计算器，税率用小数填写。调整档位时自动同步相邻起点和速算扣除数。</p>
         {!query && (active === 'federal.amt' || active === 'federal.equityComp') &&
@@ -207,20 +223,25 @@ function RulesPanel({ region }: { region: Region }) {
 
 function Expiry() {
   const { cn, us } = useData()
-  const policies = [cn, us].flatMap(rules => rules.expiringPolicies.map(p => ({
-    ...p, region: rules.jurisdiction, days: daysLeft(p.effectiveTo),
-  }))).sort((a, b) => a.days - b.days)
+  const policies = [
+    ...radarPolicies(cn).map(p => ({ ...p, region: cn.jurisdiction, days: daysLeft(p.effectiveTo) })),
+    ...us.expiringPolicies.map(p => ({ ...p, region: us.jurisdiction, days: daysLeft(p.effectiveTo),
+      resolution: null, localTo: p.effectiveTo })),
+  ].sort((a, b) => a.days - b.days)
   return <section className="ps-box ps-list">
     <div className="ps-toolbar"><h2>政策到期雷达</h2><p className="ps-muted">距到期日不足 90 天或需要年度复核时提醒</p></div>
     <h3 className="ps-pad">个人所得税 · 分项法定期限</h3>
     <PolicyList />
+    <RuleControls region="cn"/><RuleControls region="us"/>
     <h3 className="ps-pad">测算参数提醒 · 自定义日期不改变法定期限</h3>
     {policies.map(p => <article key={p.id}>
       <div className={p.days < 0 ? 'ps-danger' : p.days < 90 || p.region === us.jurisdiction ? 'ps-alert' : 'ps-good'}>
         <strong>{p.days < 0 ? '已过期' : p.days === 0 ? '今日到期' : '剩 ' + p.days + ' 天'}</strong>
         <code>{p.effectiveTo}</code>
       </div>
-      <div><h3>{p.title}</h3><p>{p.impact}</p>{p.id === 'exp-cn-smallvat'
+      <div><h3>{p.title}</h3><p>{p.impact}</p>
+        {p.resolution && <p>{cn.taxYear} 年 · {p.resolution.reason} 官方截止 {p.resolution.officialTo}
+          {p.localTo !== p.resolution.officialTo && ' · 本地设定 ' + p.localTo}</p>}{p.id === 'exp-cn-smallvat'
         ? <a className="underline" href={cn.smallScaleVat.transitionUrl} target="_blank" rel="noreferrer">{p.docNumber}</a>
         : <code>{p.docNumber}</code>}</div>
       <span>{p.region} · {p.region === us.jurisdiction ? '年度复核' : '阶段优惠'}</span>
@@ -233,6 +254,8 @@ function Sources() {
   const source = params.get('source')
   const [term, setTerm] = useState('')
   const [kind, setKind] = useState('')
+  const extra = annualSources.filter(s => (!source || source === s.id) && (!kind || kind === s.linkType)
+    && [s.id,s.title,s.docNumber,s.authority,s.clause,s.auditNote].join(' ').toLowerCase().includes(term.trim().toLowerCase()))
   const matches = matchSources(term).filter(s => !source || s.id === source)
   const found = matches.filter(s => !kind || s.linkType === kind)
   return <section className="ps-box ps-list">
@@ -261,7 +284,15 @@ function Sources() {
       <span>链接 {s.linkCheckedAt} · {s.linkStatus === 'opened' ? '已打开' : '未确认'}<br/>
         内容复核 {s.contentReviewedAt || '待复核'}</span>
     </article>)}
-    {!found.length && <p className="ps-pad">未找到匹配的来源</p>}
+    {extra.length > 0 && <section className="ps-pad">
+      <h3>年度补充依据 · {extra.length}</h3>
+      {extra.map(s => <div key={s.id} className="rule-controls">
+        <a className="underline" target="_blank" rel="noreferrer" href={s.url}>{s.docNumber} · {s.title}</a>
+        <span>{s.id} · {s.clause} · {validity(s)} · {s.auditNote}</span>
+        <small>链接 {s.linkCheckedAt} · 内容复核 {s.contentReviewedAt || '待复核'}</small>
+      </div>)}
+    </section>}
+    {!found.length && !extra.length && <p className="ps-pad">未找到匹配的来源</p>}
   </section>
 }
 
@@ -283,15 +314,22 @@ export default function Studio() {
         <Link to="/library">{entries.length} 篇词条</Link>
         {' · '}<Link to="/library?mode=tables">{tableEntries(entries).length} 张速查表</Link>
         {' · '}<Link to="?tab=sources">{sources.length} 条官方来源</Link>
+        {' · '}<Link to="?tab=sources">{annualSources.length} 条年度补充依据</Link>
         {' · '}<Link to="/planners">{plannerCount} 个计算器</Link>
       </p>
     </div>
+    <p className="ps-muted">{releaseLabel} · 计算器预设为示例数据</p>
+    <EvidenceOverview/>
     {storageError && <p role="alert">{storageError}</p>}
     {tab === 'rules' && <RulesPanel key={region} region={region} />}
     {tab === 'expiry' && <Expiry />}
     {tab === 'knowledge' && <KnowledgeEditor />}
     {tab === 'sources' && <Sources key={params.get('source')} />}
-    {tab === 'changelog' && comparisons.changelog.map(change => <article key={change.version} className="ps-box ps-log ps-pad">
+    {tab === 'changelog' && <article className="ps-box ps-pad">
+      <h2>{currentRelease.version}</h2><code>当前发布 · {currentRelease.jurisdictions.join(' / ')}</code>
+      <ul>{currentRelease.highlights.map(item=><li key={item}>{item}</li>)}</ul>
+    </article>}
+    {tab === 'changelog' && [...releases,...comparisons.changelog].map(change => <article key={change.version} className="ps-box ps-log ps-pad">
       <h2>{change.version}</h2><code>{change.jurisdictions.join(' / ')}</code>
       <ul>{change.highlights.map(item => <li key={item}>{item}</li>)}</ul>
     </article>)}

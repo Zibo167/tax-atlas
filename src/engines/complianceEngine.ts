@@ -1,3 +1,4 @@
+import { releaseInfo } from '../releaseInfo'
 import registry from '../../data/compliance/risk-rules.json'
 
 export const disclaimerHeading = '重要免责声明（仅供参考）'
@@ -46,21 +47,33 @@ export type Jurisdiction = typeof jurisdictions[number]['id']
 export type Region = 'CN' | 'US' | 'EU'
 export const regionLabels = {CN:'中国内地', US:'美国联邦与 7 重点州', EU:'欧洲重点四国'}
 const defaults: Record<Region, Jurisdiction> = {CN:'CN-MAINLAND', US:'US-CA', EU:'EU-UK'}
-export const defaultDate = '2026-12-29'
+export function localDate(now=new Date()) {
+  return [String(now.getFullYear()),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-')
+}
+export const defaultDate = localDate()
+export const reviewLabels = { unknown:'事实未确认', applies:'确认适用', excluded:'不适用', evidenced:'已核凭证', todo:'待处理' }
+export type ReviewState = keyof typeof reviewLabels
+export const siteRoles = { registered:'注册地', operating:'实际经营地', residence:'税务居民地' } as const
+export type SiteRole = keyof typeof siteRoles
+export const roleKeys = Object.keys(siteRoles) as SiteRole[]
+export const reviewKeys = Object.keys(reviewLabels) as ReviewState[]
 export const severityOrder = ['critical','high','moderate','low'] as const
 export type Severity = typeof severityOrder[number]
 export const levels = {
   critical: {light:'红灯', label:'重大法律 / 涉刑红线'},
   high: {light:'橙灯', label:'补税与行政罚则高风险'},
   moderate: {light:'黄灯', label:'政策临界 / 申报提醒'},
-  low: {light:'绿灯', label:'常规法定合规基线'},
+  low: {light:'常规义务', label:'逐项核查'},
 }
 export interface ComplianceInput {
   identity: Identity
   jurisdiction: Jurisdiction
-  taxYear: number
+  taxYear?: number
   assessmentDate?: string
   scenarios?: readonly string[]
+  negative?: readonly string[]
+  sites?: Partial<Record<SiteRole,Jurisdiction>>
+  reviews?: Record<string,ReviewState>
 }
 export type AssessmentScope = Required<ComplianceInput>
 export interface Scenario { id: string; label: string }
@@ -99,6 +112,10 @@ export interface ComplianceAssessment {
   findings: RiskFinding[]
   mandatoryDisclaimer: string
   version: string
+  coverage: string
+  negativeLabels: string[]
+  unanswered: number
+  progress: Record<ReviewState,number>
 }
 
 // JSON import widens literal strings. The rule audit tests exercise the complete catalog.
@@ -116,24 +133,33 @@ export function validDate(date: string | undefined): date is string {
   const stamp = Date.parse(date)
   return Number.isFinite(stamp) && new Date(stamp).toISOString().startsWith(date)
 }
-export function dateForYear(year: number, current = defaultDate) {
+export function dateForYear(year: number, current = localDate()) {
   const next = String(year) + current.slice(4)
   if (validDate(next)) return next
   // A leap day retains its month when switching to a common year.
   const feb28 = year + '-02-28'
-  return validDate(feb28) ? feb28 : defaultDate
+  return validDate(feb28) ? feb28 : localDate()
+}
+
+export function siteSummary(input:AssessmentScope) {
+  return roleKeys.map(k=>siteRoles[k]+' '+(jurisdictions.find(j=>j.id===input.sites[k])?.label ?? '未填')).join(' · ')
+}
+
+export function coverageNotice({assessmentDate,taxYear}:AssessmentScope) {
+  const crossYear = taxYear!==Number(assessmentDate.slice(0,4))
+    ? '所属年度与评估基准日跨年。以下按评估基准日筛查，所属年度义务请分期核对。' : ''
+  if (assessmentDate<'2025-01-01' || assessmentDate>releaseInfo.reviewed || taxYear<2025 || taxYear>2026)
+    return '来源覆盖缺口 · 当前合规清单重点覆盖 2025–2026。历史期间或未来生效事项仅列已有条文与风险线索，未覆盖部分须按当地当期原文复核，不可据此确认合规。'+crossYear
+  return crossYear
 }
 
 function applies(rule: RiskRule, input: AssessmentScope) {
-  const {identity, jurisdiction, assessmentDate} = input
-  const origin = regionOf(identity)
-  const destination = regionOf(jurisdiction)
-  const matchesRegion = rule.region.includes('-')
-    ? rule.region === [origin, destination].sort().join('-')
-    : rule.region === origin || rule.region === destination
-  return matchesRegion &&
+  const {identity,assessmentDate} = input
+  const places=[input.jurisdiction,...Object.values(input.sites)]
+  const regions=new Set([regionOf(identity),...places.map(regionOf)])
+  return rule.region.split('-').every(r=>regions.has(r as Region)) &&
     (!rule.identities || rule.identities.includes(identity)) &&
-    (!rule.jurisdictions || rule.jurisdictions.includes(jurisdiction)) &&
+    (!rule.jurisdictions || places.some(place=>rule.jurisdictions!.includes(place))) &&
     (!rule.from || assessmentDate >= rule.from) && (!rule.until || assessmentDate <= rule.until)
 }
 
@@ -146,18 +172,43 @@ export function availableScenarios(input: AssessmentScope): Scenario[] {
 }
 
 export function normalizeInput(input: ComplianceInput): AssessmentScope {
-  const assessmentDate = validDate(input.assessmentDate) ? input.assessmentDate : dateForYear(input.taxYear)
-  const scope = {...input, assessmentDate, taxYear:Number(assessmentDate.slice(0,4)), scenarios:input.scenarios ?? []}
-  // Inactive, unknown and duplicate choices never affect an evaluation or its report.
-  const scenarios = availableScenarios(scope).filter(s => scope.scenarios.includes(s.id)).map(s => s.id)
-  return {...scope, scenarios}
+  const year = input.taxYear
+  const validYear = year !== undefined && Number.isInteger(year) && year >= 1000 && year <= 9999
+  // A year-only request keeps the local month and day within the requested year.
+  const assessmentDate = validDate(input.assessmentDate) ? input.assessmentDate
+    : validYear ? dateForYear(year) : localDate()
+  const taxYear = validYear ? year : Number(assessmentDate.slice(0,4))
+  const sites:AssessmentScope['sites']={}
+  for (const key of roleKeys) {
+    const id=input.sites?.[key]
+    if (id && jurisdictions.some(j=>j.id===id)) sites[key]=id
+  }
+  const scope:AssessmentScope={identity:input.identity,jurisdiction:input.jurisdiction,assessmentDate,taxYear,
+    sites,scenarios:[],negative:[],reviews:{}}
+  const options=availableScenarios(scope)
+  scope.scenarios=options.filter(s=>input.scenarios?.includes(s.id)).map(s=>s.id)
+  scope.negative=options.filter(s=>!scope.scenarios.includes(s.id) && input.negative?.includes(s.id)).map(s=>s.id)
+  for (const rule of riskRules) {
+    const state=input.reviews?.[rule.id]
+    if (state && Object.hasOwn(reviewLabels,state) && applies(rule,scope) &&
+        (!rule.scenario || scope.scenarios.includes(rule.scenario.id))) scope.reviews[rule.id]=state
+  }
+  return scope
+}
+
+export function progressSummary(report:ComplianceAssessment) {
+  return reviewKeys.map(key=>reviewLabels[key]+' '+report.progress[key]+' 项').join(' · ')
 }
 
 export function assessCompliance(input: ComplianceInput): ComplianceAssessment {
   const scope = normalizeInput(input)
   const identity = identities.find(i => i.id === scope.identity)!
   const jurisdiction = jurisdictions.find(j => j.id === scope.jurisdiction)!
-  const scopeLabel = [identity.label, jurisdiction.label, scope.assessmentDate].join(' · ')
+  const scopeLabel = [identity.label, jurisdiction.label, '所属年度 '+scope.taxYear,
+    '评估基准日 '+scope.assessmentDate, '资料验证截止日 '+releaseInfo.reviewed, siteSummary(scope)].join(' · ')
+  const options=availableScenarios(scope)
+  const negativeLabels=options.filter(o=>scope.negative.includes(o.id)).map(o=>o.label)
+  const progress={unknown:0,applies:0,excluded:0,evidenced:0,todo:0}
   const counts = {critical:0, high:0, moderate:0, low:0}
   const findings: RiskFinding[] = []
   const timeWindowAlerts: RiskFinding[] = []
@@ -170,6 +221,7 @@ export function assessCompliance(input: ComplianceInput): ComplianceAssessment {
     }
     const finding = {...rule, whyItApplies:scopeLabel + '。' + rule.whyItApplies}
     findings.push(finding)
+    progress[scope.reviews[rule.id] ?? 'unknown']++
     if (rule.kind === 'time') timeWindowAlerts.push(finding)
     counts[rule.severity]++
   }
@@ -183,6 +235,8 @@ export function assessCompliance(input: ComplianceInput): ComplianceAssessment {
   const verdictSummary = (scenarioLabels.size ? '已结合所选 ' + scenarioLabels.size + ' 项行为核对法定义务。'
     : '未选择行为，仅检查身份、所在地和时间对应的法定义务。') + priority + '评级不认定违法事实，实务须经专业人士独立判断。'
   return {
+    coverage:coverageNotice(scope),negativeLabels,progress,
+    unanswered:options.length-scope.scenarios.length-negativeLabels.length,
     input:scope, scopeLabel, scenarioLabels:[...scenarioLabels], overallLevel, hasLegalRisk,
     verdictHeadline, verdictSummary, counts, timeWindowAlerts, findings, mandatoryDisclaimer, version:registry.version,
   }

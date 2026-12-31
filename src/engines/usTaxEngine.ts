@@ -1,3 +1,5 @@
+import { assessAccounts, type Account, type AccountFacts } from './accountEligibility'
+import type us2027 from '../../data/rules/us-2027.json'
 import type { UsRules } from '../data'
 
 export type FilingStatus = keyof UsRules['federal']['standardDeduction']
@@ -58,29 +60,41 @@ export interface Investment {
   magiAdjustment?: number
 }
 
-export function federalTax(rules: UsRules, input: Investment) {
+type FederalInput = Omit<Investment, 'status'> & { status: FilingStatus | 'mfs' }
+
+function federalBands(rules: UsRules, status: FederalInput['status']) {
+  const { federal } = rules
+  if (status === 'mfs') {
+    if (rules.taxYear !== 2027 || !('mfs' in federal.standardDeduction)) throw new RangeError('该年度 MFS 参数待核。')
+    const f = federal as typeof us2027.federal
+    return { deduction: f.standardDeduction.mfs, ordinary: f.ordinaryBrackets.mfs,
+      gains: f.ltcgBrackets.mfs, threshold: f.niit.thresholds.mfs }
+  }
+  return { deduction: federal.standardDeduction[status], ordinary: federal.ordinaryBrackets[status],
+    gains: federal.ltcgBrackets[status], threshold: federal.niit.thresholds[status] }
+}
+
+export function federalTax(rules: UsRules, input: FederalInput) {
   const { status, income, shortGain, longGain, ordinaryDividends, qualifiedDividends } = input
-  const { standardDeduction, ordinaryBrackets, ltcgBrackets, niit } = rules.federal
+  const { deduction, ordinary: ordinaryBands, gains: bands, threshold } = federalBands(rules, status)
   const ordinary = income + shortGain + ordinaryDividends
   const preferential = longGain + qualifiedDividends
   const agi = ordinary + preferential
   const magi = agi + (input.magiAdjustment ?? 0)
   const netInvestment = shortGain + ordinaryDividends + preferential
-  const deduction = standardDeduction[status]
   const ordinaryTaxable = positive(ordinary - deduction)
   // Unused standard deduction shelters preferential income before stacking.
   const taxable = positive(agi - deduction)
-  const ordinaryTax = progressive(ordinaryBrackets[status], ordinaryTaxable)
-  const bands = ltcgBrackets[status]
+  const ordinaryTax = progressive(ordinaryBands, ordinaryTaxable)
   const stack = layers(bands, taxable, ordinaryTaxable)
   const ltcgTax = stack.reduce((sum, band) => sum + band.tax, 0)
   const zeroLimit = bands.find(b => b.rate !== 0)?.min ?? Infinity
   const zeroHeadroom = positive(zeroLimit - taxable)
   const harvestingRoom = zeroHeadroom + positive(deduction - agi)
-  const niitBase = Math.min(netInvestment, positive(magi - niit.thresholds[status]))
-  const niitTax = niitBase * niit.rate
+  const niitBase = Math.min(netInvestment, positive(magi - threshold))
+  const niitTax = niitBase * rules.federal.niit.rate
   return {
-    agi, magi, netInvestment, ordinaryTaxable, ordinaryTax, stack, ltcgTax,
+    deduction, threshold, agi, magi, netInvestment, ordinaryTaxable, ordinaryTax, stack, ltcgTax,
     zeroHeadroom, harvestingRoom, niitBase, niitTax,
     total: ordinaryTax + ltcgTax + niitTax,
   }
@@ -113,7 +127,8 @@ export function stateTax(rules: UsRules, state: State, status: FilingStatus,
       surcharge = positive(taxable - WA.ltcgSurtaxThreshold) * WA.ltcgSurtaxRate
       break
   }
-  return { state, taxable, base, surcharge, local, recapture, total: base + surcharge + local }
+  return { state, reviewStatus: rules.taxYear === 2027 ? 'pending_review' : 'historical',
+    referenceYear: 2026, taxable, base, surcharge, local, recapture, total: base + surcharge + local }
 }
 
 export function investmentTax(rules: UsRules, input: Investment) {
@@ -160,7 +175,7 @@ export function harvestLosses(rules: UsRules, input: Harvest) {
   }
 }
 
-export interface AccountPlan {
+export interface AccountPlan extends AccountFacts {
   budget: number
   years: number
   recurring: boolean
@@ -205,58 +220,171 @@ function grow(p: ReturnType<typeof position>, deposit: number, growth: number, y
   return positive(p.balance - p.basis)
 }
 
-export function projectAccounts(rules: UsRules, input: AccountPlan) {
-  const { budget, years, recurring, growth, yieldRate, state, retirementRate, status, income } = input
+export interface TaxLot {
+  acquired: string
+  kind: 'deposit' | 'dividend'
+  basis: number
+  shares: number
+}
+
+// Pub. 544 counts from the following day. An anniversary sale is still short.
+function anniversaryDay(day: string) {
+  const year = Number(day.slice(0, 4)) + 1
+  return year + (day.endsWith('02-29') ? '-02-28' : day.slice(4))
+}
+
+function checkDay(day: string) {
+  if (!/^\d{4}-\d\d-\d\d$/.test(day) || !Number.isFinite(Date.parse(day)) ||
+    !new Date(day).toISOString().startsWith(day)) throw new RangeError('无效交易日期')
+}
+
+// Simulate a FIFO sale without consuming lots on the next hypothetical year end.
+export function sellTaxLots(lots: readonly TaxLot[], sold: string, price: number, shares?: number,
+  mode: AccountPlan['saleMode'] = 'yearEnd') {
+  checkDay(sold)
+  if (!Number.isFinite(price) || price < 0 || (shares !== undefined && (!Number.isFinite(shares) || shares < 0)))
+    throw new RangeError('无效售价或份额')
+  let left = shares ?? Infinity
+  let shortGain = 0, longGain = 0
+  const remaining: TaxLot[] = []
+  const realized = []
+  for (const lot of [...lots].sort((a, b) => a.acquired.localeCompare(b.acquired))) {
+    checkDay(lot.acquired)
+    if (lot.acquired > sold || !(lot.shares > 0) || !Number.isFinite(lot.shares) ||
+        !Number.isFinite(lot.basis) || lot.basis < 0) throw new RangeError('无效税批')
+    const quantity = Math.min(lot.shares, left)
+    const basis = lot.basis * (quantity / lot.shares)
+    if (quantity < lot.shares) remaining.push({ ...lot, shares: lot.shares - quantity, basis: lot.basis - basis })
+    if (!quantity) continue
+    left -= quantity
+    const long = mode === 'longTerm' || sold > anniversaryDay(lot.acquired)
+    const gain = quantity * price - basis
+    if (long) longGain += gain
+    else shortGain += gain
+    realized.push({ ...lot, shares: quantity, basis, gain, term: long ? 'LTCG' : 'STCG' })
+  }
+  if (shares !== undefined && left > 1e-9) throw new RangeError('卖出份额超过持仓')
+  return { shortGain, longGain, realized, remaining }
+}
+
+export const saleLabels = {
+  yearEnd: '各年末变现 · 持有不超过 1 年按 STCG，超过 1 年按 LTCG',
+  longTerm: '假设满 1 年后再卖出（非当年年末变现）',
+}
+
+// The v3.0.1 multi-year export used a theoretical all-long schedule.
+// Keep only its deprecated annual column for old consumers. Eligibility,
+// rankings and yearEnds always use the current model, even for old inputs.
+const legacyFields = new Set(['income', 'budget', 'years', 'recurring', 'yieldRate', 'growth', 'state', 'status', 'retirementRate'])
+type Projection = ReturnType<typeof calculateProjection>
+type Schedule = Projection & { annual: Projection['yearEnds']; legacy: boolean }
+type HistoricalSchedule = Omit<Schedule, 'annual'> & {
+  annual: (Projection['yearEnds'][number] & Record<Account | 'traditional', number>)[]
+}
+
+export function projectAccounts(rules: UsRules, input: AccountPlan & ({ accountMode: string } | { saleMode: string } | { earnedIncome: number })): Schedule
+/** @deprecated For unversioned multi-year plans use yearEnds in place of annual. */
+export function projectAccounts(rules: UsRules, input: AccountPlan): HistoricalSchedule
+export function projectAccounts(rules: UsRules, input: AccountPlan): Schedule {
+  const current = calculateProjection(rules, input)
+  if (rules.taxYear === 2026 && input.years > 1 && input.income >= input.budget && Object.keys(input).every(key => legacyFields.has(key))) {
+    const historical = calculateProjection(rules, { ...input, accountMode: 'theoretical', saleMode: 'longTerm' })
+    const annual = historical.yearEnds.map(row => ({ ...row, traditional: row.traditional401k,
+      assumption: 'v3.0.1 理论对照 · ' + historical.saleLabel }))
+    return { ...current, annual, legacy: true }
+  }
+  return { ...current, annual: current.yearEnds, legacy: false }
+}
+
+function calculateProjection(rules: UsRules, input: AccountPlan) {
+  const { budget, years, recurring, growth, yieldRate, state, retirementRate, status, income,
+    accountMode = 'actual', saleMode = 'yearEnd' } = input
   const rates = accountRates(rules, input, budget)
   const { ordinary, stateRate, hsaRate } = rates
-  const taxable = position(), hsa = position()
+  const netFraction = positive(1 - ordinary - stateRate)
+  const savings = input.funding === 'savings' && accountMode === 'actual'
+  const eligibility = assessAccounts(rules, { ...input, accountMode }, budget * netFraction, budget * (1 - hsaRate))
+  const available = (Object.keys(eligibility) as Account[]).filter(k => eligibility[k].status === 'available')
+  const depositAmount = budget * (savings ? 1 : netFraction)
+  const hsa = position()
   const hsaConforms = rules.states[state].hsaStateTaxConformity
   const stateBase = stateTax(rules, state, status, income, 0).total
-  const extraState = (dividends: number, gain = 0) =>
-    stateTax(rules, state, status, income + dividends + gain, gain).total - stateBase
-  function investmentCost(dividends: number, gain = 0) {
-    const federal = federalTax(rules, {
-      status, income, shortGain: 0, longGain: gain,
-      qualifiedDividends: dividends, ordinaryDividends: 0,
-    })
-    return federal.ltcgTax + federal.niitTax + extraState(dividends, gain)
+  const extraState = (dividends: number, longGain = 0, shortGain = 0) =>
+    stateTax(rules, state, status, income + dividends + longGain + shortGain, longGain).total - stateBase
+  const wages = { status, income, shortGain: 0, longGain: 0, qualifiedDividends: 0, ordinaryDividends: 0 }
+  const federalBase = federalTax(rules, wages).total
+  function investmentCost(dividends: number, shortGain = 0, longGain = 0) {
+    const federal = federalTax(rules, { ...wages, shortGain, longGain, qualifiedDividends: dividends })
+    return federal.total - federalBase + extraState(dividends, longGain, shortGain)
   }
-  let gross = 0, contributions = 0
-  const netFraction = positive(1 - ordinary - stateRate)
+  const lots: TaxLot[] = []
+  let price = 100, balance = 0, dividendTax = 0, gross = 0, contributions = 0
+  function buy(acquired: string, basis: number, kind: TaxLot['kind']) {
+    if (basis > 0) lots.push({ acquired, basis, kind, shares: basis / price })
+  }
   const annual = Array.from({ length: years }, (_, index) => {
+    const year = rules.taxYear + index
     const deposit = recurring || !index ? budget : 0
     contributions += deposit
     gross = (gross + deposit) * (1 + growth + yieldRate)
-    const dividends = (taxable.balance + deposit * netFraction) * yieldRate
-    const annualTax = investmentCost(dividends)
-    const gain = grow(taxable, deposit * netFraction, growth, yieldRate, annualTax)
-    // Liquidation is stacked on top of this year's dividends, not a fresh zero band.
-    const taxableExitTax = investmentCost(dividends, gain) - annualTax
-    const hsaDeposit = deposit * (1 - hsaRate)
-    const hsaDividend = (hsa.balance + hsaDeposit) * yieldRate
-    const hsaWithheld = hsaConforms ? 0 : extraState(hsaDividend)
-    const hsaGain = grow(hsa, hsaDeposit, growth, yieldRate, hsaWithheld)
-    const hsaExit = hsaConforms ? 0 : extraState(hsaDividend, hsaGain) - hsaWithheld
-    const hsaNet = hsaConforms ? gross : hsa.balance - hsaExit
-    const depositTax = contributions * (1 - netFraction)
-    return {
-      year: index + 1, gross,
-      taxable: taxable.balance - taxableExitTax, taxableExitTax,
-      taxableDividendTax: taxable.dividendTax,
-      traditional: gross * (1 - retirementRate),
-      roth: gross * netFraction,
-      hsa: hsaNet, hsaStateDrag: gross - hsaNet, hsaDividendTax: hsa.dividendTax,
-      taxes: {
-        taxable: depositTax + taxable.dividendTax + taxableExitTax,
-        roth: depositTax,
-        traditional: gross * retirementRate,
-        hsa: contributions * hsaRate + hsa.dividendTax + hsaExit,
-      },
+    const values: Partial<Record<Account, number>> = {}
+    const taxes: Partial<Record<Account, number>> = {}
+    function post(key: Account, value: number, tax: number) {
+      if (available.includes(key)) {
+        values[key] = value
+        taxes[key] = tax
+      }
     }
-  })
-  return { annual, rates }
-}
+    const entryTax = contributions * (1 - netFraction)
+    post('traditional401k', gross * (1 - retirementRate), gross * retirementRate)
+    post('traditionalIra', gross * (1 - retirementRate), gross * retirementRate)
+    post('roth', gross * netFraction, entryTax)
 
+    function brokerage() {
+      const added = deposit ? depositAmount : 0
+      buy(year + '-01-01', added, 'deposit')
+      const dividends = (balance + added) * yieldRate
+      const annualTax = investmentCost(dividends)
+      dividendTax += annualTax
+      const reinvest = positive(dividends - annualTax)
+      balance = (balance + added) * (1 + growth) + reinvest
+      price *= 1 + growth
+      const sold = year + '-12-31'
+      if (price > 0) buy(sold, reinvest, 'dividend')
+      const sale = sellTaxLots(lots, sold, price, undefined, saleMode)
+      // A total loss retires the old security. Start a fresh security at par.
+      if (!price) {
+        lots.length = 0
+        price = 100
+        buy(sold, reinvest, 'dividend')
+      }
+      const { shortGain, longGain } = sale
+      // Offset unlike terms once. No assumed credit for a residual loss.
+      const st = positive(shortGain + Math.min(0, longGain))
+      const lt = positive(longGain + Math.min(0, shortGain))
+      const taxableExitTax = investmentCost(dividends, st, lt) - annualTax
+      post('taxable', balance - taxableExitTax, (savings ? 0 : entryTax) + dividendTax + taxableExitTax)
+      return { taxableExitTax, taxableDividendTax: dividendTax, deposited: added,
+        shortGain, longGain, lots: sale.realized, sold, priceGain: st + lt }
+    }
+    function health() {
+      const added = deposit * (1 - hsaRate)
+      const dividends = (hsa.balance + added) * yieldRate
+      const withheld = hsaConforms ? 0 : extraState(dividends)
+      const gain = grow(hsa, added, growth, yieldRate, withheld)
+      const exit = hsaConforms ? 0 : extraState(dividends, gain) - withheld
+      const net = hsaConforms ? gross : hsa.balance - exit
+      post('hsa', net, contributions * hsaRate + hsa.dividendTax + exit)
+      return { hsaStateDrag: gross - net, hsaDividendTax: hsa.dividendTax }
+    }
+    const taxable = available.includes('taxable') ? brokerage() : undefined
+    const healthSavings = available.includes('hsa') ? health() : undefined
+    return { year: index + 1, gross, ...taxable, ...healthSavings, ...values, taxes }
+  })
+  const last = annual.at(-1)
+  const ranking = last ? [...available].sort((a, b) => last[b]! - last[a]!) : []
+  return { yearEnds: annual, rates, eligibility, ranking, accountMode, saleMode, saleLabel: saleLabels[saleMode] }
+}
 export interface NraPlan {
   principal: number
   years: number

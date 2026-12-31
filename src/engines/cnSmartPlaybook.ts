@@ -7,6 +7,7 @@ export interface Strategy {
   saving: number
   condition: string
   citation: string
+  dimensions: string
   risk: 'safe' | 'conditional' | 'redline'
 }
 
@@ -19,7 +20,15 @@ export function buildPlaybook(v: SmartDiagnosticInput, cn: CnRules, result: Smar
   const items: Strategy[] = []
   function add(id: string, title: string, saving: number, condition: string, citation: string,
     risk: Strategy['risk'] = 'safe') {
-    items.push({ id, title, saving: Math.round(saving * 100) / 100, condition, citation, risk })
+    const business = id==='company' ? company?.plan : id==='sole' ? sole?.plan : null
+    const paid:Record<string,number> = { pension:p.pension, fund:d.fund, health:d.health, annuity:d.annuity }
+    const outlay = business ? amount(business.maintenance + business.payments - optimized.payments) + '（相对 B）'
+      : ['car','office','charity','housing','medical'].includes(id) ? '已计共同支出' : amount(paid[id]??0)
+    const future = id==='annuity' || business ? '另核' : amount(id==='pension'?p.withdrawalTax:0)
+    const dimensions = '当期减税 ' + amount(id==='pension'?p.pensionSaving:saving) + ' · 现金占用 ' + outlay +
+      ' · 未来领取税 ' + future + ' · 公司留存 ' + (id==='company'?'按全分配假设为零':'不涉及') +
+      ' · 一次性成本 ' + (business || id==='car'?'设立或购置另核':'未另计')
+    items.push({ id, title, saving: Math.round(saving * 100) / 100, condition, citation, risk, dimensions })
   }
   const law = '《个人所得税专项附加扣除暂行办法》'
   const mortgage = d.housing === 'mortgage'

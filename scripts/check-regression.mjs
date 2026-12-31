@@ -112,7 +112,7 @@ export async function checkGains(page) {
 
 // Offline consistency check only. Access dates and legal review are separate, human-maintained evidence.
 export async function checkSources(page) {
-  const { sources } = JSON.parse(await readFile('data/sources.json','utf8'))
+  const { sources, annualSources } = JSON.parse(await readFile('data/sources.json','utf8'))
   const index = new Map(sources.map(s=>[s.id,s]))
   assert.equal(index.size,94)
   assert.equal(sources.length,94)
@@ -122,7 +122,8 @@ export async function checkSources(page) {
     JSON.parse(await readFile('data/'+path,'utf8'),(key,value)=>{
       if (key==='sourceId' || key==='sourceIds') {
         for (const id of key==='sourceId'?[value]:value) {
-          assert(index.has(id),path+' → '+id)
+          const annual = path.replaceAll('\\','/')==='rules/us-2027.json' && annualSources.some(s=>s.id===id && s.contentReviewedAt && s.linkStatus==='opened')
+          assert(index.has(id) || annual,path+' → '+id)
           refs.push(id)
         }
       }
@@ -154,7 +155,7 @@ export async function checkSources(page) {
     assert.equal(s.linkType==='pending',s.linkStatus==='unconfirmed')
   }
   const counts = Object.fromEntries(Object.keys(labels).map(k=>[k,sources.filter(s=>s.linkType===k).length]))
-  assert.deepEqual(counts,{ direct:45, topic:23, search:19, pending:7 })
+  assert.deepEqual(counts,{ direct:50, topic:22, search:17, pending:5 })
   return { counts, reviewed:sources.filter(s=>s.contentReviewedAt).length, dataRefs:refs.length,
     distinctDataRefs:new Set(refs).size, verifiedCards:records.map(r=>r.id) }
 }
